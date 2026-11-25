@@ -1,0 +1,7 @@
+# Release model pack
+
+Publish this ZIP separately from the source ZIP once the model licenses and final adapter dependencies are checked. Publish its HTTPS URL, size, SHA-256 and matching source tag. A reviewer can also provision from a local ZIP. The helper requires a user-supplied checksum, checks all packed files and writes the absolute-path manifest expected by Rebuild. It does not download an unannounced checkpoint or run files from the archive.
+
+ZIP root: `pack-manifest.json` plus one model folder per profile. The manifest has `schema: 1` and a `profiles` object keyed by `screen`, `swin`, `detectra`, `commfor`, `dima`, `generative`, `tamper`, `mvss`, `sbi`, or `faces`. Each entry has a `folder` name and a `files` object mapping relative paths to lowercase SHA-256 digests. Include the configs, code used at runtime, weights and license/notice files in the inventory. Profile `screen` is associated with the Smaug environment. Other profiles use the general environment. Native media profile formats must be verified against the final app before adding them.
+
+Build this manifest from the audited pack's inventory after stripping absolute local paths. Where model licenses forbid redistribution, omit them from the pack and give authorized upstream installation instructions. Missing profiles remain unavailable. Smoke test one fixture per enabled profile and confirm external citations and intended distribution terms before posting the release.

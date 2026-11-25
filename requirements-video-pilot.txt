@@ -1,0 +1,6 @@
+# Native video/audio research adapters only. Release integration must declare its supported profiles.
+# Install after the matched PyTorch/torchvision/torchaudio 2.4.1 / 0.19.1 / 2.4.1 family.
+-r requirements-models.txt
+av==19.0.2
+librosa==1.0.0
+soundfile==0.14.0

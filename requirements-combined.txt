@@ -1,0 +1,106 @@
+# KalDrishti combined requirements
+# Windows x64 | CPython 3.12 with pip and the Windows py launcher
+#
+# This file is a setup manifest with sections, rather than a flat pip input.
+# Smaug and the general models pin different versions of torch, torchvision,
+# Transformers and huggingface-hub. Give them separate virtual environments.
+#
+# System and desktop prerequisites
+#   Windows 11 x64, PowerShell 7, Node.js 24 and npm 11.
+#   Run npm ci in the app folder to install Electron, React, Vite, the Node
+#   C2PA SDK, and the other desktop dependencies from package-lock.json.
+#   Native video pilot: put ffmpeg.exe and ffprobe.exe on PATH.
+#   CUDA is optional. It requires a compatible NVIDIA GPU and driver.
+#
+# To install from this file, copy the PowerShell below (strip the leading
+# "# " from each line). Run it from the directory containing this manifest.
+# It passes only the applicable sections to each environment.
+#
+# $manifest = Get-Content -Raw -LiteralPath '.\requirements-combined.txt'
+# function Get-KalDrishtiRequirements([string[]]$Groups) {
+#   foreach ($group in $Groups) {
+#     $pattern = '(?ms)^\[' + [regex]::Escape($group) + '\]\s*\r?\n(.*?)(?=^\[|\z)'
+#     $section = [regex]::Match($manifest, $pattern)
+#     if (!$section.Success) { throw "Missing dependency group: $group" }
+#     $section.Groups[1].Value.Trim()
+#   }
+# }
+# function Install-KalDrishtiProfile([string]$Name, [string[]]$Groups, [string]$TorchGroup = '') {
+#   py -3.12 -m venv $Name
+#   if ($LASTEXITCODE -ne 0) { throw "Could not create $Name" }
+#   $python = Join-Path $Name 'Scripts\python.exe'
+#   if ($TorchGroup) {
+#     $torchPins = @((Get-KalDrishtiRequirements @($TorchGroup)) -split '\r?\n')
+#     & $python -m pip install --index-url $torchIndex @torchPins
+#     if ($LASTEXITCODE -ne 0) { throw "PyTorch install failed for $Name" }
+#   }
+#   $pins = @((Get-KalDrishtiRequirements $Groups) -split '\r?\n' | Where-Object { $_ })
+#   & $python -m pip install @pins
+#   if ($LASTEXITCODE -ne 0) { throw "Dependency install failed for $Name" }
+#   & $python -m pip check
+#   if ($LASTEXITCODE -ne 0) { throw "Dependency check failed for $Name" }
+# }
+# $torchIndex = 'https://download.pytorch.org/whl/cpu'
+# # For a compatible CUDA 12.4 setup use https://download.pytorch.org/whl/cu124
+# Install-KalDrishtiProfile '.\.venv-models' @('base','image-models') 'torch-image'
+# Install-KalDrishtiProfile '.\.venv-smaug' @('base','smaug') 'torch-smaug'
+# # Optional research runtime:
+# Install-KalDrishtiProfile '.\.venv-video' @('base','image-models','video-pilot') 'torch-video'
+# # For base-only use:
+# Install-KalDrishtiProfile '.\.venv-base' @('base')
+#
+# Model weights and upstream adapters are installed separately using the
+# verified model pack and generated manifest described in the README.
+# Pass the corresponding Python interpreter for each installed model profile.
+# The video pilot requirements describe the benchmark runtime.
+
+[base]
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+Pillow==12.3.0
+
+[torch-image]
+torch==2.4.1
+torchvision==0.19.1
+
+[image-models]
+albumentations==1.3.0
+efficientnet-pytorch==0.7.1
+einops==0.8.2
+ftfy==6.3.1
+huggingface-hub==0.36.2
+pandas==3.0.5
+PyYAML==6.0.3
+safetensors==0.8.0
+scikit-image==0.26.0
+scikit-learn==1.9.0
+scipy==1.17.1
+timm==1.0.31
+tqdm==4.69.0
+transformers==4.49.0
+yacs==0.1.8
+
+[torch-smaug]
+torch==2.6.0
+torchvision==0.21.0
+
+[smaug]
+accelerate==1.16.0
+huggingface-hub==2.4.0
+pandas==3.0.5
+safetensors==0.8.0
+scikit-learn==1.9.0
+scipy==1.17.1
+sentence-transformers==6.3.0
+timm==1.0.31
+transformers==5.20.0
+
+[torch-video]
+torch==2.4.1
+torchvision==0.19.1
+torchaudio==2.4.1
+
+[video-pilot]
+av==19.0.2
+librosa==1.0.0
+soundfile==0.14.0

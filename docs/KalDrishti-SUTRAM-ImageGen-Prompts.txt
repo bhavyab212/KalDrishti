@@ -1,0 +1,344 @@
+KALDRISHTI  /  SUTRAM 2026 — IMAGE GENERATION PROMPT PACK
+One reusable master prompt + ten detailed content-slide prompts + two compact variants
+
+HOW TO USE
+1. Keep slides 01 and 02 in the original organizer PPT. Fill in Problem Statement ID, Theme, and the registered team name on slide 01. Fill in team cards locally on slide 02. The attached IDEA TITLE screenshot is a reference for content slides only.
+2. For each content slide, attach the same 1600 × 900 template reference. Paste the MASTER PROMPT first, then exactly ONE slide block from this file. Generate each slide separately. Once slide 03 is approved, you can attach it as a second reference for icon and typography consistency. The official screenshot still controls the frame. Keep the model and canvas aspect ratio consistent across runs.
+3. Protect the exact official frame. Best assembly path: place the generated body area in PowerPoint inside an original template slide, with the official header, logos, and footer kept as PowerPoint objects. Reuse the approved crop. Re-type any generated heading, number, chart label, or source reference that contains an error. Keep meaningful links clickable by adding them in PowerPoint.
+4. The supplied template's instructions state a maximum of 10 slides and PDF submission. The 12-slide working sequence below matches your earlier brief. Use the compact 10-slide mapping near the end for the supplied template limit, unless your round has an organizer-confirmed 12-slide allowance.
+5. Use original content-slide templates for the official headings at final assembly. The attached picture shows the layout for IDEA TITLE. The per-slide heading and page number control what appears in the header and footer.
+6. Generate slide 03 first, then 05 (diagram density) and 09 (number accuracy). If those read cleanly when displayed at about laptop size, use them as the visual quality bar for the rest. Generate slide page images, then review the assembled PDF one page at a time.
+
+12-SLIDE WORKING SEQUENCE
+01 IDEA SUBMISSION — original cover
+02 TEAM DETAILS — original team page
+03 IDEA TITLE — the evidence workstation
+04 IDEA TITLE — Quick analysis and Forensic cases
+05 TECHNICAL APPROACH — desktop architecture
+06 TECHNICAL APPROACH — still-image specialist checks
+07 TECHNICAL APPROACH — video and audio coverage
+08 TECHNICAL APPROACH — signed provenance and online source leads
+09 FEASIBILITY AND VIABILITY — image and video measurements
+10 FEASIBILITY AND VIABILITY — deployability and release gates
+11 IMPACT AND BENEFITS — what investigators gain and how to measure it
+12 RESEARCH AND REFERENCES — trace findings to standards, methods, and records
+
+========== COPY START: MASTER PROMPT ==========
+You are designing ONE widescreen presentation slide for the KalDrishti team’s SUTRAM 2026 Problem Statement 2 submission. Treat the FIRST attached image as the official organizer template. Treat any second attached approved slide as a body-style reference only. The slide brief below is the source of slide-specific copy, visuals, headings, numbers, and evidence. Output a clean presentation-ready 2D slide image, front-on, with the full rectangle visible. The result will be placed directly into PowerPoint.
+
+FRAME LOCK
+• Canvas: 16:9 landscape, ideally 1920 × 1080 or higher at that ratio. Use the 1600 × 900 reference coordinate system below for alignment.
+• Preserve the top navy hairline, the off-white header, the left official circular seal, the right ISEA mark and its URL, and the blue rule at the bottom of the header. The reference header occupies approx. y=0–166.
+• Use only the heading and two-digit page number from the slide brief. Keep the header number pill in the same position and color as the reference, around x=246–321. Keep the heading aligned around x=339, near the same top baseline. Keep the short blue underline. Match the number at the bottom right.
+• Preserve the pale ice-blue grid, the low-contrast SUTRAM 2026 watermark, and the blue upper rule on the footer. Use slim, softly tinted diagram panels behind dense labels so the watermark does not interfere with reading. Keep the underlying watermark placement and overall grid consistent.
+• Keep the navy footer from approximately y=833 to 900. Preserve the team field at left, the original tagline centered, and the original SUTRAM mark and page number at right. Copy logos straight from the supplied reference when your editor can preserve pixels. If they cannot be retained faithfully, leave that area clean for PowerPoint assembly using the original slide. Avoid invented graphic elements, letters, logos, or replacement marks in the template chrome.
+• Content safe area at reference size: approximately x=64–1536, y=192–808. Allow at least 44 px between major regions. Composition must work with the original header and footer restored as native template objects.
+• In BODY-ONLY mode (optional instruction), keep the supplied canvas and external frame stationary, draw only in that content safe area, and leave the untouched content boundary available so it can be cropped and placed over the template. Generate the body on the same light-blue grid tone or on a single clearly bounded, print-friendly field. Never scale or stretch the body to fit.
+
+VISUAL SYSTEM
+• Art direction: a 2D evidence examination atlas. Pair the precision of an engineering diagram with the clarity of an editorial infographic. Use an asymmetric main composition, a single story per page, and one large visual that explains the thing. Across the deck vary hero, fork, swimlanes, annotated plate, timeline, double-track comparison, benchmark graphic, blueprint, outcomes map, and source index.
+• Use navy #132D46 for type, deep blue #1769A1 for preservation and desktop flow, teal #117A72 for comparison or verified scoped steps, violet #6941A4 for learned methods, amber #A75D11 on pale amber for uncertainty or research, muted gray-blue #51657B for explanations. Use coral #B74D50 sparingly when an explicitly labeled failure or alert needs it. Keep accents on edges, arrows, markers, and selected background tints. Use visible labels and shapes in addition to color.
+• In the content area, use Geist or a similarly crisp sans. Approximate per 1600 × 900: 42–53 px for the body headline, 23–28 px for section titles, 19–22 px for primary diagram labels, and around 17–19 px for short secondary labels. Use semibold for titles, regular for explanatory text, and tabular figures where suitable. Split long sentences into one or two short lines. A chart axis must be readable at normal presentation size. Prefer enough blank space to read the diagram without zoom.
+• Use precisely aligned 2D elements, white or ice-blue fills, light blue/teal rules, gentle corner radii, flat-color illustration, thin-stroke icons, and clear arrows. Reserve slightly stronger keylines for the one feature that must attract attention. Align connectors to port centers. Use consistent arrowheads. Keep arrow paths outside text boxes. Use solid lines for tested or source-backed flow, dashed lines for pilots or optional transitions where the slide describes them. Make branch labels short and place them alongside their own arrows.
+• Aim for accessible projection contrast. Black/navy labels on light color panels, white only on genuinely dark fills. No shiny 3D glass, neon, dark hacker imagery, random decorative analytics, gradients behind text, screenshots of UI frames around the slide, repeated three-card layouts, forced layouts, or busy wallpaper. Prefer an evidence artifact, a waveform, a case diagram or an analytical plot to a generic stock person.
+• Show only words the brief marks as visible copy, plus the original organizer text. The setup/grids/illustration descriptions explain what to draw and are not captions. Render prescribed labels verbatim. Any additional arrow labels explicitly suggested in the brief can appear once. Do not put the prompt, fake UI data, case IDs, unprovided names, invented logos, arbitrary percentages or lorem ipsum in the image. Prioritize correct words over ornament. Use synthetic or abstract exhibits. Illustrative charts or media must be labeled when requested.
+• Technical language must stay scoped. SHA-256 checks preserved byte identity. W4 and W1 are screening results, not authenticity percentages. Face boxes show evaluated crops. Anomaly maps show model response. A reference comparison measures differences only in aligned overlap. C2PA separates signature, asset binding and signer trust. Search yields candidate sources. Audio/video research capability has its own status. Preserve the status wording in the per-slide prompt.
+• Final visual check before output: correct heading and two-digit number in both positions, frame undistorted, no overlaps or clipping, no fabricated labels or scores, evidence scope intact, clear reading order, exactly one full-bleed 16:9 slide.
+========== COPY END: MASTER PROMPT ==========
+
+Optional repair instruction to paste with an already-generated slide:
+“Edit only the labeled block [location]. Replace [wrong text] with [exact text]. Keep the entire remaining slide unchanged, including the 16:9 canvas, original organizer marks, header, footer, grid, and other type. If text fidelity fails, leave only that block blank so I can add editable PowerPoint text.”
+
+========== COPY START: SLIDE 03 · IDEA TITLE ==========
+Official header: “IDEA TITLE”. Number: “03” in both positions.
+Story: A suspicious file raises several forensic questions. KalDrishti gives an investigator a way to answer them with reviewable evidence.
+
+COMPOSITION
+Build a title-led opening with a 38/62 editorial split. Left, place an oversized “KalDrishti” title and two-line positioning line, then a small PS2 label and the single supporting sentence. Keep clear breathing room under the title. Right, make one large 2D “evidence desk” illustration. Show a stack of three cropped exhibits: a thumbnail landscape with a region marker, a short filmstrip, and an audio waveform. Use schematic generic evidence, never a real person or a fake platform screenshot. Connect the stack by thin blue lines to a navy outline inspection lens. From the lens, fan outward to four compact, distinct question labels arranged in a tidy rail, not four oversized cards. Give the illustration enough room to read at a distance.
+Across the lower body, draw a short continuous sequence connected by arrowheads. Use each of the four accents just enough to distinguish the actions. The flow should read in a single glance.
+
+VISIBLE COPY
+“KalDrishti”
+“Multimedia evidence authentication”
+“SUTRAM 2026 · Problem Statement 2”
+“A Windows workstation for examining images, video and audio evidence.”
+“Is this the same file?”
+“Are there signs of synthesis or editing?”
+“What supports its origin?”
+“Does the context check out?”
+“Preserve” → “Examine” → “Review” → “Report”
+
+Accuracy: The audio and video icons represent challenge scope. Describe implementation and evaluation scope on the technical and benchmark slides. Use the project name as text; draw a simple inspection lens as an illustration, not a substitute logo.
+========== COPY END: SLIDE 03 ==========
+
+========== COPY START: SLIDE 04 · IDEA TITLE ==========
+Official header: “IDEA TITLE”. Number: “04”.
+Story: Quick screening and forensic case examination serve different needs, and both preserve history and uncertainty.
+
+COMPOSITION
+Create one depth-of-review fork, designed as a horizontal system diagram. Start at a small “Questioned image” exhibit tile at left, which fans into a shallow top route and a longer bottom route. The fork has two separate entry lanes so it is clear an examiner can start in either mode. Color the Quick lane blue and the Case lane deep teal with violet markers for specialist checks. A short dotted arrow labeled “Escalate” leads from the Quick result down to “Create case”. Use arrowheads that show direction. Let the longer route resolve into an evidence-linked report at far right, represented by a sheet with a tiny image-callout icon. Below both lanes, include a slim annotation rail on different meanings of evidence. Use paired statements rather than cards. The width of the case route should suggest added coverage without implying a fixed waiting time.
+Draw the Quick result as a compact illustration of a media panel with one large label and two lines, not an invented app screenshot. The forensic side can show a selected region, a reference thumbnail and a small audit icon. Preserve the original template and draw precise thin connectors.
+
+VISIBLE COPY
+“Two ways to examine a file”
+“Questioned image”
+“Quick analysis” · “Preserve + hash” → “Screen the whole image” → “Result + coverage”
+“Escalate”
+“Forensic case” · “Create case” → “Add questioned and reference files” → “Plan specialist checks” → “Review exhibits” → “Export report”
+“Integrity, synthesis, tampering and provenance stay separate.”
+“Each finding shows what was examined and what remains uncertain.”
+
+Accuracy: Quick is a still-image screening route. Forensics case intake can accept other supported items; keep method availability and media coverage explicit. The review report has no single green “authentic” stamp.
+========== COPY END: SLIDE 04 ==========
+
+========== COPY START: SLIDE 05 · TECHNICAL APPROACH ==========
+Official header: “TECHNICAL APPROACH”. Number: “05”.
+Story: The desktop is a coordinated system with a clear boundary between the UI, local processing, case storage, and optional external search.
+
+COMPOSITION
+Use a large, visually controlled architecture drawing with a left-to-right top spine and one branch back to review. Use about two-thirds of the safe region for the spine and branches and a narrower vertical right zone for the final report exhibit. Create two horizontal swimlanes: “Windows desktop” above and “Case workspace” below. A React viewer passes a typed request to Electron main. Draw two dispatch paths after the main process, one for Python checks and one for offline credential validation. Join their separate outputs into structured observations. A parallel lower flow stores and rechecks bytes and records histories in SQLite. Optional network search is a dashed side branch with a visible permission gate. This branch returns source leads to review, and ends there. Do not draw a cloud around the local models.
+Give each architectural element a crisp thin illustration: folder for files, stacked disk for SQLite, CPU for worker, signed page for C2PA, small paper for exported record. Use only one accent per lane. Group repeated operations in a rail instead of symmetric feature cards. Main arrows should visibly route into “Examiner review” and then “Export”.
+
+VISIBLE COPY
+“From original bytes to a reviewable report”
+“Windows desktop”
+“Cases + viewer” · “React / TypeScript”
+“Typed preload bridge” → “Electron main”
+“Dispatch checks” → “Python workers” / “Offline C2PA”
+“Case workspace”
+“Preserved files + SHA-256” · “SQLite case and run records”
+“Observations + exhibits”
+“Optional search” · “Review payload first” → “Source leads”
+“Examiner review” → “HTML + JSON + SHA-256 manifest”
+“Models and evidence stay local during ordinary analysis.”
+
+Accuracy: SHA-256 checks byte integrity; a digest is not a source or authenticity result. Optional lookup is a separate gated path. Show Python running checks and Electron coordinating them, with independent report and reference evidence.
+========== COPY END: SLIDE 05 ==========
+
+========== COPY START: SLIDE 06 · TECHNICAL APPROACH ==========
+Official header: “TECHNICAL APPROACH”. Number: “06”.
+Story: One still image supports several independent examinations, each with a distinct output.
+
+COMPOSITION
+Create a 2D annotated evidence plate. At left, ~30% width, show a synthetic mountain photograph or abstract test scene with one clear face placeholder, one translucent amber region, and a small numbered corner reference for image geometry. Use a clean landscape cut-out illustration with no real likeness. Near the image place the source line “Preserved still → oriented working view.” From this line, route four short leader connectors to four staggered lanes across the center and right. Reserve 22% of content width at the far right for readable output examples. The four lanes are technical and should differ visually: a mini two-model blend graphic, a region map with contrasting border, a paired face crop, and a before/after registered overlap mask. Connect each lane to exactly its own artifact. Color independent maps violet, alignment output teal, and model disagreement amber. Put an explicit marker legend in the bottom 10% of the content safe area.
+Represent a single uncomplicated W4 readout as “70/30 weights”, with a short W1 second-check caption. Use disciplined model text rather than setting every technical label in a pill. Add a narrow diagnostic line below the first two method lanes for JPEG sensitivity and physical diagnostic artifacts. Maintain legible words if diagram density rises; remove decorative details first.
+
+VISIBLE COPY
+“One still image, four forensic questions”
+“Preserved still → oriented working view”
+“Whole-image synthesis” · “Smaug + SwinV2” · “W4 = 70% / 30%” · “W1 cross-check: Detectra, Community Forensics, dima806 and SwinV2”
+“Local edits” · “DinoLizer · TruFor · MVSS-Net” · “Model response map”
+“Face manipulation” · “YuNet crops → DFD-HR + SBI” · “Matched crop scores”
+“Related reference?” · “SIFT alignment + valid overlap” · “Measured difference”
+“Supporting diagnostics: residual, spectrum and JPEG sensitivity”
+“Model response” · “Evaluated face box” · “Measured overlap”
+“Illustrative exhibits”
+
+Accuracy: The screenshot-like thumbnail is illustrative. W1 is a named cross-check, not a second verdict; no reference means the comparison route is inapplicable. Face crops concern manipulation, without naming people. A heatmap is not a confirmed edit boundary. No numerical authenticity probability.
+========== COPY END: SLIDE 06 ==========
+
+========== COPY START: SLIDE 07 · TECHNICAL APPROACH ==========
+Official header: “TECHNICAL APPROACH”. Number: “07”.
+Story: Sampled video, native clip experiments, audio structure and synthetic speech answer different questions.
+
+COMPOSITION
+Build a wide horizontal forensic timeline as the hero. Top quarter of the body: headline and short scope line. Middle-left: a flat filmstrip of five simple synthetic room/camera frames with sample ticks. At right: a narrow output rail with small frame thumbnail and two simple labels. Under the filmstrip, draw a linear time baseline with five illustrative scoped dots. Use blue for examined sample dots, neutral gray dashed spans for unexamined time and amber for one illustrative review lead. Keep the legend contiguous. Avoid numerical timestamps unless you can render them exactly from the provided copy; the illustrative diagram needs only its sample positions. Below this timeline, place a blue solid path for current sampled/structural routes and a dashed, violet research path, clearly labeled on both. Include a narrow waveform for audio. Give each research group its own small bracket within a single horizontal strip: full synthesis, visual edits/continuity, and audio/sync. The soundtrack waveform and video strip share a visual clock motif, while the labels clearly distinguish the analysis types.
+
+VISIBLE COPY
+“Video and audio need time-aware evidence”
+“Current code” · “Video keyframes + motion diagnostics” · “Audio structure”
+“Illustrative coverage” · “Sampled frame” · “Review lead” · “Unexamined span”
+“Research track” · “Smaug frame sampling / native MARS” · “Regional and temporal checks”
+“Synthetic speech and A/V sync are separate research claims.”
+“Review the exact examined frames, sample windows and gaps.”
+
+Accuracy: Show up to five example sampled detector frames, with motion checks named separately. Do not draw the spaces between samples as analyzed. Native clip, per-interval comparisons, speech and sync must remain research. The arrow from the timeline may lead to “Review lead” for a sampled response; never to a verdict about the unexamined remainder.
+========== COPY END: SLIDE 07 ==========
+
+========== COPY START: SLIDE 08 · TECHNICAL APPROACH ==========
+Official header: “TECHNICAL APPROACH”. Number: “08”.
+Story: Credentials and source research are different routes. The report keeps what each route can support.
+
+COMPOSITION
+Use a double-track schematic that converges only at examiner review. Left, compose a teal stack with a signed-file icon at top, then a triad of linked checkpoints in this order: signature, binding, signer trust. Put a subtle amber dashed branch to “Absent or unresolved”, and position an unsigned metadata tag under it. Right, show blue linework for a query form, a permission gate, source cards, and a paired local comparison. The form should be a simple outlined illustration rather than a screenshot. Its arrow is dashed before the review gate because the operator may choose not to send. Both routes feed one wide report strip at the bottom. Give the strip two colored labels, one for a signed assertion and one for a corroborated relationship. Use generous gutters to prevent people reading the paths as a single authenticity score.
+Draw the link from a candidate match to the report through “Compare reference locally” so it cannot be mistaken for a provider verdict. A separate amber note provides the caption or event limitation.
+
+VISIBLE COPY
+“Verify signed history. Check source leads.”
+“Offline Content Credentials”
+“Original or sidecar” → “Signature” → “Asset binding” → “Signer trust”
+“Absent or unresolved” · “Unsigned metadata is a clue”
+“Optional online search”
+“Review query or image payload” → “Search provider” → “Candidate source”
+“Serper: text / news” · “Image lookup: separate approval”
+“Compare reference locally”
+“Examiner report” · “Signed assertion” · “Corroborated media relationship”
+“A media match alone cannot verify the event.”
+
+Accuracy: The C2PA path checks signature, binding and trust separately. A supplied sidecar has to validate against the selected asset. A source candidate is distinct from a locally verified media relationship. A query or image transfer needs user review. Omit any provider watermark logo or event truth claim.
+========== COPY END: SLIDE 08 ==========
+
+========== COPY START: SLIDE 09 · FEASIBILITY AND VIABILITY ==========
+Official header: “FEASIBILITY AND VIABILITY”. Number: “09”.
+Story: The early research is useful because every number has a claim, a method, a dataset and a denominator.
+
+COMPOSITION
+Create a benchmark poster with a broad left chart (about 66%) and two stacked right-side data notes. The left chart shows four horizontal native Phase B image rows on ONE 0–100% balanced-accuracy scale. Use direct labels beside bars. Use four restrained colored fills on a light plot with sparse axis marks. Put the dataset and n on each row, close to the method name or in a narrow typographic line beneath it. Keep bar lengths proportional, with 94.50 visibly longest and 74.33 shortest. Both middle rows should appear nearly the same length. Display the right-hand notes as editorial text and inset rules. Phase A shows 81.5% and the actual counts. The video note contains two numbers on the separate AUROC scale. Put the tiny not-app-wide scope line across the bottom of the content region. Do not draw a combined chart spanning image balanced accuracy and video AUROC.
+If the generator struggles with exact counts or decimal values, leave the chart numbers blank and let PowerPoint supply the text over the drawn bars. Never round, replace, or invent a value.
+
+VISIBLE COPY
+“What the benchmarks measured”
+“Phase B · 5,552 native image rows across four tasks”
+“Balanced accuracy” · axis “0%”, “50%”, “100%”
+“Whole synthesis · Smaug” · “Arena · n=2,031” · “94.50%”
+“Partial AI edit · P4” · “SAGI-D · n=1,000” · “82.20%”
+“Traditional manipulation · T6” · “IMD2020 · n=1,233” · “82.49%”
+“Face manipulation · DFD-HR” · “Curated stills · n=1,288” · “74.33%”
+“Phase A · 45 custom images” · “81.5% balanced accuracy” · “15 of 20 AI caught · 3 of 25 real flagged”
+“Video full synthesis · 18 test clips” · “Smaug 1.000 AUROC · MARS 0.864 AUROC”
+“Each result applies to its task and cohort. Video AUROC measures ranking.”
+
+Accuracy: P4 and T6 are saved research blend results. The chart represents native classifications, not localization IoU. The video note uses the 18-clip full-synthesis cohort only. No 100% production accuracy, no unified score, and no mark of confidence or certification. If any value is uncertain, leave it for editable overlay.
+========== COPY END: SLIDE 09 ==========
+
+========== COPY START: SLIDE 10 · FEASIBILITY AND VIABILITY ==========
+Official header: “FEASIBILITY AND VIABILITY”. Number: “10”.
+Story: A compact source distribution is practical, while media support and quality decisions still require validation.
+
+COMPOSITION
+Build a two-layer deployment blueprint. On the left, draw a thin-outline pack or ZIP, a verified-model download ticket with a digest stamp, and one schematic workstation. Use clean progressive arrows showing setup and then local operation. Place optional CUDA as a side arrow from the workstation to a GPU outline, with a fallback path labeled “CPU when supported”. In the right area draw a short risk-to-control ledger with three horizontal rows and a color/fill distinction between risk and control. This should read as an engineering sign-off sheet, visually different from the benchmarking bars. Put a narrow gate across the lower half that connects one measured test vignette to a qualified release. Use light amber reserved for missing/review states. Add whitespace around the hardware rather than inserting an inventory list.
+
+VISIBLE COPY
+“Practical on a local Windows workstation”
+“Small source ZIP” → “Install runtimes” → “Verify model packs” → “Run locally”
+“Research hardware: RTX 3060 Laptop GPU · 6 GiB”
+“Optional CUDA” · “CPU when supported”
+“Missing profile” → “Show unavailable”
+“New generator or codec” → “Test unseen inputs”
+“Conflicting signals” → “Explain and leave inconclusive”
+“Release checks” · “False alarms” · “Coverage” · “Latency” · “Report verification”
+
+Accuracy: The GPU is a research setup example, not a guarantee for the entire pipeline. Installation may require network to provision dependencies. Optional external search stays a separate action. Use precise wording for partial coverage.
+========== COPY END: SLIDE 10 ==========
+
+========== COPY START: SLIDE 11 · IMPACT AND BENEFITS ==========
+Official header: “IMPACT AND BENEFITS”. Number: “11”.
+Story: The intended benefit is a shorter path to an inspectable exhibit and a better-supported report.
+
+COMPOSITION
+Create an outcome map across the page with one large stylized case report on the center-left. Around it, draw three slender callout leaders to: region/timestamp, method/scope, and evidence manifest. On the right, arrange a staggered vertical set of three user personas represented by small flat line icons, each connected to the relevant callout. Use text and arrows rather than equal cards. Add a dark navy horizontal bar only in the lower content area, well separated from the official footer, for how impact would be measured. In the bar use three short separated metrics labels with no fake values and high-contrast text. Keep only one or two bright accents in any view area. Do not use police badges, real agency seals or illustrations implying certification.
+
+VISIBLE COPY
+“From suspicion to reviewable evidence”
+“Investigators” · “Find a region or frame worth checking”
+“Forensic labs” · “Trace methods, limits and exhibits”
+“Media reviewers” · “Compare sources and investigate context”
+“Evidence stays local during ordinary checks.”
+“Proposed impact measures”
+“Time to first useful exhibit” · “Findings linked to evidence” · “Report reproducibility”
+
+Accuracy: These are intended benefits and evaluation measures. Do not claim measured time savings, investigative adoption, agency endorsement or field validation.
+========== COPY END: SLIDE 11 ==========
+
+========== COPY START: SLIDE 12 · RESEARCH AND REFERENCES ==========
+Official header: “RESEARCH AND REFERENCES”. Number: “12”.
+Story: A reader can trace standards, named methods and KalDrishti’s own benchmark evidence separately.
+
+COMPOSITION
+Design a source index like a clean engineering bibliography plate. Use an asymmetric left rail with three vertical categories, each represented by a minimalist line icon (signed page, analysis graph, source log). Each category connects to a readable right-hand bibliography strip. The bottom strip is slightly larger and shows three small outlined file icons connected in one plain line to “Reproducible records”. Keep enough space on the right for editable link overlays. Do not generate long URLs, dummy QR codes or journal metadata. The presenter can add actual clickable links after generation.
+Use high-contrast labels on light tinted backing. The page should feel like a deliberate close to the evidence story rather than a generic “Thank you” slide. Keep the official heading intact.
+
+VISIBLE COPY
+“Trace every claim to its source”
+“Challenge and standard” · “SUTRAM PS2” · “C2PA Technical Specification”
+“Selected methods” · “Smaug · TruFor · DinoLizer · Self-Blended Images · DFD-HR · MARS”
+“KalDrishti research records” · “Phase A / Phase B image evaluations” · “Locked video scorecard” · “Forensic workflow and technical report”
+“Dataset” → “Method + parameters” → “Saved predictions and exhibits”
+“Reproducible records”
+
+Accuracy: Identify upstream methods as sources of methods, and KalDrishti’s experiment records as sources of local measurements. Do not invent papers, authors, QR codes, links, endorsement marks or benchmark claims.
+========== COPY END: SLIDE 12 ==========
+
+========== 10-SLIDE SUBMISSION MAPPING ==========
+The supplied organizer template asks for ten slides including the cover. Keep the original 01 and 02. Generate the eight content images as follows. Use the header on the named base block. Append the exact number override last and update the native template number in both positions.
+
+01  Original IDEA SUBMISSION
+02  Original TEAM DETAILS
+03  Use COMPACT 03 below
+04  Use working SLIDE 05 — override “05” to “04”
+05  Use working SLIDE 06 — override “06” to “05”
+06  Use working SLIDE 07 — override “07” to “06”
+07  Use working SLIDE 08 — override “08” to “07”
+08  Use COMPACT 08 below
+09  Use working SLIDE 11 — override “11” to “09”
+10  Use working SLIDE 12 — override “12” to “10”
+
+Number override sentence to paste after the reused slide block:
+“For this 10-slide submission, the only valid page number is ‘[NEW PAGE NUMBER]’. Replace the working page number with that exact two-digit number in the header pill and at the footer right. Keep the prescribed section heading and body content.”
+
+========== COPY START: COMPACT 03 · IDEA TITLE ==========
+Official header: “IDEA TITLE”. Number: “03”.
+Story: Explain KalDrishti, the problem, and the two operator paths on one page.
+
+COMPOSITION
+Create a 40/60 editorial split. Left, set the KalDrishti hero name and one plain-language promise above a restrained strip of three flat exhibits: still, filmstrip, audio waveform. Right, draw a large fork from “Questioned media” into two routes. The blue short route is a Quick screen for one still; the deeper teal route shows case intake, specialist checks, and a report. A single dashed escalation arrow should join them, with the word “Escalate” beside it. Along the lower content edge place one line of four investigative questions, separated by short vertical dividers. Use easy-to-scan 2D symbols and no equal-sized feature panels.
+
+VISIBLE COPY
+“KalDrishti”
+“Multimedia evidence authentication”
+“SUTRAM 2026 · Problem Statement 2”
+“Preserve media, examine relevant signals and report evidence.”
+“Questioned media”
+“Quick analysis” → “Still-image screening” → “Result + coverage”
+“Escalate”
+“Forensic case” → “Preserve evidence” → “Run specialist checks” → “Review + export”
+“File integrity” · “Synthesis and tampering” · “Provenance” · “Source context”
+
+Accuracy: Showcase the system’s scope. Quick is a still-image route. Completed findings, unavailable checks and unresolved questions retain their own scope.
+========== COPY END: COMPACT 03 ==========
+
+========== COPY START: COMPACT 08 · FEASIBILITY AND VIABILITY ==========
+Official header: “FEASIBILITY AND VIABILITY”. Number: “08”.
+Story: Retain the measured performance and deployment story with two different metric families clearly separated.
+
+COMPOSITION
+Divide the body into two-thirds research and one-third deployment. Use editorial rules instead of a grid of small cards. On the left, draw four miniature historical Phase B image bars on the same 0–100% scale and place dataset names directly beside methods. Below that group use one horizontal note with two lines, one for the Phase A result and another for the full-synthesis video result. Use blue for image numbers and violet only for the video AUROC note. On the right, draw a vertical deployment sequence from small ZIP to verified model packs to local Windows checks. Finish it at a labeled release gate. Add one line about the example GPU as technical evidence. Leave enough white around the charts and body copy that all figures are readable. If bars or values fail text fidelity, leave editable overlays in PowerPoint.
+
+VISIBLE COPY
+“Measured research and a practical local release”
+“Phase B · 5,552 native image rows”
+“Balanced accuracy” · axis “0%”, “50%”, “100%”
+“Arena · Smaug” · “94.50%”
+“SAGI-D · P4” · “82.20%”
+“IMD2020 · T6” · “82.49%”
+“Face stills · DFD-HR” · “74.33%”
+“Phase A · 45 custom images” · “81.5% balanced accuracy”
+“Video full synthesis · 18 clips” · “Smaug 1.000 · MARS 0.864 AUROC”
+“Small source ZIP” → “Verified model packs” → “Local Windows checks”
+“Research GPU · RTX 3060 Laptop · 6 GiB”
+“Release gate: coverage, false alarms and repeatability”
+“Results are specific to the tested cohorts.”
+
+Accuracy: Keep video values out of the image bars. No global authenticity percentage. The GPU figure is the capacity of the example research hardware, not a claim of required or measured VRAM use for every profile.
+========== COPY END: COMPACT 08 ==========
+
+========== POWERPOINT ASSEMBLY AND FACT CHECK ==========
+• Place generated content over the supplied template reference at the same proportion. At 1600 × 900, the live image body can be cropped inside y=166–833. Preserve the official template top and bottom. Use the original native section-title block and footer. If necessary, add the slide's body headline and both page numbers as editable type. Keep only one version of each visual or label in the composed slide.
+• Add actual links on the Research and References slide (using editable PowerPoint text or transparent clickable link areas over the generated labels). Examples from the expanded report:
+  SUTRAM Problem Statements: https://www.sutram2026.com/pages/problem-statements.html
+  C2PA technical specification: https://spec.c2pa.org/specifications/specifications/2.3/specs/C2PA_Specification
+  Smaug: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
+  TruFor: https://grip-unina.github.io/TruFor/
+  DinoLizer: https://github.com/anonyme610/dinolizer
+  Self-Blended Images: https://github.com/mapooon/SelfBlendedImages
+  DFD-HR benchmark checkpoint: https://huggingface.co/vector-institute/mars-dfd-hr
+  MARS: https://arxiv.org/abs/2611.12508
+• Local corroboration and reading anchors for the team (not generator copy):
+  D:\KalDrishti\forensic-case-workflow.html — implementation and proposed workflow reference.
+  D:\KalDrishti-Rebuild\src\analysis-catalog.ts — current image checks, blends and compatibility.
+  D:\KalDrishti-Rebuild\worker\analyze.py — image, model and sampled-video execution.
+  D:\KalDrishti-Rebuild\src\c2pa-service.ts and source-service.ts — provenance and optional searches.
+  D:\KalDrishti\model_testing_and_scoring\reports\all_image_cases\run_20261124_phase_a and run_20261124_phase_b — image score records.
+  D:\KalDrishti\video_testing_and_scoring\report.md and scorecard.csv — clip experiment and limitations.
+  KalDrishti-Project-Documentation-Full-Workflows.pdf — judge-friendly technical depth and reproducibility notes.
+• Before submitting: confirm both badges and footer numbers, copy the exact labels and counts, spot-check chart bars, check that solid/dashed lines match actual status and that examples are labeled, open the deck at normal laptop size, and export and inspect the final PDF.

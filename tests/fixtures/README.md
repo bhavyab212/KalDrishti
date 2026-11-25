@@ -1,0 +1,1 @@
+The file c2pa-ca.jpg is the C2PA test fixture sdk/tests/fixtures/CA.jpg from https://github.com/contentauth/c2pa-rs, distributed under its Apache-2.0 or MIT license. SHA-256: e71bff58fc57640803e6e65f7534e2fb0c2f99018c85276cc14b30f04427cc76. Its test signing certificate is not trusted by the default policy.

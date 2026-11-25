@@ -1,0 +1,71 @@
+{
+  "name": "kaldrishti-rebuild",
+  "productName": "KalDrishti",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist-main/main.js",
+  "scripts": {
+    "stamp:dev": "node scripts/brand-electron.mjs",
+    "prestart": "npm run stamp:dev",
+    "build": "node scripts/brand-electron.mjs && tsc -p tsconfig.main.json && tsc --noEmit && vite build",
+    "start": "electron .",
+    "test": "npm run build && node --test tests/workspace.mjs tests/c2pa.mjs tests/source-service.mjs",
+    "test:desktop": "npm run build && node tests/desktop.mjs",
+    "package:win": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@contentauth/c2pa-node": "0.12.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.0",
+    "playwright": "^1.65.1",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  },
+  "build": {
+    "appId": "app.kaldrishti.workstation",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-main/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "worker",
+        "to": "worker",
+        "filter": [
+          "*.py",
+          "face_detection_yunet_2023mar.onnx",
+          "YuNet-LICENSE.txt"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "public/brand/kaldrishti.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "include": "build/installer.nsh"
+    }
+  }
+}

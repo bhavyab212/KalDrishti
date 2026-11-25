@@ -1,0 +1,5 @@
+# KalDrishti base Python worker (Windows x64, Python 3.12)
+# npm ci installs the separate desktop dependencies from package-lock.json.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+Pillow==12.3.0

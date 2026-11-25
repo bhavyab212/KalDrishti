@@ -1,0 +1,16 @@
+node_modules/
+model-library/
+.verification/
+dist/
+dist-main/
+release/
+runtime/
+__pycache__/
+.test-output/
+.venv*/
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pyc

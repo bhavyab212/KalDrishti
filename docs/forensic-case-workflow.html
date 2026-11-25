@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KalDrishti · Forensic case workflow</title>
+<style>
+:root{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#18293d;background:#f6f7fa}*{box-sizing:border-box}body{margin:0}header{padding:16px 24px;background:#fff;border-bottom:1px solid #dce2ec;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:23px;margin:0}p{margin:6px 0}button,select{font:inherit;color:inherit;background:white;border:1px solid #bac7d7;border-radius:7px;padding:7px 11px}button{cursor:pointer}button:hover{border-color:#345ca8}button:focus-visible,select:focus-visible{outline:3px solid #6aa1ee;outline-offset:2px}a{color:#1e55a4}.toolbar{padding:10px 24px;background:#fff;border-bottom:1px solid #dce2ec;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar label{font-weight:650}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:calc(100dvh - 132px);min-height:440px}.viewport{overflow:auto;background-color:#f7f9fd;background-image:radial-gradient(#b2bfd2 1px,transparent 1px);background-size:17px 17px;position:relative}.world{position:relative;overflow:clip}.board{position:absolute;top:0;left:0;transform-origin:0 0;width:1770px;height:2020px}.lane{position:absolute;left:18px;width:1728px;border:1px solid #ced9e8;border-radius:12px;background:#f8fbff7d;pointer-events:none}.lane b{display:block;margin:7px 12px;color:#425a76;font-size:13px}.wires{position:absolute;inset:0;pointer-events:none;z-index:2}.node{position:absolute;width:150px;height:83px;display:grid;align-content:center;gap:3px;text-align:center;line-height:1.22;padding:7px;background:#fff;box-shadow:0 3px 7px #21345313;border-color:#aabbd0}.node strong{font-size:13px}.node small{font-size:10px;color:#4c6079}.glyph{font-weight:800;color:#2262ac;font-size:17px}.optional .glyph{color:#8c5b16}.planned .glyph{color:#7a527f}.report .glyph{color:#08776c}.node.active{background:#eaf3ff;border:2px solid #2669c0}.node.dim{opacity:.26}.node.dim:hover,.node.dim:focus-visible{opacity:1}.port{height:8px;width:8px;border-radius:50%;background:#64748b;position:absolute;top:37px}.input{left:-5px}.output{right:-5px}.inspector{background:#fff;overflow:auto;border-left:1px solid #dce2ec;padding:19px}.inspector h2{margin:6px 0;font-size:22px}.inspector h3{font-size:13px;margin:17px 0 3px;color:#305989}.inspector p{line-height:1.55}.status{display:inline-block;background:#e9f3ee;color:#196145;padding:3px 7px;border-radius:4px;font-weight:650;font-size:12px}.status.optional{background:#fff1d5;color:#825718}.status.planned{background:#f5eaf5;color:#754874}.case-summary{background:#eaf2ff;padding:9px;border-radius:7px}.route{color:#415873}.links{display:flex;gap:13px;flex-wrap:wrap}.hint{color:#4b607a}.key{font-size:12px;color:#4b607a}@media(max-width:850px){.workspace{grid-template-columns:1fr;height:auto}.viewport{height:62vh}.inspector{border-left:0;border-top:1px solid #dce2ec;max-height:52vh}.toolbar{padding:9px 13px}header{padding:12px 13px}}
+
+.canvas-area{position:relative;min-width:0;min-height:0}
+.viewport{height:100%;cursor:grab;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.viewport.dragging,.viewport.dragging button{cursor:grabbing;user-select:none}
+.minimap{position:absolute;right:18px;bottom:18px;width:158px;padding:6px;box-shadow:0 3px 14px #18293d24;background:#ffffffec}
+.minimap svg{display:block;width:100%;height:auto;background:#f4f7fc;border-radius:3px}
+.minimap span{display:block;font-size:11px;color:#415873;margin-top:3px}
+.route button{margin:2px;padding:3px 6px;font-size:12px}
+@media(max-width:850px){.canvas-area{height:62vh}.minimap{width:106px;right:12px;bottom:12px}}
+dialog{width:min(950px,calc(100% - 22px));max-height:90dvh;border:1px solid #d8e1ea;border-radius:12px;color:#15263b;padding:0}
+dialog::backdrop{background:#08142488}
+.decision-wrap{padding:clamp(12px,3vw,26px)}
+.decision-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.decision-head h2{margin:5px 0 14px;font-size:22px}
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:8px;margin-top:9px}
+.ledger article{border:1px solid #d8e1ea;border-radius:7px;background:#f5f8fb;padding:9px}
+.ledger h4{margin:0;color:#0c2641}
+.table-scroll{overflow:auto}
+.decision-wrap table{border-collapse:collapse;width:100%;font-size:13px}
+.decision-wrap td,.decision-wrap th{border-bottom:1px solid #d8e1ea;padding:6px;text-align:left}
+.decision-wrap li{margin:6px 0}
+</style></head><body>
+<header><div><h1>KalDrishti · Cases and Forensic Analysis</h1><p class="hint">Select a case type to highlight its route. Select any node for the screen, backend, and report details.</p></div><div class="links"><button id="decision-toggle">Design decisions</button><a href="../KalDrishti-Rebuild/.verification/portrait-forensic-demo/KalDrishti-3b34265e-8732f8/index.html">Sample forensic report</a><a href="video_testing_and_scoring/report.html">Video benchmark</a><a href="../KalDrishti-Rebuild/docs/superpowers/specs/2026-11-25-case-workspace-multimedia-design.md">Baseline workspace design</a></div></header>
+<div class="toolbar"><label for="scenario">Case type</label><select id="scenario"></select><button id="zoomout" aria-label="Zoom out">−</button><output id="level" aria-live="polite"></output><button id="zoomin" aria-label="Zoom in">+</button><button id="fit">Fit canvas</button><button id="details">Selected node</button><button id="actual" title="Reset zoom to 100%">100%</button><span class="key">Drag to pan · Scroll to zoom · Solid lines show the main flow. Dashed lines show optional or planned paths.</span></div>
+<div class="workspace"><div class="canvas-area"><main class="viewport" tabindex="0" aria-label="Workflow canvas. Drag or use arrow keys to pan. Scroll or use plus and minus to zoom. Press F to fit."><div class="world"><div class="board" id="board"></div></div></main><button class="minimap" id="minimap" aria-label="Minimap. Click to jump or press Enter to center."><svg viewBox="0 0 1770 2020" aria-hidden="true"></svg><span>Minimap</span></button></div><aside class="inspector" id="inspector" aria-label="Node details"></aside></div>
+<dialog id="decision-room" aria-labelledby="decision-title">
+<div class="decision-wrap">
+<div class="decision-head"><div><p class="hint">25 November 2026 · Design review · Medium confidence</p><h2 id="decision-title">How should video forensics and source search connect to Cases?</h2></div><form method="dialog"><button>Close</button></form></div>
+<p><strong>Recommended.</strong> Keep the existing case UI and local worker boundary. Pilot the benchmarked video adapters as independent claim checks, then connect Serper as the primary text and news provider. The audience is desktop examiners reviewing local evidence. The first target is a controlled Windows pilot on the 6 GB GPU used in the benchmark.</p>
+<p><strong>What could be wrong.</strong> Lower resolution, codec, camera or source differences can change the ranking. Metadata-only models performed very well in some cohorts, so recording conditions may explain part of the measured results. Test on new source groups and codec-matched controls.</p>
+<h3>Evidence ledger</h3>
+<label for="evidence-filter">Filter evidence</label> <select id="evidence-filter"><option value="all">All sources</option><option value="stakeholder">Screen concept</option><option value="audit">Code audit</option><option value="benchmark">Benchmark</option><option value="vendor">Provider documentation</option></select>
+<div class="ledger" id="ledger">
+<article data-source="stakeholder"><h4>U01 · Screen concept · Case examiner · Weak</h4><p>Eight supplied concept images show case navigation, staged intake, an active run, timed findings and tampering views. No usability sample or outcome was provided. The visible scores and allegations illustrate layout.</p></article>
+<article data-source="audit"><h4>C01 · Code audit · Desktop workstation · Strong</h4><p>The case workspace, media playback, sampled keyframes, and video physical checks are present in source. The code audit establishes behavior paths, with packaged-machine acceptance pending.</p></article>
+<article data-source="audit"><h4>C02 · Code audit · Desktop workstation · Strong</h4><p>The search service has prepared Brave text and Google Cloud Vision image requests with Windows secure storage. A Serper provider is absent from the inspected source.</p></article>
+<article data-source="benchmark"><h4>B01 · Benchmark · 18 locked synthesis clips · Medium</h4><p>Smaug AUROC 1.0000 and MARS 0.8642. Total locked test size across claims was 72. A perfect ranking on one cohort gives limited evidence for a deployment threshold.</p></article>
+<article data-source="benchmark"><h4>B02 · Benchmark · Regional and temporal edits · Medium</h4><p>Blind A4 mean IoU 0.2272 versus reference A4 0.3679 on a separate six-pair analysis. A5 produced 3.63 false triggers per minute on controls. The results support labeled leads and compatible reference requirements.</p></article>
+<article data-source="benchmark"><h4>B03 · Benchmark · Facial and audiovisual edits · Medium</h4><p>A2 regressed on tracked face clips. Speech models varied widely and SyncNet mean absolute error was 419.1 ms across 20 eligible clips and variants. Coverage depends on audio, speech and face quality.</p></article>
+<article data-source="benchmark"><h4>B04 · Benchmark · RTX 3060 Laptop · Medium</h4><p>MARS peak VRAM 3999.35 MB, warm median 8.30 s. Smaug warm median 6.25 s across the timed backend mix. Those are method timings. App startup, decode, storage and concurrent desktop use add elapsed time.</p></article>
+<article data-source="vendor"><h4>P01 · Provider documentation · Search integration · Medium</h4><p>Serper’s official site demonstrates Search, News and query-driven Images. The signed-in API examples and a keyed smoke test are needed to confirm the request and response contracts for the chosen account.</p></article>
+</div>
+<h3>What the evidence supports</h3>
+<ul class="themes">
+<li><strong>Show progress from real task events.</strong> C01 + U01 · Medium. The design can retain the run view without hardcoded progress or unsupported ETA.</li>
+<li><strong>Show video coverage alongside each score.</strong> C01 + B01 + B04 · Medium. Sampled frame screening and native temporal methods answer different questions.</li>
+<li><strong>Put measured times on the evidence viewer.</strong> U01 + B02 + B03 · Medium. Sparse or noisy detections need uncertainty close to the timeline.</li>
+<li><strong>Keep search findings linked to evidence.</strong> C02 + P01 · Medium. Search results are candidates and must retain their payload and review history.</li>
+</ul>
+<h3>Integration options</h3>
+<p>Scores are design judgments on a 1–5 scale. A higher risk score means easier implementation or rollback.</p>
+<div class="table-scroll"><table><thead><tr><th>Option</th><th>Evidence</th><th>Examiner pain addressed</th><th>Product leverage</th><th>Implementation risk</th><th>Total</th></tr></thead><tbody>
+<tr><td>Extend the existing worker and add Serper <strong>Recommended</strong></td><td>4</td><td>5</td><td>5</td><td>4</td><td>18</td></tr>
+<tr><td>Keep keyframe sampling and polish the screens</td><td>4</td><td>3</td><td>3</td><td>5</td><td>15</td></tr>
+<tr><td>Deploy a separate video and search service</td><td>2</td><td>3</td><td>3</td><td>2</td><td>10</td></tr>
+</tbody></table></div>
+<p>The first option reuses observed desktop flows, keeps media on the workstation, and allows a profile rollback. A separate service adds deployment and evidence-transfer work. Screen-only changes leave the benchmark adapters disconnected.</p>
+<h3>Validation queue</h3>
+<ol>
+<li><strong>Desktop engineer.</strong> On fixtures with known VFR timestamps and nonzero stream start, every reported exhibit resolves to its saved PTS and track. Playback, seeking and the reported frame identity agree.</li>
+<li><strong>Video engineer.</strong> Run a frozen subset through benchmark and desktop adapters. Every score must agree within a declared tolerance for its device and precision. Stop and decode failure must retain accurate partial coverage. Pilot GPU peak must fit under the 6 GB device budget.</li>
+<li><strong>Forensic reviewer.</strong> Check authentic static CCTV and codec-matched source-separated controls. Report false triggers per minute, coverage, per-claim error and abstention. Before promoting A5 beyond triage, validate fewer than 0.5 false triggers per minute on the static-camera controls.</li>
+<li><strong>Integration engineer.</strong> Verify mock Serper HTTP success, 401/403, 429, timeout, malformed and empty results. Check that an approved request sends exactly its displayed text payload and never leaks its key. Confirm one benign query with account credentials during implementation acceptance.</li>
+<li><strong>Report reviewer.</strong> Every included file matches the exported manifest and each video finding links to the correct method and frame or interval. Compare compact and full export, plus a legacy image case.</li>
+</ol>
+<p><strong>Reversible first step.</strong> Put the video adapter and Serper provider behind explicit configuration. Enable bounded native video checks on pilot files and retain separate sampled-image results. Choose held-out acceptance criteria before tuning or enabling automated claims.</p>
+<p><strong>Scope.</strong> The supplied screens guide the interaction. Shared access enforcement, automated event truth, generalized evidence correlation and automated speech verdicts require separate evidence and design.</p>
+<p><a href="video_testing_and_scoring/report.html">Video benchmark</a> · <a href="video_testing_and_scoring/integration_recommendation.md">Integration recommendation</a> · <a href="https://serper.dev/">Serper official site</a> · <a href="https://spec.c2pa.org/">C2PA specification</a></p>
+</div>
+</dialog>
+<script>
+const data=[{stage:"1 · Open an investigation",id:"cases",title:"Cases",type:"screen",status:"Implemented",summary:"Find, create, and reopen investigations.",ui:"Case list, search, case IDs, evidence counts, last updated, New case and report package entry.",backend:"The Electron main process reads cases from the local SQLite workspace. A new case gets an ID and creation time.",output:"An empty or existing case opens in the forensic workbench."},
+{stage:"1 · Open an investigation",id:"evidence",title:"Add evidence",type:"screen",status:"Implemented",summary:"Add questioned images and optionally select a reference.",ui:"The evidence panel lists questioned and reference files. Select a reference for comparison.",backend:"The app copies original bytes to case storage, computes SHA-256, validates the saved copy, decodes supported images and generates an oriented preview.",output:"Preserved image, SHA-256, dimensions, preview and evidence ID.",limit:"Still JPEG, PNG and WebP only. A hash verifies byte equality, not image origin."},
+{stage:"2 · Prepare the run",id:"workbench",title:"Forensic workbench",type:"screen",status:"Implemented",summary:"Review evidence, run checks and inspect findings.",ui:"Evidence list on the left, original and overlay viewer in the center, findings on the right, progress and history above, evidence lifecycle below.",backend:"The renderer calls a fixed preload API. The main process creates a per-evidence ordered task plan using model readiness and reference selection.",output:"A case run containing tasks, statuses, timing, observations and event history."},
+{stage:"2 · Prepare the run",id:"plan",title:"Plan and verify",type:"backend",status:"Implemented",summary:"Check availability and establish the analysis queue.",ui:"Run analysis starts the work. Individual checks show running, completed, unavailable, inconclusive or failed.",backend:"SQLite stores the run and transitions. Each task rechecks the preserved evidence hash. Model manifests provide paths and SHA-256 inventories, which are verified before execution.",output:"A reproducible record of attempted checks and their results.",limit:"The present plan is ordered and image-oriented. Claim-specific routing is planned."},
+{stage:"3 · Analyze each image",id:"integrity",title:"Integrity and C2PA",type:"backend",status:"Implemented",summary:"Check image bytes and signed provenance.",ui:"Integrity and Content Credentials findings show outcomes. A separate control accepts an examiner-supplied sidecar.",backend:"The worker inspects the image. The C2PA SDK validates available manifests offline against its configured trust policy.",output:"File properties, hash verification, C2PA validation state, signer and trust details where available.",limit:"Remote manifests and revocation may be unavailable. Missing credentials leave provenance unresolved."},
+{stage:"3 · Analyze each image",id:"whole",title:"Whole-image screening",type:"backend",status:"Implemented",summary:"Five model checks and two synthesis blends.",ui:"Select a model or combined assessment to see its score, coverage, method and technical record.",backend:"Smaug uses three crops. SwinV2, Detectra, Community Forensics and dima806 ViT run their own image views. W4 is 70% Smaug plus 30% SwinV2. W1 combines the mean of SwinV2, Detectra and Community Forensics with dima806 at equal branch weights.",output:"Individual scores, input records, W4 and W1 and disagreement status.",limit:"Scores are uncalibrated. An inconclusive state can reflect missing inputs or disagreement."},
+{stage:"3 · Analyze each image",id:"regional",title:"Regional analysis",type:"backend",status:"Implemented",summary:"Examine possible localized changes.",ui:"Select DinoLizer, TruFor or MVSS-Net to display its overlay and finding.",backend:"DinoLizer generates a diffusion-like response map. TruFor examines RGB and noise features. MVSS-Net produces a manipulation response map.",output:"Model scores, heatmap overlays, raw maps where available and processing metadata.",limit:"Heatmaps are model responses. They do not establish an edit or its method."},
+{stage:"3 · Analyze each image",id:"faces",title:"Face crop analysis",type:"backend",status:"Implemented",summary:"Compare two face-model outputs for matched crops.",ui:"Numbered crop boxes and a per-face table show DFD-HR and SBI scores.",backend:"Pinned YuNet proposes regions. DFD-HR and SBI process the same candidate coordinates and record individual scores.",output:"Candidate boxes and paired scores with device and model records.",limit:"A proposal can be missed or incorrect. Scores describe tested crops and require review."},
+{stage:"3 · Analyze each image",id:"physical",title:"Physical diagnostics",type:"backend",status:"Implemented",summary:"Produce interpretable image-structure views.",ui:"Choose the diagnostic finding and select residual, frequency or JPEG-recompression view.",backend:"The worker computes a local intensity residual, 2D FFT magnitude and JPEG quality-90 re-encoding differences for JPEGs. SwinV2 also records a JPEG-75 sensitivity view in forensic mode.",output:"Named diagnostic images and preprocessing parameters.",limit:"Texture, edges and normal compression can produce strong signals."},
+{stage:"3 · Analyze each image",id:"reference",title:"Reference comparison",type:"backend",status:"Optional",summary:"Measure changes against an examiner-selected reference.",ui:"Choose a reference and open the comparison or measured difference overlay.",backend:"SIFT correspondences and registration estimate overlap and compare aligned views.",output:"Match and alignment observations with a measured difference visualization.",limit:"The system records inapplicable when no reference is selected. Differences alone do not identify the editing method."},
+{stage:"4 · Review and follow leads",id:"findings",title:"Findings and review",type:"screen",status:"Implemented",summary:"Inspect what each check actually produced.",ui:"Assessment, model list, per-check explanation, score, coverage, artifacts, technical record and examiner notes.",backend:"The app loads the selected task observation and its verified artifacts. Run events and notes remain in case history.",output:"A reviewable finding with its method, state, inputs and limitations."},
+{stage:"4 · Review and follow leads",id:"sources",title:"Online source verification",type:"screen",status:"Optional",summary:"Search for possible sources with a reviewed request.",ui:"Configure provider keys under Integrations. Prepare a text or image search, review its payload, then submit. Save links and attach case references.",backend:"Brave provides text search and Google Cloud Vision provides image search when configured. Provider results and payload hashes are recorded.",output:"Candidate sources and optional reference associations.",limit:"Search hits are leads. Verify candidate identity and context separately."},
+{stage:"4 · Review and follow leads",id:"audit",title:"Run history and lifecycle",type:"screen",status:"Implemented",summary:"Trace progress and reopen an earlier run.",ui:"The progress bar shows resolved tasks. History and Live analysis open runs. Lifecycle entries show acquisition, integrity, provenance and assessment.",backend:"SQLite retains run events, timings and notes. Eligible unfinished checks can be retried.",output:"A time-ordered audit trail and task states.",limit:"Older runs retain the checks that were configured at the time."},
+{stage:"5 · Export",id:"report",title:"Forensic report package",type:"report",status:"Implemented",summary:"Create a visual report and a verifiable package.",ui:"Export report opens an option to include evidence, visualizations, names and notes, then requests a destination folder.",backend:"The app assembles per-image findings, provenance, sources, events and observations into HTML and structured JSON. It hashes included files and verifies the manifest before finalizing the folder.",output:"index.html, report.json, manifest.json and, when selected, originals and artifacts.",limit:"Without the evidence option the report excludes images, visualizations and notes."},
+{stage:"5 · Export",id:"exhibits",title:"Read the report",type:"report",status:"Implemented",summary:"Move from overview to evidence and individual checks.",ui:"Per-image sections contain original preview, regional overlays, face crops, model scores, diagnostic views and links to individual checks. The report also contains evidence hashes and audit events.",backend:"Report content comes from saved observations and included artifacts. Face scores are paired only when IDs and coordinates match.",output:"A visual, traceable report for examiner review.",limit:"The report is an investigative record. Model outputs and confidence scores have defined scope."},
+{stage:"6 · Future coverage",id:"future",title:"Architecture extensions",type:"backend",status:"Planned",summary:"Capabilities from the earlier architecture that remain to be built.",ui:"These capabilities are not currently available as completed workflow stages.",backend:"Planned work includes native benchmark video adapters, advanced speech and sync, OCR and event claims, cross-evidence correlation and frozen replay. Basic media intake, playback and sampled checks are already in source.",output:"Future case and forensic capabilities after implementation and evaluation."}
+];
+const extra = (id,title,type,status,summary,ui,backend,output,limit) => ({id,title,type,status,summary,ui,backend,output,limit});
+data.push(
+extra("new","New case","screen","Implemented","Name the investigation.","The new-case dialog accepts a title.","The main process creates a local case record with a generated identifier.","Case ID and workbench."),
+extra("existing","Reopen case","screen","Implemented","Resume a saved investigation.","Select a case from the list or open a forensic run from History.","Read the case inventory and run records from SQLite.","Previously stored evidence and observations."),
+extra("view","Evidence viewer","screen","Implemented","Inspect image, metadata, credentials or hash.","Media preview offers Original, Overlay and Compare as available. Metadata, C2PA and SHA-256 have separate tabs.","Load the preserved evidence preview or a derivative associated with the selected finding. Overlay and visual-reference views depend on available artifacts.","Examiner view of the selected evidence and its findings."),
+extra("run","Live analysis","screen","Implemented","Monitor or cancel the active run.","Progress, active check, status, and the Cancel action appear while processing.","Checks are queued in an ordered sequence per questioned image. The app records state transitions and publishes updates.","Individual tasks and progress in the workbench."),
+extra("worker","Run local worker","backend","Implemented","Use pinned checkpoints and verified evidence.","Check rows display their outcome, reason and timing.","The app rechecks input SHA-256 and model file inventory before use. Supported model workers run offline with device selection and CPU retry for CUDA out-of-memory errors.","Typed observations, artifacts and runtime metadata."),
+extra("swinjpeg","JPEG sensitivity","backend","Implemented","Repeat SwinV2 on an encoded view.","SwinV2 details show the score change where available.","Run the same model after creating a JPEG quality-75 view.","Native and recompressed scores. The original stays preserved.","The score change measures sensitivity to this transform."),
+extra("blend","W4 / W1 decision","backend","Implemented","Record agreement or mark inconclusive.","The combined finding lists each weight, input and score.","Use the 0.50 cutoff. Missing W4 inputs, disagreement between Smaug and SwinV2, or a W4/W1 conflict can yield an inconclusive assessment. Each blend requires all its own inputs.","Whole-image screening assessment and traceable model scores.","An unavailable W1 does not prevent reporting a complete W4 when its inputs agree."),
+extra("noref","No reference selected","backend","Optional","Record comparison as inapplicable.","The Compare view requires a selected reference.","The planner records an inapplicable comparison task, then retains the other checks.","Explicit gap in the findings and report."),
+extra("noFace","No usable face","backend","Optional","Record face check as inconclusive.","The face finding explains why no crops were scored.","When no YuNet proposal passes the threshold, the face adapters return without scoring a crop.","Coverage reason for DFD-HR and SBI."),
+extra("retry","Retry unfinished","screen","Optional","Resume eligible checks.","Open the run and select Retry unfinished when it is available.","The scheduler requeues eligible tasks and retains the run event trail. Missing profiles remain unavailable until their dependencies are restored.","Updated attempts and findings on the same run."),
+extra("sidecar","Validate C2PA sidecar","screen","Optional","Check a supplied .c2pa file.","Choose a sidecar from the selected image’s workbench section.","Preserve and hash the sidecar, validate it offline against the selected evidence, and record the trust policy.","Sidecar check and linked hashes."),
+extra("link","Link candidate reference","screen","Optional","Associate a lead with case evidence.","Select an imported reference and link it to a saved search candidate.","Store the association and an available completed comparison ID.","Traceable lead and optional measured comparison."),
+extra("package","Verify or open package","report","Implemented","Inspect an exported report folder.","Open the HTML report or use the package entry in Cases.","The package opener verifies listed files against the manifest. The HTML and structured JSON carry the saved run data.","Evidence exhibits, method notes, and verified package contents.","Hashes verify the packaged files. Report signing and automatic replay are planned."),
+extra("context","Caption and event context","backend","Planned","OCR, chronology and claim verification.","Use source leads and examiner review today.","The earlier design proposes OCR, archival source chronology and claim matching.","Potential support for a defined date, location or event claim."),
+extra("media","Video and audio","backend","Planned","Handle video-only and mixed media cases.","Current forensic intake accepts still images.","The wider design includes timestamped frame and audio checks and image-to-video matching.","Planned temporal and audiovisual findings."),
+extra("timeline","Cross-evidence timeline","backend","Planned","Correlate chats, documents and other exhibits.","The current workbench records image evidence and run history.","The wider design calls for extracting events and linking them to sources.","Planned evidence timeline and correlation."),
+extra("replay","Reproduce an analysis","backend","Planned","Replay a frozen run.","Current exports retain scores, observations and integrity records.","Automated replay would restore pinned checkpoints, configuration, input bytes and search snapshots.","Planned independent replay results.")
+);
+const positions = {
+ cases:[45,47],new:[265,47],existing:[265,151],evidence:[485,47],workbench:[705,47],view:[925,47],plan:[1145,47],run:[1365,47],worker:[1580,47],
+ integrity:[45,298],whole:[265,298],swinjpeg:[485,409],blend:[705,298],regional:[925,298],faces:[1145,298],noFace:[1145,409],physical:[1365,298],reference:[1580,298],noref:[1580,409],
+ findings:[45,611],audit:[265,611],retry:[485,611],sidecar:[705,611],sources:[925,611],link:[1145,611],
+ report:[45,824],exhibits:[265,824],package:[485,824],
+ future:[45,1043],context:[265,1043],media:[485,1043],timeline:[705,1043],replay:[925,1043]
+};
+const lanes=[
+ [12,237,"Case screens and run setup"],
+ [260,253,"Local checks for each questioned image"],
+ [574,157,"Review and optional follow-up"],
+ [787,158,"Report and package"],
+ [1006,163,"Planned case types and capabilities"]
+];
+const edges=[
+ ["cases","new","New"],["cases","existing","Saved",0,140],["new","evidence"],["existing","workbench","Open",0,218],["evidence","workbench"],["workbench","view"],["view","plan","Run"],["plan","run"],["run","worker"],
+ ["worker","integrity","First check",0,255],["integrity","whole"],["whole","blend","Scores"],["whole","swinjpeg","JPEG view",1,391],["blend","regional"],["regional","faces"],["faces","physical"],["faces","noFace","No crop",1],["physical","reference","With reference"],["physical","noref","No reference",1,391],
+ ["reference","findings","Review",0,550],["noref","findings","Review",1,567],["findings","audit"],["audit","retry","Eligible",1],["retry","plan","Resume",1,536],["findings","sidecar","Sidecar supplied",1,720],["findings","sources","Search lead",1,592],["sources","link","Reference added",1],
+ ["findings","report","Export",0,765],["link","report","Include source lead",1,759],["report","exhibits"],["exhibits","package"],["package","future","Architecture",1,973],["future","context","",1],["future","media","",1,1148],["media","timeline","",1],["package","replay","",1,986]
+];
+const common=["cases","new","existing","evidence","reviewCase","workbench","view","plan","run","worker","integrity","findings","audit","report","exhibits","package"];
+const scenarios=[
+ ["Complete workflow","Shows the ordered still-image pipeline and the optional decisions. The case selector highlights investigative paths for reading.",[],"cases"],
+ ["Whole-image AI generation","Read five detector results, the JPEG sensitivity check, and the W4/W1 assessment. Disagreement can leave the result inconclusive.",["whole","swinjpeg","blend"],"whole"],
+ ["Inpainting or partial AI edit","Inspect the DinoLizer response map and cross-read TruFor and MVSS-Net. A supplied reference can support a measured difference.",["regional","physical","reference","noref"],"regional"],
+ ["Splicing, compositing or copy-move","Review regional anomalies and structure diagnostics. The current models provide candidate regions for review. A supplied reference can support alignment and measured differences.",["regional","physical","reference","noref"],"regional"],
+ ["Face swap or still-image deepfake","Compare DFD-HR and SBI on matching candidate boxes. Face generation and face-swap attribution remain distinct questions.",["faces","noFace","regional"],"faces"],
+ ["Screenshot, repost or recompressed photo","Use JPEG sensitivity, structure views and optional source comparison. Automatic screenshot child-image extraction remains planned.",["swinjpeg","physical","sources","reference","noref"],"physical"],
+ ["Earlier copy or suspected derivative","Import and select a reference. Compare the aligned overlap and review the measured difference exhibit.",["reference","noref","physical"],"reference"],
+ ["Embedded C2PA or supplied sidecar","Review offline credential validation and its trust policy. Supply a sidecar when available.",["sidecar"],"integrity"],
+ ["Source, caption or event claim","Submit a reviewed search, save candidate links, and link a local reference where available. Automated event verification is planned.",["sources","link","reference","context"],"sources"],
+ ["Failed, interrupted or limited run","Use task outcomes and the event history to identify gaps. Retry eligible unfinished checks.",["retry","noFace","noref"],"retry"],
+ ["Video only or audio only","The current forensic analysis pipeline supports still images. Video and audio investigation are planned.",["future","media"],"media"],
+ ["Image and video","The existing case can examine still images. Correlating an image with a video frame is planned.",["future","media","reference"],"media"],
+ ["Image, video and other evidence","The case stores image findings and run events. Cross-evidence correlation and a timeline for other exhibits are planned.",["future","media","timeline"],"timeline"],
+ ["Report verification and replay","Open the evidence package and verify included file hashes. Automated replay remains planned.",["replay"],"package"]
+];
+const updates = {
+ cases:["Cases list","Implemented","Find, filter, and reopen investigations.","The reference shows status counters, filters, sorting, list and grid controls, priority, evidence counts and progress. The desktop already has a Cases view. Treat the mockup counts and timestamps as examples.","Read cases and runs from local SQLite. Derive status totals, per-kind evidence counts and progress from saved data.","Case ID or new-case entry.","Progress is the fraction of tracked work resolved, with failures and unavailable checks visible."],
+ new:["Case details wizard","Implemented","Capture the investigation context.","Enter title, category, priority, type, description and tags. The desktop also has staged evidence, Team & Access and review steps.","Keep staged fields in the wizard until Create, then write case metadata and import the selected files.","Case metadata plus per-file import outcomes.","Case category describes the investigation. Media kind and selected checks determine execution."],
+ evidence:["Evidence intake","Implemented","Preserve questioned and reference items.","Add image, video, audio or supported document files. Pick the evidence role and review metadata, preview and SHA-256.","Copy the original, compare source and copy hashes, probe accepted media, store it and register derivative artifacts. The current app caps still images at 60 MB and other media at 250 MB.","Original SHA-256, case and evidence IDs, media properties and preview.","Report partial batch imports by file. A preview and its hash belong to a derivative, while the original hash identifies the supplied bytes."],
+ workbench:["Case overview","Implemented","Open the eight-tab case workspace.","Overview, Evidence, Analysis, Findings, Timeline, Team, Notes and Reports. The proposed layout keeps the creation confirmation, activity feed and a direct Run Forensic Analysis action.","Load case metadata, evidence and runs. Derive counts from stored records. Team and access labels are stored as local metadata.","Case summary, evidence list, activity and run controls.","Shared workspace access enforcement is a separate design decision."],
+ view:["Media viewer","Implemented","Review the selected evidence and its exhibits.","Play and seek video, select sampled frames, and inspect maps. Show the original and the matching analyzed frame when a time-bound artifact is selected.","The desktop media protocol serves preserved case media with range support. The current worker creates up to five sampled frames. The proposed decoder records exact stream timestamps for each derivative.","Video playback, selected frame, hash, codec, duration and dimensions.","Burned-in CCTV clock text is an observation. The media offset uses the stream timebase."],
+ plan:["Select analysis scope","Implemented","Plan checks for selected evidence.","Select items and review applicable scope before starting. The video upgrade adds explicit check scope for whole synthesis, faces, regions, continuity, speech and sync.","Current planner uses an ordered check list and a single active run. For the proposed upgrade, resolve per-media capabilities and emit explicit skip reasons for absent audio, unusable faces, missing references and unavailable weights.","Tasks keyed to evidence and an optional reference.","Use media kind for routing and keep claim results independent."],
+ run:["Live analysis","Implemented","Show real progress and task events.","The reference places playback by the active stage, live log, Stop control and CPU, GPU, VRAM and RAM. Show an ETA only after timing data supports one.","Publish stored run events through Electron. Read runtime telemetry from the app. Compute progress from resolved tasks and label it accordingly.","Current task name, elapsed time, resolved and total checks, telemetry where available.","Idle, stopped, failed and incomplete states remain visible."],
+ worker:["Desktop worker dispatcher","Implemented","Use local analysis workers.","The active task shows its method and device when recorded.","Reuse Electron main, SQLite and the existing Python dispatch boundary. Add a separate video adapter with an explicit request and response contract. Run one GPU-heavy adapter at a time.","Per-check observations, timings, artifacts and device information.","The checked-in video path uses image models on sampled frames and basic heuristics. Benchmark video adapters are proposed for integration."],
+ whole:["Still-image synthesis","Implemented","Evaluate the still-image model family.","Review the image detector and blend inputs under Findings.","Run Smaug, SwinV2, Detectra, Community Forensics and dima806 ViT. The checked-in video path can also run those image models on sampled frames.","Still-image scores and existing W4/W1 assessment.","The still-image blend has no validated full-video operating point."],
+ reference:["Still alignment / reference gate","Optional","Resolve a compatible comparison.","Choose an examiner-supplied reference. The proposed video path shows compatibility and overlap before comparison.","Use existing SIFT still-image comparison. The current video compare path extracts a middle questioned frame and calls the still-image comparator. Proposed video-to-video alignment runs through the separate reference branch.","Still comparison or a documented coverage outcome.","A still-frame comparison covers the aligned frame. Video-to-video alignment requires the proposed adapter."],
+ findings:["Findings and exhibits","Implemented","Read each claim with its evidence.","Use the evidence switcher, viewer, finding details, scope, notes and map selector. Replace ambiguous green and red labels in the rough with Signal flagged, Reviewed, Inconclusive and Not analyzed.","Render saved results and artifacts by evidence and method. Bind video overlays and seek actions to the frame timestamp. Keep missing scores null and unobserved intervals visually distinct.","Per-claim findings and traceable review actions.","A region score is a method response. The mockup percentages and allegations are examples."],
+ sources:["Online search entry","Optional","Prepare a source search from Evidence.","Today the case can prepare Brave text or Google Cloud Vision image searches. The proposed search picker makes Serper the primary text/news choice.","The existing Electron path stores a provider key in secure storage and runs prepare, approve and submit. Add Serper at that boundary.","Search request and candidate links.","Review the exact outbound payload before sending. Search and local audiovisual analysis run independently."],
+ media:["Full-stream video checks","Planned","Connect the benchmarked video adapters.","Video case screens and sampled-frame exhibits are already in the codebase. Add tasks with explicit method and timestamp coverage.","Use the benchmark decoder and selected adapter algorithms without importing dataset evaluation runners into the app. Keep compiled dependencies and checkpoints pinned.","Clip and timestamped sample outputs, plus coverage and failure reasons."],
+ report:["Forensic report export","Implemented","Package the saved run and its evidence.","From Reports, select a run and choose whether to include evidence. The proposed video section adds timestamped keyframes, observers' notes and method coverage.","Reuse index.html, report.json, manifest.json and hashed exhibits. Extend JSON additively with stream, frame, interval, exhibit and search records.","Offline review package and structured results.","Legacy image reports remain readable. Clip scores and precise timestamped observations have separate fields."],
+ timeline:["Cross-evidence correlation","Planned","Link video, stills, documents and other evidence.","The case Timeline tab shows stored run events. Proposed evidence correlation links independently examined assets on a case timeline.","Correlate reviewed events with timezone, timing uncertainty, source IDs and reference associations. Keep execution events separate from events depicted in the evidence.","Source-linked events with explicit uncertainty."]
+};
+for (const [id,[title,status,summary,ui,backend,output,limit]] of Object.entries(updates)) {
+ Object.assign(data.find(node=>node.id===id),{title,status,summary,ui,backend,output,limit});
+}
+data.push(
+ extra("reviewCase","Review and create","screen","Implemented","Confirm staged evidence and case details.","Review & Create shows the details, staged files and team metadata. The screenshot’s people, counts and case names are examples.","Create the case once, then preserve each file. Keep individual file errors visible so one failed item does not disappear into a success banner.","Case ID and successfully imported items."),
+ extra("contextTabs","Team, notes and timeline","screen","Implemented","Record the local examination history.","Team shows local labels and roles. Notes stores case and check observations. Timeline shows case analysis events.","Persist case metadata in SQLite and attach examiner notes to the relevant run or check.","Case notes and chronological run events.","Role labels alone do not grant or enforce shared file permissions."),
+ extra("decodeVideo","Probe and decode video","backend","Planned","Version the stream and frame clock.","Evidence details show codec, resolution, observed decode coverage and missing tracks.","Probe track IDs, rotation, FPS, duration, timebase and start PTS. Decode with the benchmark’s PyAV path under frame, duration, memory and cancellation budgets. Derive media offsets from PTS and timebase. Flag missing or discontinuous timestamps and preserve original bytes.","Frame references with evidence hash, track ID, integer PTS and timebase, display offset and dimensions.","Frame index divided by FPS is an approximation for variable frame rate."),
+ extra("fullVideo","Smaug and MARS","backend","Planned","Pilot whole-video synthesis screening.","Findings shows separate sampled-frame Smaug and native video MARS results and their sampled coverage.","Transfer R14c Smaug and R01 MARS from the benchmark into an isolated adapter. Start with independent observations. Evaluate a new fusion policy on development data and measure it once on a frozen external holdout.","Named scores, clip coverage, and an inconclusive state where warranted.","On the 18-clip whole-synthesis test, AUROC was 1.0000 for Smaug and 0.8642 for MARS. These measure ranking in that cohort."),
+ extra("videoFaces","Video face and talking-head checks","backend","Planned","Review portrait and facial manipulation cues.","Show timed candidate crops, detection scope and model output. Use no usable face when proposals are inadequate.","Pilot DinoLizer as frame-based facial screening and FTCN for eligible talking heads. Keep A2 tracked fusion held until a landmark tracker is tested on the same cohort and controls.","Timestamped observations and eligible face coverage.","DinoLizer reached 0.8393 AUROC on 15 facial clips. FTCN reached 0.5536 there and 0.8154 on the 18-clip speech/AV cohort."),
+ extra("videoRegional","Regional maps and blind A4","backend","Planned","Offer localization leads for review.","The map panel shows the correct timestamp, reference availability and map method. Expose Frame Difference and Optical Flow only when a matching artifact exists. Error Level, Noise Pattern, Compression and Consistency require a recorded computation.","Use TruFor and DinoLizer persistent masks for A4 blind review. Keep maps linked to source-frame dimensions and crop transforms. Store one mask record per evaluated frame.","Time-indexed visual leads and measured spatial coverage.","Blind mean IoU was 0.2272 on the regional cohort, with 7% false-flagged area on controls. The recommended threshold flagged 0 of 80 evaluation clips as summarized in the integration memo."),
+ extra("videoCompare","Reference-assisted video A4","backend","Planned","Compare matching sections of two clips.","Select a reference clip and verify the shared time range. Show paired frames, measured differences and areas outside overlap.","Verify both hashes, establish temporal correspondence, spatially align frames, mask invalid overlap and record registration quality. Return inconclusive when alignment is insufficient.","Timestamped paired exhibits, overlap and measured residuals.","Mean IoU was 0.3679 across six benchmark pairs. A residual can result from geometry or re-encoding."),
+ extra("continuity","Temporal continuity","backend","Planned","Find candidate frame drops, repeats and cuts.","Use a timeline marker for an observed event and show unexamined time separately. Allow seek to an exact sample or to a supported interval.","Port A5 presentation timestamps, frame hash and luminance comparison with shot-cut suppression. Keep static-scene freeze detection in triage.","Candidate timing events, source timestamps and duration where supported.","The temporal cohort gave 0.0109 mean tIoU and 3.63 false triggers per minute on controls."),
+ extra("speech","Synthetic speech","backend","Planned","Hold automated labels pending AAC calibration.","Show audio stream available, missing or unsupported. Keep separate rows for synthetic speech and sync.","Evaluate AASIST and windowed speech on codec-matched controls. Record signal and codec separately. Keep research scores optional until calibrated.","Speech coverage or a scoped research observation.","Speech-only AUROC ranged from 0.2593 to 0.7099 across tested variants."),
+ extra("sync","Audio/video sync","backend","Planned","Report a candidate offset when supported.","Show signed estimated offset, confidence and the applicable speaking interval. Low-confidence windows show Inconclusive.","Use SyncNet for eligible talking segments. Preserve start offsets and confidence. Use the benchmark confidence rule for triage and keep it versioned.","A sync observation with time reference and coverage.","The report recorded 419.1 ms mean absolute error across 20 eligible clips and variants."),
+ extra("videoFind","Review video evidence","screen","Planned","Bind exhibits to time and method.","Click a keyframe or timeline marker to seek. Show overlays only for their evaluated frame. Gray is unexamined, neutral is reviewed with no signal, amber is uncertain, and red is flagged for review.","Join observations to a stable frame ID from the decode manifest. Validate coordinate and time ranges before rendering. Keep sampling coverage distinct from duration.","Frame, interval, source method and artifact references in the report."),
+ extra("serper","Serper text and news","backend","Planned","Make Serper the primary text lookup.","In Evidence, select Web or News, enter search terms, and review the provider, query, locale and exact payload before submitting.","Add a Serper provider over the existing prepare and submit boundary. Keep credentials in Windows secure storage and send requests from Electron main only. Parse organic or news results. Record timestamp, exact payload digest and outcome. Handle missing key, 401/403, 429, timeout, malformed and empty results.","Candidate source citations linked to the selected evidence ID.","Serper’s public product page shows query-driven search, images and news. Private-frame or byte-upload reverse search is a separate provider capability."),
+ extra("sourceVerify","Verify a search lead locally","backend","Optional","Assess a candidate against case evidence.","Save the source and add a local reference you obtained. Associate a completed comparison when available.","Record page URL, retrieval time and optional reference hash. Use exact-byte match where appropriate or a compatible alignment. Save different claims for media identity and event context.","Candidate, compared or inconclusive source record.","Search rank and snippet text are clues. Neither verifies original publication or the depicted event."),
+ extra("videoContract","Video worker result contract","backend","Planned","Preserve reproducibility across screens and exports.","Run details show method, arguments, scope, status and device.","Pass schema version, task and evidence IDs, input and output paths, media/stream IDs, profile and checkpoint digest, scope, cancellation and resource budget. Return task state, optional score with semantics, frames and intervals, signed offsets where applicable, hashed artifacts and coverage. Store only verified artifact paths under the task directory.","Additive observation data keyed to evidence and run."),
+ extra("stillVideo","Match still to video frame","backend","Planned","Verify a possible still/frame relationship.","Select the still and reference clip, then inspect ranked timestamps and an aligned frame pair.","Search sampled frames for near matches, refine candidates around the best media offsets, and use geometric alignment and overlap controls. Store the still hash, reference clip hash, track ID and exact frame timestamp.","Candidate match with alignment quality or an inconclusive reason.","A visual match can identify a derivative or frame. It does not establish the recording date or depicted event."),
+ extra("validateVideo","App acceptance tests","backend","Planned","Verify behavior before using a field threshold.","Test playback, seek, overlay alignment, partial coverage, stop and report reopen on representative files.","Use VFR, offset stream starts, corrupt and truncated clips, absent audio and faces, static CCTV, known references and a 6 GB Windows GPU. Compare desktop adapter outputs with frozen benchmark fixtures, confirm every highlighted region has a method and timestamp, and evaluate on source-separated codec-matched controls.","Integration acceptance record and independent performance checks.")
+);
+Object.assign(positions,{
+ reviewCase:[485,151],contextTabs:[1365,611],decodeVideo:[265,1248],fullVideo:[485,1248],videoFaces:[705,1248],videoRegional:[925,1248],
+ videoCompare:[1145,1248],continuity:[1365,1248],videoFind:[1580,1248],speech:[485,1378],sync:[705,1378],videoContract:[925,1378],validateVideo:[1145,1378],
+ stillVideo:[1365,1378],serper:[265,1570],sourceVerify:[485,1570]
+});
+lanes.push([1200,285,"Proposed full-video backend and review"],[1525,155,"Serper and source comparison"]);
+edges.splice(edges.findIndex(edge=>edge[0]==="evidence"&&edge[1]==="workbench"),1,["evidence","reviewCase","Wizard"],["reviewCase","workbench","Create"]);
+edges.push(
+ ["findings","contextTabs","",1,719],["media","decodeVideo","Video pilot",1,1183],
+ ["decodeVideo","fullVideo","Clip and frames",1],["decodeVideo","videoFaces","Usable faces",1,1233],["decodeVideo","videoRegional","Regional scope",1,1220],
+ ["videoRegional","videoCompare","Reference supplied",1],["decodeVideo","continuity","Temporal scope",1,1208],["continuity","videoFind","Timed leads",1],
+ ["decodeVideo","speech","Audio present",1,1354],["speech","sync","Separate claim",1],["sync","videoContract","",1],
+ ["videoFind","videoContract","Exhibits",1,1470],["videoContract","validateVideo","",1],["reference","stillVideo","Still and clip",1,1168],["stillVideo","videoFind","Aligned frame",1],["videoFind","report","Timestamped exhibits",1,965],
+ ["sources","serper","Proposed provider",1,1505],["serper","sourceVerify","Search leads",1],["sourceVerify","report","Store association",1,1695]
+);
+scenarios[0][1]="See the current desktop and the proposed video and Serper work. The selected route changes the reading view of this canvas.";
+scenarios[8]=["Source, caption or event claim","The proposed Serper path searches text and news. Use the existing manual or approved image provider for image lookups and verify useful candidates locally.",["sources","serper","sourceVerify","link","reference","context"],"serper"];
+scenarios[10]=["Video or audio evidence","Basic inspection is present. The proposed backend separates full-video synthesis, face evidence, local edits, temporal discontinuity, synthetic speech and A/V sync.",["media","decodeVideo","fullVideo","videoFaces","videoRegional","continuity","speech","sync","videoFind","videoContract","validateVideo"],"decodeVideo"];
+scenarios[11]=["Image and video","Keep both evidence records and separate model results. A claimed match requires a paired image/frame observation with a verified offset and sufficient overlap.",["media","view","decodeVideo","stillVideo","reference","videoFind"],"stillVideo"];
+scenarios[12]=["Image, video and other evidence","Current per-file intake supports images and clips with basic audio/document checks. Case-wide event correlation is planned.",["media","decodeVideo","timeline","contextTabs","videoFind"],"timeline"];
+scenarios.push(
+ ["Video · whole-clip synthesis","R14c Smaug and MARS are independent pilot signals. Read the score definitions and decoder coverage.",["media","decodeVideo","fullVideo","videoContract","videoFind","validateVideo"],"fullVideo"],
+ ["Video · facial or talking-head edits","Use scoped DinoLizer and FTCN observations. The tracked fusion is held.",["media","decodeVideo","videoFaces","videoFind","validateVideo"],"videoFaces"],
+ ["Video · regional edits or tampering","Review blind A4 leads or the reference-assisted path when a usable original exists.",["media","decodeVideo","videoRegional","videoCompare","videoFind"],"videoRegional"],
+ ["Video · dropped, repeated or reordered frames","Use continuity leads and keep unobserved windows visible.",["media","decodeVideo","continuity","videoFind","validateVideo"],"continuity"],
+ ["Audio · synthetic speech","Keep suspected synthetic speech separate from A/V timing. Automated classification remains held pending calibration.",["decodeVideo","speech","videoContract","validateVideo"],"speech"],
+ ["Video · audio and lip sync","Review an offset candidate only when speech and confidence support the measurement.",["decodeVideo","sync","videoFind","validateVideo"],"sync"]
+);
+
+
+Object.assign(data.find(n=>n.id==="integrity"), {
+ title:"File integrity and provenance",
+ ui:"Open the selected evidence’s Media Integrity & C2PA tab. The credential badge distinguishes no embedded credentials, invalid, valid with untrusted signer, trusted, remote unavailable, unsupported, and reader error.",
+ backend:"Start from the preserved original and verify its SHA-256. Run the installed C2PA SDK offline and use a separate bounded PNG metadata reader for generator clues.",
+ output:"Credential status, validation codes, signer information, source type, generator signals and evidence hash."
+});
+data.push(
+ extra("provBytes","Verify original bytes","backend","Implemented","Start with the file that was actually supplied.","Select the evidence item and compare its SHA-256 with the preserved file entry.","Use the original container and pass the stored MIME type to the SDK. A preview or screenshot has its own container and may carry different metadata.","Verified input hash and media type."),
+ extra("provRead","Read credential manifest","backend","Implemented","Open an embedded credential or supplied sidecar.","Use the regular check for embedded data or choose a sidecar in Evidence.","Use the C2PA SDK with remote retrieval and OCSP disabled. Distinguish manifest absence from unsupported format, offline remote references reported by the SDK and parse errors.","Active manifest or a scoped availability state."),
+ extra("provBind","Validate signature and binding","backend","Implemented","Verify whether the manifest belongs to this file.","Review success and failure codes in Media Integrity and the run report.","Check signature and applicable asset hash via the SDK, then apply the configured signer trust policy. A valid claim with an untrusted signer remains distinct from a trusted claim. An altered asset can fail its data binding.","Signature, binding and credential-state evidence."),
+ extra("provAction","Read active actions","backend","Implemented","Identify software in the validated claim’s action history.","Review the indicated tool and source type in the result.","Inspect active action assertions, resolve inline or indexed software agents and read IPTC source types. Recognize generated creation or edits only when the individual action and its source type support it. Keep claim generator labels as tool clues.","Software signals, action scope and source types. Ingredient-only entries stay in the raw manifest."),
+ extra("provProfiles","Match ten generator profiles","backend","Implemented","Map structured software names to familiar products.","Generator signals list product, source and evidence level.","The catalog recognizes GPT Image / ChatGPT, DALL·E, Firefly, Gemini Image / Nano Banana, Imagen, Veo, Microsoft Image Creator, Midjourney, Stable Diffusion, and Black Forest Labs FLUX. The catalog maps names in actual fields. It has no effect on certificate trust.","Per-profile labels for trusted action claim, signed untrusted action claim or unverified clue."),
+ extra("provMetadata","Inspect unsigned PNG metadata","backend","Implemented","Look for explicit software and model fields.","A matching model can appear as an unverified clue even when embedded credentials are absent.","Read bounded PNG tEXt, zTXt and iTXt chunks. Inspect software, generator and model tags, checkpoint names in structured prompt JSON, and model fields in generation parameters. Ignore prose prompts and filenames.","Unsigned profile hint with no inference about authenticity."),
+ extra("provWatermark","Manual provider verification","screen","Optional","Use the provider’s own verifier when applicable.","Use OpenAI or Midjourney’s public verifier, or Google’s supported SynthID check, on an authorized copy as appropriate. Record the provider result as an examiner note.","The app’s offline check covers Content Credentials and available metadata. Proprietary watermark verification runs through provider tools and is an independent observation.","Optional examiner note with issuer, tested file identity and result."),
+ extra("provDecision","Report provenance status","report","Implemented","Show what was learned and what is unresolved.","Media Integrity shows exact status and generator signals. Visit the source-search branch if independent provenance leads are needed.","Preserve validation state, generator signals, raw validation codes and evidence hash in the run. Put the human-readable summary in HTML and the structured observation in JSON.","A traceable provenance finding. Missing signals leave generator attribution unresolved.")
+);
+Object.assign(positions,{
+ provBytes:[45,1755],provRead:[265,1755],provBind:[485,1755],provAction:[705,1755],
+ provProfiles:[925,1755],provDecision:[1365,1755],provMetadata:[705,1885],provWatermark:[1145,1885]
+});
+lanes.push([1713,281,"Content Credentials and generator provenance"]);
+edges.push(["integrity","provBytes","Credential check",1,1700],["provBytes","provRead"],["provRead","provBind","Manifest present"],
+ ["provBind","provAction"],["provAction","provProfiles"],["provProfiles","provDecision","Matched signals"],
+ ["provRead","provMetadata","PNG fields",1,1862],["provMetadata","provProfiles","Unsigned clues",1,1981],
+ ["provRead","provDecision","No embedded credential",1,1745],["provDecision","provWatermark","Optional check",1,1855]);
+scenarios[7]=["Content Credentials and AI generator provenance",
+ "Start with the original bytes. Read the active credential and validate signature, binding and trust. Inspect PNG metadata independently and label any unsigned generator clue. For provider-specific watermarks, see the optional external check.",
+ ["sidecar","provBytes","provRead","provBind","provAction","provProfiles","provMetadata","provWatermark","provDecision"],"provBytes"];
+const board=document.querySelector("#board"), viewport=document.querySelector(".viewport");
+const world=document.querySelector(".world"), inspector=document.querySelector("#inspector");
+const chooser=document.querySelector("#scenario"), nodes=new Map(data.map(node=>[node.id,node]));
+const width=1770, height=2020, nodeWidth=150, nodeHeight=83;
+let scale=1, selected="cases", highlighted=null;
+for(const [top,size,title] of lanes){
+ const lane=document.createElement("section");
+ lane.className="lane"; lane.style.top=top+"px"; lane.style.height=size+"px";
+ const label=document.createElement("b"); label.textContent=title; lane.append(label); board.append(lane);
+}
+const svgNS="http://www.w3.org/2000/svg";
+function svgElement(tag,attributes){
+ const el=document.createElementNS(svgNS,tag);
+ for(const [key,value] of Object.entries(attributes)) el.setAttribute(key,value);
+ return el;
+}
+const wires=svgElement("svg",{class:"wires",width,height,"aria-hidden":"true"});
+const defs=svgElement("defs",{});
+for(const [id,color] of [["arrow","#6b84a5"],["branch","#ad864f"]]){
+ const marker=svgElement("marker",{id,markerWidth:7,markerHeight:7,refX:6,refY:3,orient:"auto"});
+ marker.append(svgElement("path",{d:"M0 0 L6 3 L0 6 Z",fill:color})); defs.append(marker);
+}
+wires.append(defs); board.append(wires);
+const edgeViews=[];
+for(const [from,to,label,optional,bend] of edges){
+ const [x,y]=positions[from], [targetX,targetY]=positions[to];
+ let sx=x+nodeWidth, sy=y+nodeHeight/2, tx=targetX, ty=targetY+nodeHeight/2;
+ let d, lx, ly;
+ if(from==="retry"){
+   sx=x+nodeWidth/2; sy=y;
+   const corridor=targetX-28;
+   d="M"+sx+" "+sy+" V536 H"+corridor+" V"+ty+" H"+tx;
+   lx=(sx+corridor)/2;ly=531;
+ }else if(bend!=null){
+   sx=x+nodeWidth/2; sy=bend<y?y:y+nodeHeight;
+   tx=targetX+nodeWidth/2; ty=bend<targetY?targetY:targetY+nodeHeight;
+   d="M"+sx+" "+sy+" V"+bend+" H"+tx+" V"+ty;
+   lx=(sx+tx)/2; ly=bend-5;
+ }else if(x===targetX){
+   sx=x+nodeWidth/2; tx=sx; sy=y+nodeHeight; ty=targetY;
+   d="M"+sx+" "+sy+" V"+ty; lx=sx+27; ly=(sy+ty)/2+4;
+ }else{
+   const middle=(sx+tx)/2;
+   d="M"+sx+" "+sy+" C"+middle+" "+sy+" "+middle+" "+ty+" "+tx+" "+ty;
+   lx=middle; ly=(sy+ty)/2-7;
+ }
+ const group=svgElement("g",{});
+ group.append(svgElement("path",{d,fill:"none",stroke:optional?"#ad864f":"#6b84a5","stroke-width":1.65,"stroke-dasharray":optional?"5 4":"none","marker-end":optional?"url(#branch)":"url(#arrow)"}));
+ if(label){
+   const text=svgElement("text",{x:lx,y:ly,"text-anchor":"middle",fill:"#324b69","font-size":10,"paint-order":"stroke",stroke:"#f7f9fd","stroke-width":4});
+   text.textContent=label; group.append(text);
+ }
+ for(const [cx,cy] of [[sx,sy],[tx,ty]]) group.append(svgElement("circle",{cx,cy,r:3.3,fill:optional?"#ad864f":"#64748b"}));
+ wires.append(group); edgeViews.push({from,to,group});
+}
+const buttons=new Map();
+for(const [id,[x,y]] of Object.entries(positions)){
+ const n=nodes.get(id), button=document.createElement("button");
+ button.className="node "+n.type+" "+n.status.toLowerCase(); button.style.left=x+"px";button.style.top=y+"px";
+ const icon=n.type==="screen"?"▤":n.type==="report"?"▧":n.status==="Planned"?"◇":"⌘";
+ button.innerHTML='<span aria-hidden="true" class="glyph">'+icon+'</span><strong>'+n.title+'</strong><small>'+n.status+' · '+n.type+'</small><span class="port input"></span><span class="port output"></span>';
+ button.onclick=()=>show(id); button.title=n.summary; buttons.set(id,button);board.append(button);
+}
+function show(id){
+ selected=id;
+ const n=nodes.get(id), scenario=scenarios[chooser.selectedIndex];
+ const incoming=edges.filter(e=>e[1]===id).map(e=>e[0]);
+ const outgoing=edges.filter(e=>e[0]===id).map(e=>e[1]);
+ const links=ids=>ids.map(key=>'<button data-jump="'+key+'">'+nodes.get(key).title+'</button>').join("");
+ inspector.innerHTML='<p class="case-summary">'+scenario[1]+'</p><span class="status '+n.status.toLowerCase()+'">'+n.status+'</span><h2>'+n.title+'</h2><p>'+n.summary+'</p><h3>Screen and actions</h3><p>'+n.ui+'</p><h3>Backend processing</h3><p>'+n.backend+'</p><h3>Outputs and report evidence</h3><p>'+n.output+'</p>'+(n.limit?'<h3>Coverage</h3><p>'+n.limit+'</p>':'')+(id==="provWatermark"?'<h3>Provider tools</h3><p><a href="https://openai.com/verify">OpenAI Verify</a> · <a href="https://www.midjourney.com/verify">Midjourney Verify</a> · <a href="https://blog.google/innovation-and-ai/products/ai-image-verification-gemini-app/">Google SynthID guidance</a></p>':'')+'<h3>Connections</h3><p class="route">From '+(links(incoming)||'case entry')+'</p><p class="route">Next '+(links(outgoing)||'end of this path')+'</p>';
+ inspector.scrollTop=0;
+ for(const [key,button] of buttons){button.classList.toggle("active",key===id);button.setAttribute("aria-pressed",key===id);}
+}
+const minimap=document.querySelector("#minimap");
+const miniSvg=minimap.querySelector("svg");
+for(const [x,y] of Object.values(positions)){
+ miniSvg.append(svgElement("rect",{x,y,width:nodeWidth,height:nodeHeight,rx:12,fill:"#90a6c6"}));
+}
+const miniWindow=svgElement("rect",{fill:"#4089db22",stroke:"#2063b5","stroke-width":15});
+miniSvg.append(miniWindow);
+function updateMinimap(){
+ miniWindow.setAttribute("x",viewport.scrollLeft/scale);
+ miniWindow.setAttribute("y",viewport.scrollTop/scale);
+ miniWindow.setAttribute("width",Math.min(width,viewport.clientWidth/scale));
+ miniWindow.setAttribute("height",Math.min(height,viewport.clientHeight/scale));
+}
+function zoom(next,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
+ const old=scale, left=viewport.scrollLeft, top=viewport.scrollTop;
+ scale=Math.max(.2,Math.min(2.5,next));
+ world.style.width=width*scale+"px";world.style.height=height*scale+"px";
+ board.style.transform="scale("+scale+")";
+ viewport.scrollTo((left+x)*scale/old-x,(top+y)*scale/old-y);
+ document.querySelector("#level").textContent=Math.round(scale*100)+"%";
+ updateMinimap();
+}
+const fit=()=>{zoom(Math.min(.9,viewport.clientWidth/width,viewport.clientHeight/height));viewport.scrollTo(0,0);updateMinimap();};
+viewport.addEventListener("scroll",updateMinimap,{passive:true});
+new ResizeObserver(updateMinimap).observe(viewport);
+viewport.addEventListener("wheel",event=>{
+ event.preventDefault();
+ const bounds=viewport.getBoundingClientRect();
+ const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1);
+ if(event.shiftKey){viewport.scrollLeft+=delta;return;}
+ zoom(scale*Math.exp(Math.max(-.35,Math.min(.35,-delta*.002))),event.clientX-bounds.left,event.clientY-bounds.top);
+},{passive:false});
+let drag;
+viewport.addEventListener("pointerdown",event=>{
+ if(event.pointerType==="touch"||(event.button!==0&&event.button!==1)||event.target.closest("button"))return;
+ event.preventDefault();
+ viewport.focus({preventScroll:true});
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+ viewport.setPointerCapture(event.pointerId);
+ viewport.classList.add("dragging");
+});
+viewport.addEventListener("pointermove",event=>{
+ if(drag?.id===event.pointerId)viewport.scrollTo(drag.left+drag.x-event.clientX,drag.top+drag.y-event.clientY);
+});
+viewport.addEventListener("lostpointercapture",()=>{
+ drag=undefined;
+ viewport.classList.remove("dragging");
+});
+minimap.onclick=event=>{
+ const bounds=miniSvg.getBoundingClientRect();
+ const x=event.detail?(event.clientX-bounds.left)/bounds.width:.5;
+ const y=event.detail?(event.clientY-bounds.top)/bounds.height:.5;
+ viewport.scrollTo(x*width*scale-viewport.clientWidth/2,y*height*scale-viewport.clientHeight/2);
+};
+function focusNode(id){
+ show(id);
+ const [x,y]=positions[id];
+ viewport.scrollTo((x+nodeWidth/2)*scale-viewport.clientWidth/2,(y+nodeHeight/2)*scale-viewport.clientHeight/2);
+}
+inspector.addEventListener("click",event=>{
+ const target=event.target.closest("[data-jump]");
+ if(target){focusNode(target.dataset.jump);buttons.get(target.dataset.jump).focus({preventScroll:true});}
+});
+for(const [title] of scenarios) chooser.add(new Option(title));
+chooser.onchange=()=>{
+ const [, , route, start]=scenarios[chooser.selectedIndex];
+ highlighted=route.length?new Set([...common,...route]):null;
+ for(const [id,button] of buttons)button.classList.toggle("dim",!!highlighted&&!highlighted.has(id));
+ for(const edge of edgeViews)edge.group.style.opacity=highlighted&&(!highlighted.has(edge.from)||!highlighted.has(edge.to))?".18":"1";
+ focusNode(start);
+};
+document.querySelector("#zoomout").onclick=()=>zoom(scale-.1);
+document.querySelector("#zoomin").onclick=()=>zoom(scale+.1);
+document.querySelector("#fit").onclick=fit;
+document.querySelector("#details").onclick=()=>{inspector.scrollIntoView({block:"nearest"});inspector.tabIndex=-1;inspector.focus({preventScroll:true});};
+document.querySelector("#actual").onclick=()=>zoom(1);
+viewport.addEventListener("keydown",event=>{
+ const offsets={ArrowLeft:[-75,0],ArrowRight:[75,0],ArrowUp:[0,-75],ArrowDown:[0,75]};
+ const offset=offsets[event.key];
+ if(offset){event.preventDefault();viewport.scrollBy(...offset);}
+ else if(["+","=","-","f","F","Escape"].includes(event.key)){
+  event.preventDefault();
+  if(event.key==="-" )zoom(scale-.1);
+  else if(event.key==="+"||event.key==="=")zoom(scale+.1);
+  else fit();
+ }
+});
+const room=document.querySelector("#decision-room");
+document.querySelector("#decision-toggle").onclick=()=>room.showModal();
+document.querySelector("#evidence-filter").onchange=event=>{
+ const source=event.target.value;
+ for(const row of document.querySelectorAll("#ledger [data-source]")) row.hidden=source!=="all"&&row.dataset.source!==source;
+};
+show(selected);
+zoom(Math.min(.88,viewport.clientWidth/width));
+</script></body></html>
