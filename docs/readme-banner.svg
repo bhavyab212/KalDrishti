@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 355" role="img" aria-labelledby="title desc">
+  <title id="title">KalDrishti Digital Forensics Workstation</title>
+  <desc id="desc">Cobalt editorial banner with a stylized forensic lens and the words Preserve, Examine, Report.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2="0.8" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0A1429"/>
+      <stop offset="1" stop-color="#182F72"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" fill="none" stroke="#9BB7FF" stroke-opacity=".15"/>
+    </pattern>
+    <radialGradient id="iris">
+      <stop stop-color="#EBF5FF"/>
+      <stop offset=".48" stop-color="#73AFFD"/>
+      <stop offset="1" stop-color="#3C51B9"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="1196" height="351" rx="30" fill="url(#panel)" stroke="#617CBA" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="351" rx="30" fill="url(#grid)"/>
+  <path d="M63 77H117" stroke="#A9F1E1" stroke-width="4" stroke-linecap="round"/>
+  <text x="135" y="83" fill="#C7DBFF" font-family="Consolas,monospace" font-size="20" font-weight="700" letter-spacing="3">DIGITAL FORENSICS WORKSTATION</text>
+  <text x="55" y="202" fill="#F9FCFF" font-family="Georgia,serif" font-size="105" font-weight="700">KalDrishti</text>
+  <text x="65" y="251" fill="#CEDEF8" font-family="Segoe UI,Arial,sans-serif" font-size="27">From submitted media to reviewable evidence.</text>
+  <text x="66" y="305" fill="#A9F1E1" font-family="Consolas,monospace" font-weight="700" font-size="20" letter-spacing="2">PRESERVE  /  EXAMINE  /  REPORT</text>
+  <g transform="translate(970 179)">
+    <circle r="124" fill="#254792" fill-opacity=".4" stroke="#82ACFF" stroke-opacity=".55"/>
+    <circle r="109" fill="none" stroke="#93B9FF" stroke-opacity=".65" stroke-dasharray="2 7" stroke-width="2"/>
+    <path d="M-89 0Q0 -100 89 0Q0 100 -89 0Z" fill="#122450" stroke="#B8D8FF" stroke-width="4"/>
+    <circle r="38" fill="url(#iris)" stroke="#9FCFFF" stroke-width="2"/>
+    <circle r="21" fill="#0C1730" stroke="#D4E9FF" stroke-width="2"/>
+    <circle cx="-7" cy="-8" r="7" fill="#F5FCFF"/>
+    <path d="M-102 -65v-18h18m186 18v-18h-18m18 148v18h-18m-186 -18v18h18" fill="none" stroke="#A9F1E1" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 -132v26m0 212v26M-132 0h26m212 0h26" stroke="#9BB7FF" stroke-width="2" opacity=".8"/>
+  </g>
+</svg>
