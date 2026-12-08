@@ -1,3 +1,9 @@
+import { ImageFindings } from './image-findings';
+import { EvidenceInspector } from './evidence-inspector';
+import { assessImage } from './examination';
+import { normalizeInspectExhibit, readImageAssessment, type InspectExhibitState } from './examination-workspace';
+import { imageFocusOptions } from './image-routing';
+import type { ImageFocus, ImageRunOptions } from './contracts';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity, AlertCircle, AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Award, BadgeCheck,
@@ -11,11 +17,15 @@ import {
 import {
   GENERATOR_PROFILE_COVERAGE,
   type Artifact, type CaseMetadataInput, type CaseRecord, type CaseTeamMember, type Check, type Evidence, type PlanRow,
-  type PreparedSearch, type ProfileStatus, type RegionFinding, type Role, type Run, type SearchKind, type SearchProvider,
-  type SearchResult, type SidecarCheck, type SystemMetrics, type Task, type TemporalSegment, type WorkspaceAPI
+  type PreparedSearch, type ProfileStatus, type RegionFinding, type Role, type Run, type SavedMeetingAlertRecord,
+  type SearchKind, type SearchProvider, type SearchResult, type SidecarCheck, type SystemMetrics, type Task,
+  type TemporalSegment, type WorkspaceAPI
 } from './contracts';
 import { credentialBadge } from './credential-badge';
-import { comparedFaces, models, techniques } from './analysis-catalog';
+import { CredentialDetails } from './credential-details';
+import { AudioResults } from './audio-results';
+import { comparedFaces, isAudioCheck, models, techniques } from './analysis-catalog';
+import { meetingCategoryLabel, meetingPlatformLabel, regionBoxStyle } from './meeting-ui-helpers';
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const shortTime = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -123,6 +133,56 @@ function MapTile({ api, caseId, artifact, label, active, onClick }: {
   </button>;
 }
 
+function MeetingRegionOverlay({ alerts }: { alerts: SavedMeetingAlertRecord[] }) {
+  if (!alerts.length) return null;
+  return <>
+    {alerts.map(alert => (
+      <div
+        key={alert.id}
+        className={`cw-meeting-region-box severity-${alert.severity}`}
+        style={regionBoxStyle(alert.regionBox)}
+        role="region"
+        aria-label={`Saved meeting alert region: ${meetingCategoryLabel(alert.category)}`}
+      >
+        <span>{meetingCategoryLabel(alert.category)} · {alert.severity === 'high' ? 'High' : 'Attention'}</span>
+      </div>
+    ))}
+  </>;
+}
+
+function MeetingAlertMetadataCard({ alerts }: { alerts: SavedMeetingAlertRecord[] }) {
+  if (!alerts.length) return null;
+  return (
+    <section className="panel cw-card cw-meeting-meta-card" aria-label="Saved meeting triage alert">
+      <div className="cw-card-head">
+        <h2><AlertTriangle size={16} /> Saved Meeting Triage Alert</h2>
+        <span className="count">{alerts.length}</span>
+      </div>
+      <div className="cw-meeting-meta-list">
+        {alerts.map(alert => (
+          <div key={alert.id} className="cw-meeting-meta-item">
+            <div className="cw-meeting-meta-badges">
+              <span className={`qa-pill tone-${alert.severity === 'high' ? 'rose' : 'amber'}`}>
+                {alert.severity === 'high' ? 'High' : 'Attention'}
+              </span>
+              <strong>{meetingCategoryLabel(alert.category)}</strong>
+            </div>
+            <dl className="qa-meta-list compact">
+              <div><dt>Participant</dt><dd>{alert.participantLabel} · {meetingPlatformLabel(alert.platform)}</dd></div>
+              <div><dt>Timestamp</dt><dd>{dates.format(new Date(alert.timestampMs))}</dd></div>
+              <div><dt>Reason</dt><dd>{alert.reason}</dd></div>
+            </dl>
+            <div className="qa-coverage-note cw-meeting-caveat" role="note">
+              <Info size={14} />
+              <span><b>Caveat:</b> {alert.caveat}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export type CaseTab = 'overview' | 'evidence' | 'analysis' | 'findings' | 'timeline' | 'team' | 'notes' | 'reports';
 
 type WorkspaceRegionFinding = {
@@ -137,11 +197,11 @@ type WorkspaceRegionFinding = {
 
 export function CaseWorkspaceView({
   api, caseRecord, runs, history, run, setRunId, evidenceId, setEvidenceId, referenceId, setReferenceId,
-  activeTask, setTaskId, layer, setLayer, rows, allPlanRows, onSelectedEvidenceChange, profiles, sidecars, sourceResults,
+  activeTask, setTaskId, initialArtifactId, layer, setLayer, rows, allPlanRows, onSelectedEvidenceChange, profiles, sidecars, sourceResults,
   query, setQuery, prepared, setPrepared, manualUrl, setManualUrl, manualNote, setManualNote,
   busy, running, preferredTab, showCreatedBanner, onDismissCreatedBanner, onGoCases, onAddEvidence,
   onStartRun, onCancelRun, onResumeRun, onExportDialog, onOpenFullReport, onOpenLegacyRun,
-  onReviewTask, onAddCaseNote, onUpdateCaseMeta, onValidateSidecar,
+  onReviewTask, onRunUpdated, onAddCaseNote, onUpdateCaseMeta, onValidateSidecar,
   onPrepareSearch, onSubmitSearch, onCancelSearch, onOpenSource, onAddManualSource, onLinkSource,
 }: {
   api: WorkspaceAPI;
@@ -156,6 +216,7 @@ export function CaseWorkspaceView({
   setReferenceId: (id: string) => void;
   activeTask?: Task;
   setTaskId: (id: string) => void;
+  initialArtifactId?: string;
   layer: string;
   setLayer: (v: string) => void;
   rows: PlanRow[];
@@ -179,13 +240,14 @@ export function CaseWorkspaceView({
   onDismissCreatedBanner: () => void;
   onGoCases: () => void;
   onAddEvidence: (role: Role) => void;
-  onStartRun: (evidenceIds?: string[]) => Promise<void>;
+  onStartRun: (evidenceIds?: string[], options?: ImageRunOptions, overrideReferenceId?: string) => Promise<void>;
   onCancelRun: (caseId: string, runId: string) => Promise<void>;
   onResumeRun: (caseId: string, runId: string) => Promise<void>;
   onExportDialog: () => void;
   onOpenFullReport: (runItem: Run) => void;
   onOpenLegacyRun: () => void;
   onReviewTask: (taskId: string, note: string) => Promise<void>;
+  onRunUpdated?: (run: Run) => void;
   onAddCaseNote: (text: string, link?: { evidenceId?: string; runId?: string; taskId?: string }) => Promise<void>;
   onUpdateCaseMeta: (patch: CaseMetadataInput) => Promise<void>;
   onValidateSidecar: () => Promise<void>;
@@ -205,6 +267,8 @@ export function CaseWorkspaceView({
   const [selectedEvIds, setSelectedEvIds] = useState<string[]>(() => caseRecord.evidence.filter(e => e.role === 'questioned').map(q => q.id));
   const [findingSubTab, setFindingSubTab] = useState<'faces' | 'tampering' | 'integrity' | 'models'>('tampering');
   const [selectedMapIdx, setSelectedMapIdx] = useState(0);
+  const [imageFocus, setImageFocus] = useState<ImageFocus>('automatic');
+  const [imageCaption, setImageCaption] = useState('');
   const [selectedKfIdx, setSelectedKfIdx] = useState<number | null>(null);
   const [viewKfStill, setViewKfStill] = useState(false);
   const [splitReveal, setSplitReveal] = useState(50);
@@ -223,7 +287,10 @@ export function CaseWorkspaceView({
   const [searchMode, setSearchMode] = useState<'text' | 'news'>('text');
   const [searchGl, setSearchGl] = useState('us');
   const [searchHl, setSearchHl] = useState('en');
+  const [savedMeetingAlerts, setSavedMeetingAlerts] = useState<SavedMeetingAlertRecord[]>([]);
+  const [inspectedExhibit, setInspectedExhibit] = useState<InspectExhibitState | undefined>();
   const wasRunningIdRef = useRef<string | null>(null);
+  const findingAudioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const evVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -281,7 +348,30 @@ export function CaseWorkspaceView({
   const tasks = run?.tasks.filter(t => t.evidenceId === currentEvidence?.id) || [];
   const selectedTask = activeTask && tasks.some(t => t.id === activeTask.id) ? activeTask : (tasks.find(t => t.check === 'synthesis') || tasks[0]);
   useEffect(() => setExaminerNoteDraft(''), [selectedTask?.id]);
-  useEffect(() => { setSelectedMapIdx(0); setSelectedKfIdx(null); setViewKfStill(false); }, [currentEvidence?.id, run?.id]);
+  useEffect(() => { setSelectedMapIdx(0); setSelectedKfIdx(null); setViewKfStill(false); setInspectedExhibit(undefined); }, [currentEvidence?.id, run?.id]);
+  useEffect(() => {
+    if (!activeTask || !tasks.some(t => t.id === activeTask.id)) return;
+    const matchedArtifact = initialArtifactId
+      ? activeTask.observation?.artifacts?.find(a => a.id === initialArtifactId)
+      : undefined;
+    setInspectedExhibit(prev =>
+      prev?.task.id === activeTask.id && (!initialArtifactId || prev.artifact?.id === initialArtifactId)
+        ? prev
+        : { task: activeTask, artifact: matchedArtifact },
+    );
+  }, [activeTask?.id, initialArtifactId]);
+  useEffect(() => {
+    let live = true;
+    if (!currentEvidence?.id || typeof api.meetingAlerts !== 'function') {
+      setSavedMeetingAlerts([]);
+      return;
+    }
+    void api.meetingAlerts(caseRecord.id, currentEvidence.id).then(
+      rows => { if (live) setSavedMeetingAlerts(rows); },
+      () => { if (live) setSavedMeetingAlerts([]); }
+    );
+    return () => { live = false; };
+  }, [api, caseRecord.id, currentEvidence?.id]);
 
   // Preview artifacts resolution
   const activeKeyFrameObj = selectedKfIdx != null ? currentEvidence?.keyFrames?.[selectedKfIdx] : undefined;
@@ -316,12 +406,14 @@ export function CaseWorkspaceView({
   const generatorSummary = typeof credentialMetadata?.generatorSummary === 'string' ? credentialMetadata.generatorSummary : '';
 
   const inspectTask = tasks.find(t => t.check === 'inspect');
-  const compareTask = tasks.find(t => t.check === 'compare');
+  const compareTask = tasks.find(
+    t => t.check === 'compare' && (!currentRef || !t.referenceId || t.referenceId === currentRef.id),
+  );
   const faceTasks = tasks.filter(t => t.check === 'faces' || t.check === 'sbi');
   const faceComparisons = comparedFaces(tasks);
 
   const refCompatible = !!currentEvidence && !!currentRef && (
-    (currentKind === 'image' && mediaKindOf(currentRef) === 'image') || compareTask?.state === 'completed'
+    (currentKind === 'image' && mediaKindOf(currentRef) === 'image') || (currentKind !== 'audio' && compareTask?.state === 'completed')
   );
 
   const primaryScore = currentKind === 'audio' || currentKind === 'document'
@@ -329,17 +421,34 @@ export function CaseWorkspaceView({
     : (synthesisTask?.observation?.score ?? physicalTask?.observation?.score);
   const primaryPct = primaryScore != null ? Number((primaryScore * 100).toFixed(1)) : undefined;
   const isFlagged = (primaryScore != null && primaryScore >= 0.5)
-    || tasks.some(t => t.state === 'completed' && t.observation?.score != null && t.observation.score >= 0.5);
+    || tasks.some(t => !isAudioCheck(t.check) && t.state === 'completed' && t.observation?.score != null && t.observation.score >= 0.5);
   const isHtml5Video = !!currentEvidence && /\.(mp4|webm|mov)$/i.test(currentEvidence.name);
-  const verdictTone = isFlagged ? 'rose' : (synthesisTask?.state === 'completed' || ((currentKind === 'audio' || currentKind === 'document') && physicalTask?.state === 'completed')) ? 'green' : 'amber';
+  const verdictTone = isFlagged ? 'rose' : (synthesisTask?.state === 'completed' || ((currentKind === 'audio' || currentKind === 'document') && physicalTask?.state === 'completed')) ? 'slate' : 'amber';
+  const imageAssessment = currentEvidence && currentKind === 'image'
+    ? readImageAssessment(
+        run
+          ? assessImage({
+              evidence: currentEvidence,
+              run,
+              references,
+              sources: sourceResults,
+              sidecars,
+            })
+          : undefined,
+        tasks,
+        run?.sceneReleased,
+      )
+    : undefined;
+  const activeExhibit: InspectExhibitState | undefined = inspectedExhibit || (selectedTask ? { task: selectedTask } : undefined);
 
   const timelineSegments: TemporalSegment[] = (() => {
+    if (currentKind === 'audio') return [];
     const fromPhys = physicalTask?.observation?.metadata?.temporalSegments as TemporalSegment[] | undefined;
     if (Array.isArray(fromPhys) && fromPhys.length) return fromPhys;
     const fromSyn = tasks.find(t => Array.isArray(t.observation?.metadata?.temporalSegments))?.observation?.metadata?.temporalSegments as TemporalSegment[] | undefined;
     if (Array.isArray(fromSyn) && fromSyn.length) return fromSyn;
     // Honest per-check signal bars for still images
-    return tasks.filter(t => t.observation?.score != null).map((t, idx) => {
+    return tasks.filter(t => !isAudioCheck(t.check) && t.observation?.score != null).map((t, idx) => {
       const s = t.observation!.score!;
       return { index: idx, label: techniques[t.check].name, score: Number(s.toFixed(3)), status: s >= 0.5 ? 'flagged' : s >= 0.3 ? 'caution' : 'clear' };
     });
@@ -369,7 +478,8 @@ export function CaseWorkspaceView({
   const resolvedCount = activeRunTasks.filter(t => !['queued', 'running'].includes(t.state)).length;
   const currentEvResolvedCount = tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
   const runPct = activeRunTasks.length ? Math.round((resolvedCount / activeRunTasks.length) * 100) : 0;
-  const runningTask = activeRunTasks.find(t => t.state === 'running');
+  const runningTasks = activeRunTasks.filter(t => t.state === 'running');
+  const runningTask = runningTasks[0];
   const completedFindingsCount = activeRunTasks.filter(t => t.state === 'completed' && !!t.observation).length;
   const runEndMs = run ? (run.state === 'running' ? nowTick : new Date(run.completedAt || run.events.at(-1)?.at || run.createdAt).getTime()) : 0;
   const runElapsedSec = run ? Math.max(0, (runEndMs - new Date(run.createdAt).getTime()) / 1000) : 0;
@@ -406,7 +516,7 @@ export function CaseWorkspaceView({
   const launchAnalysis = () => {
     if (!selectedQuestioned.length) return;
     setTab('analysis');
-    void onStartRun(selectedQuestioned);
+    void onStartRun(selectedQuestioned, { focus: imageFocus, caption: imageCaption });
   };
 
   const stepEv = (delta: number) => {
@@ -434,7 +544,7 @@ export function CaseWorkspaceView({
             {copiedId ? <CheckIcon size={13} className="copied-check" /> : <Copy size={13} />}
           </button>
         </div>
-        <button type="button" className="secondary small" onClick={onGoCases}>View All Cases <ArrowRight size={13} /></button>
+        <button type="button" className="secondary small" onClick={onGoCases}>View Case History <ArrowRight size={13} /></button>
         <button type="button" className="icon ghost" aria-label="Dismiss banner" onClick={onDismissCreatedBanner}><X size={16} /></button>
       </div>
     </div>}
@@ -459,8 +569,13 @@ export function CaseWorkspaceView({
       </div>
 
       <div className="actions cw-head-actions">
-        <button type="button" className="text-button back-inline" onClick={onGoCases}><ArrowLeft size={14} /> Cases</button>
-        {currentRef && <button type="button" className="secondary" disabled={!refCompatible} title={!refCompatible ? 'Reference comparison requires compatible still images.' : undefined} onClick={() => { setLayer('Compare'); setTab('findings'); }}>
+        <button type="button" className="text-button back-inline" onClick={onGoCases}><ArrowLeft size={14} /> Case History</button>
+        {currentRef && <button type="button" className="secondary" disabled={!refCompatible} title={!refCompatible ? 'Reference comparison requires compatible still images.' : undefined} onClick={() => {
+          if (currentEvidence?.role === 'reference' && questioned[0]) setEvidenceId(questioned[0].id);
+          setLayer('Compare');
+          if (compareTask) { setTaskId(compareTask.id); setInspectedExhibit({ task: compareTask }); }
+          setTab('findings');
+        }}>
           <SplitSquareHorizontal size={15} /> Compare
         </button>}
         <button type="button" className="secondary" disabled={busy || !run || run.state === 'running'} onClick={onExportDialog}>
@@ -644,7 +759,7 @@ export function CaseWorkspaceView({
               <MediaThumb api={api} caseId={caseRecord.id} evidence={item} decorative={true} />
               <div className="cw-ev-full-copy">
                 <b>{item.name}</b>
-                <small>{mediaKindOf(item).toUpperCase()} · {item.format} · {item.width}×{item.height} · {formatSize(item.size)}</small>
+                <small>{mediaKindOf(item).toUpperCase()} · {item.format}{item.width > 0 && item.height > 0 ? ` · ${item.width}×${item.height}` : item.durationSec != null ? ` · ${formatDuration(item.durationSec)}` : item.pageCount != null ? ` · ${item.pageCount}p` : ''} · {formatSize(item.size)}</small>
                 <code className="ev-hash-code">{short(item.sha256)}…</code>
               </div>
               <button type="button" className="secondary small" onClick={e => { e.stopPropagation(); setEvidenceId(item.id); setTab('findings'); }}>Inspect</button>
@@ -680,14 +795,21 @@ export function CaseWorkspaceView({
           <div className="cw-stage">
             {currentKind === 'video' && isHtml5Video ? <video ref={evVideoRef} key={mediaUrl} controls src={mediaUrl} poster={previewSrc} className="cw-media-player" />
               : currentKind === 'audio' ? <div className="cw-audio-stage">{previewSrc && <img src={previewSrc} alt="" className="cw-wave-img" />}<audio key={mediaUrl} controls src={mediaUrl} className="cw-audio-bar" /></div>
-                : previewSrc ? <img src={previewSrc} alt={currentEvidence.name} className="cw-stage-img" /> : <MediaIcon kind={currentKind} size={42} />}
+                : previewSrc ? (
+                  savedMeetingAlerts.length > 0 ? (
+                    <div className="cw-annotated-wrap">
+                      <img src={previewSrc} alt={currentEvidence.name} className="cw-stage-img" />
+                      <MeetingRegionOverlay alerts={savedMeetingAlerts} />
+                    </div>
+                  ) : <img src={previewSrc} alt={currentEvidence.name} className="cw-stage-img" />
+                ) : <MediaIcon kind={currentKind} size={42} />}
           </div>
           <div>
             <dl className="qa-meta-list compact">
               <div><dt>File Name</dt><dd>{currentEvidence.name}</dd></div>
               <div><dt>Media Kind</dt><dd>{currentKind.toUpperCase()} ({currentEvidence.format})</dd></div>
               <div><dt>Size</dt><dd>{formatSize(currentEvidence.size)}</dd></div>
-              <div><dt>Dimensions</dt><dd>{currentEvidence.width} × {currentEvidence.height} px</dd></div>
+              {currentEvidence.width > 0 && currentEvidence.height > 0 && <div><dt>Dimensions</dt><dd>{currentEvidence.width} × {currentEvidence.height} px</dd></div>}
               {currentEvidence.durationSec != null && <div><dt>Duration</dt><dd>{formatDuration(currentEvidence.durationSec)}</dd></div>}
               {currentEvidence.fps != null && <div><dt>Frame Rate</dt><dd>{currentEvidence.fps} fps{currentEvidence.frameCount ? ` (${currentEvidence.frameCount} frames)` : ''}</dd></div>}
               {currentEvidence.codec && <div><dt>Codec</dt><dd>{currentEvidence.codec}</dd></div>}
@@ -711,6 +833,7 @@ export function CaseWorkspaceView({
                 ))}
               </div>
             )}
+            <MeetingAlertMetadataCard alerts={savedMeetingAlerts} />
           </div>
         </div>
       </section>}
@@ -720,7 +843,7 @@ export function CaseWorkspaceView({
           <div className="cw-card-head"><h2><ShieldCheck size={16} /> Content Credentials Sidecar</h2></div>
           <p className="cw-muted-p">Validate an examiner-supplied <code>.c2pa</code> file offline against <b>{currentEvidence.name}</b>.</p>
           <div className="actions"><button type="button" className="secondary small" disabled={busy} onClick={() => void onValidateSidecar()}>Select and validate sidecar</button></div>
-          {sidecars.map(check => <details key={check.id} className="qa-tech-details"><summary>{check.result.summary} · {dates.format(new Date(check.at))}</summary><pre className="qa-code-block">{JSON.stringify(check.result, null, 2)}</pre></details>)}
+          {sidecars.map(check => <details key={check.id} className="qa-tech-details"><summary>{check.result.summary} · {dates.format(new Date(check.at))}</summary><CredentialDetails value={check.result} /></details>)}
         </section>
 
         <section className="panel cw-card">
@@ -787,7 +910,7 @@ export function CaseWorkspaceView({
         <div className="cw-an-ring">{run ? `${runPct}%` : 'Ready'}</div>
         <div className="cw-an-banner-copy">
           <h2>{run?.state === 'running' ? 'Forensic Analysis in Progress' : run ? `Forensic Analysis ${displayState(run.state)}` : 'Ready to Analyze Case Evidence'}</h2>
-          <p>{run?.state === 'running' ? `Running ${runningTask ? techniques[runningTask.check].name : 'checks'} across ${selectedEvIds.length || questioned.length} item(s)...` : `${questioned.length} questioned evidence item(s) available · Select targets and launch offline forensic pipeline.`}</p>
+          <p>{run?.state === 'running' ? `Running ${runningTask ? runningTasks.map(task => techniques[task.check].name).join(' · ') : 'checks'} across ${selectedEvIds.length || questioned.length} item(s)...` : `${questioned.length} questioned evidence item(s) available · Select targets and launch offline forensic pipeline.`}</p>
         </div>
         <div className="cw-an-timers">
           <div><small>Elapsed</small><b>{run ? formatDuration(runElapsedSec) : '00:00'}</b></div>
@@ -798,7 +921,7 @@ export function CaseWorkspaceView({
           <button type="button" className="cancel-run-btn" onClick={() => void onCancelRun(caseRecord.id, run.id)}><Square size={14} /> Stop Analysis</button>
         ) : (
           <div className="actions">
-            {run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted', 'unavailable'].includes(t.state)) && (
+            {run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted'].includes(t.state) || (t.state === 'unavailable' && profiles.some(p => p.check === t.check && p.available))) && (
               <button type="button" className="secondary" disabled={busy || running} onClick={() => void onResumeRun(caseRecord.id, run.id)}>Retry Unfinished</button>
             )}
             <button type="button" className="primary" disabled={busy || !selectedQuestioned.length || running} title={!selectedQuestioned.length && questioned.length ? 'Select at least one questioned evidence item to analyze.' : undefined} onClick={launchAnalysis}><Play size={15} /> Run Forensic Analysis</button>
@@ -883,7 +1006,7 @@ export function CaseWorkspaceView({
 
           <section className="panel cw-card">
             <div className="cw-card-head">
-              <h2>{runningTask ? `Currently Running: ${techniques[runningTask.check].name}` : 'Pipeline Progress'}</h2>
+              <h2>{runningTask ? `Currently Running: ${runningTasks.map(task => techniques[task.check].name).join(' · ')}` : 'Pipeline Progress'}</h2>
               <b>{runPct}%</b>
             </div>
             <SegmentedBar pct={runPct} active={run?.state === 'running'} tone={run?.state === 'complete' ? 'green' : 'blue'} />
@@ -934,6 +1057,14 @@ export function CaseWorkspaceView({
     </div>}
 
     {tab === 'findings' && <div className="cw-findings-tab">
+      {currentKind === 'image' && <div className="panel image-focus">
+        <label>Analysis focus <select aria-label="Analysis focus" value={imageFocus} onChange={event => setImageFocus(event.target.value as ImageFocus)}>
+          {Object.entries(imageFocusOptions).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+        </select></label>
+        {imageFocus === 'source' && <label>Caption to check <input aria-label="Caption to check" value={imageCaption} maxLength={600} onChange={event => setImageCaption(event.target.value)} /></label>}
+        <button type="button" className="primary" disabled={busy || running || !selectedQuestioned.length} onClick={launchAnalysis}>Run focused analysis</button>
+      </div>}
+
       {questioned.length > 1 && <div className="panel cw-ev-switcher">
         <b>Inspecting Evidence:</b>
         <div className="cw-ev-switch-pills">
@@ -951,27 +1082,85 @@ export function CaseWorkspaceView({
         </div>
       </div>}
 
-      <div className={`panel cw-verdict-banner tone-${verdictTone}`}>
+      {currentKind !== 'audio' && currentKind !== 'image' && <div className={`panel cw-verdict-banner tone-${verdictTone}`}>
         <div className="cw-verdict-left">
           <span className={`qa-verdict-icon tone-${verdictTone}`}>
-            {isFlagged ? <AlertTriangle size={20} /> : verdictTone === 'green' ? <CircleCheck size={20} /> : <AlertTriangle size={20} />}
+            {isFlagged ? <AlertTriangle size={20} /> : verdictTone === 'slate' && (synthesisTask?.state === 'completed' || (currentKind === 'document' && physicalTask?.state === 'completed')) ? <CircleCheck size={20} /> : <AlertTriangle size={20} />}
           </span>
           <div>
             <small>Forensic Verdict · {currentKind.toUpperCase()}</small>
-            <strong>{!run ? 'Not Yet Analyzed' : isFlagged ? `Manipulation Signal Flagged (${currentKind})` : synthesisTask?.state === 'completed' ? 'No Whole-Frame Manipulation Flagged' : ((currentKind === 'audio' || currentKind === 'document') && physicalTask?.state === 'completed') ? `${currentKind === 'audio' ? 'Audio' : 'Document'} Structural Checks Completed` : run.state === 'partial' ? 'Partial Check Coverage' : run.state === 'complete' ? 'Checks Completed' : displayState(run.state)}</strong>
+            <strong>{!run ? 'Not Yet Analyzed' : isFlagged ? `Manipulation Signal Flagged (${currentKind})` : synthesisTask?.state === 'completed' ? 'No Whole-Frame Manipulation Flagged' : currentKind === 'document' && physicalTask?.state === 'completed' ? 'Document Structural Checks Completed' : run.state === 'partial' ? 'Partial Check Coverage' : run.state === 'complete' ? 'Checks Completed' : displayState(run.state)}</strong>
             <p>{synthesisTask?.observation?.summary || physicalTask?.observation?.summary || (run ? 'Review completed check outputs, abstentions, and limitations below.' : 'Click Run Forensic Analysis to screen this evidence.')}</p>
           </div>
         </div>
         <div className="cw-verdict-score">
-          <small>{currentKind === 'audio' ? 'Max Splice Signal' : currentKind === 'document' ? 'Structural Signal' : 'Composite Score'}</small>
+          <small>{currentKind === 'document' ? 'Structural Signal' : 'Composite Score'}</small>
           <strong>{primaryPct != null ? `${primaryPct}%` : '—'}</strong>
-          <div className="progress-track"><span className={`progress-fill fill-${isFlagged ? 'rose' : 'green'}`} style={{ width: `${primaryPct ?? 0}%` }} /></div>
+          <div className="progress-track"><span className={`progress-fill fill-${isFlagged ? 'rose' : primaryScore != null ? 'blue' : 'muted'}`} style={{ width: `${primaryPct ?? 0}%` }} /></div>
         </div>
       </div>
 
+      }
+      {currentKind === 'image' && currentEvidence && imageAssessment && (
+        <section className={`cw-assessment-banner tone-${run?.state === 'running' ? 'blue' : imageAssessment.tone}`} aria-live="polite" aria-label="Case image assessment">
+          <div className="ew-assessment-main">
+            <span className={`ew-assessment-icon tone-${run?.state === 'running' ? 'blue' : imageAssessment.tone}`} aria-hidden="true">
+              {run?.state === 'running' ? <LoaderCircle className="spin" size={19} /> : imageAssessment.tone === 'amber' || imageAssessment.tone === 'rose' ? <AlertTriangle size={19} /> : <ScanLine size={19} />}
+            </span>
+            <div className="ew-assessment-copy">
+              <small>{run?.state === 'running' ? 'FORENSIC ANALYSIS IN PROGRESS' : 'IMAGE ASSESSMENT'}</small>
+              <strong>{run?.state === 'running' ? 'Running selected image checks' : imageAssessment.title}</strong>
+              <p>{run?.state === 'running' ? `${currentEvResolvedCount} of ${tasks.length} checks resolved for ${currentEvidence.name}.` : imageAssessment.summary}</p>
+            </div>
+          </div>
+          <div className="ew-assessment-meta">
+            <div className="ew-stat-chip">
+              <small>Checks</small>
+              <b>{currentEvResolvedCount} / {tasks.length}</b>
+            </div>
+            {run && <StatusPill value={run.state} />}
+          </div>
+        </section>
+      )}
+      {currentKind === 'image' && currentEvidence && (
+        <section className="panel cw-ref-strip" aria-label="Reference pairing">
+          <div className="ew-ref-controls">
+            <label>
+              <SplitSquareHorizontal size={15} aria-hidden="true" />
+              <span>Reference copy</span>
+              <select aria-label="Select reference image" value={referenceId} onChange={e => setReferenceId(e.target.value)}>
+                <option value="">None selected</option>
+                {references.map(refItem => (
+                  <option key={refItem.id} value={refItem.id}>{refItem.name} ({short(refItem.sha256)})</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="secondary small" disabled={busy} onClick={() => onAddEvidence('reference')}>
+              <Plus size={14} /> Add reference images
+            </button>
+          </div>
+          {currentRef && (
+            <button
+              type="button"
+              className="secondary small"
+              disabled={busy || running}
+              onClick={() => {
+                setTab('analysis');
+                void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, currentRef.id);
+              }}
+            >
+              <SplitSquareHorizontal size={14} /> Analyze with reference
+            </button>
+          )}
+        </section>
+      )}
+      <AudioResults tasks={tasks} onSeek={currentKind === 'audio' ? time => {
+        if (findingAudioRef.current) findingAudioRef.current.currentTime = time;
+      } : undefined} onSelect={setTaskId} />
+
       {(() => {
         const abstentions: string[] = [];
-        if (currentRef && !refCompatible) abstentions.push(`Unsupported reference pairing (${currentKind} vs ${mediaKindOf(currentRef)}) — reference comparison skipped.`);
+        if (currentRef && !refCompatible && !(currentKind === 'audio' && mediaKindOf(currentRef) === 'audio')) abstentions.push(`Unsupported reference pairing (${currentKind} vs ${mediaKindOf(currentRef)}) — reference comparison skipped.`);
         for (const t of tasks) {
           if (t.state === 'unavailable' && t.reason) abstentions.push(`${techniques[t.check].name}: ${t.reason}`);
           else if (t.state === 'inapplicable' && t.check !== 'compare' && t.reason) abstentions.push(`${techniques[t.check].name}: ${t.reason}`);
@@ -992,15 +1181,164 @@ export function CaseWorkspaceView({
         ) : null;
       })()}
 
+      {currentKind === 'image' && currentEvidence ? (
+        <div className="cw-findings-shared-grid">
+          <EvidenceInspector
+            api={api}
+            caseId={caseRecord.id}
+            evidence={currentEvidence}
+            reference={currentRef}
+            comparison={compareTask}
+            exhibit={activeExhibit}
+            onAnalyzeWithReference={() => {
+              if (referenceId) {
+                setTab('analysis');
+                void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, referenceId);
+              } else {
+                onAddEvidence('reference');
+              }
+            }}
+            busy={busy || running}
+          />
+          <ImageFindings
+            evidence={currentEvidence}
+            run={run}
+            tasks={tasks}
+            references={references}
+            sources={sourceResults}
+            sidecars={sidecars}
+            onSelect={task => {
+              setTaskId(task.id);
+              setInspectedExhibit({ task });
+            }}
+            onInspect={finding => {
+              if (finding.referenceId) setReferenceId(finding.referenceId);
+              const next = normalizeInspectExhibit(finding, tasks);
+              if (next) {
+                setTaskId(next.task.id);
+                setInspectedExhibit(next);
+              }
+            }}
+            onReview={async input => {
+              if (!run) return;
+              const updated = await api.saveFindingReview(caseRecord.id, run.id, input);
+              onRunUpdated?.(updated);
+            }}
+            onCompare={(_finding, refId) => {
+              const targetRef = refId || referenceId;
+              if (targetRef) {
+                if (targetRef !== referenceId) setReferenceId(targetRef);
+                setTab('analysis');
+                void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, targetRef);
+              } else {
+                onAddEvidence('reference');
+              }
+            }}
+          />
+          <details className="image-case-technical" open={!!activeTask || undefined}>
+            <summary>Check inspector and evidence details</summary>
+            <div className="image-case-technical-grid">
+              <section className="panel cw-card">
+                <div className="cw-card-head"><h2><ScanLine size={16} /> Key Findings</h2><span className="count">{tasks.length}</span></div>
+                <div className="cw-checks-list">
+                  {tasks.map(t => {
+                    const sc = t.observation?.score;
+                    const isSelected = selectedTask?.id === t.id;
+                    return <button key={t.id} type="button" className={`qa-check-row${isSelected ? ' selected' : ''}`} onClick={() => {
+                      setTaskId(t.id);
+                      setInspectedExhibit({ task: t });
+                    }}>
+                      <span className="qa-check-dot">
+                        {t.state === 'completed' ? <CircleCheck size={15} className="task-dot-done" />
+                          : t.state === 'inconclusive' || t.state === 'unavailable' ? <AlertTriangle size={15} className="task-dot-warn" />
+                            : <CircleX size={15} className="task-dot-bad" />}
+                      </span>
+                      <span className="qa-finding-btn-copy">
+                        <span className="qa-check-name">{techniques[t.check].name}</span>
+                        <small>{sc != null ? `${isAudioCheck(t.check) ? sc.toPrecision(4) : `${(sc * 100).toFixed(1)}%`} · ` : ''}{displayState(t.state)}</small>
+                      </span>
+                      <StatusPill value={t.state} />
+                    </button>;
+                  })}
+                  {!tasks.length && rows.map(r => <div key={r.check} className="plan-row" title={r.reason || ''}><span>{techniques[r.check].name}</span><small>{r.readiness === 'ready' ? 'Ready' : r.readiness === 'inapplicable' ? 'Not applicable' : 'Unavailable'}</small></div>)}
+                </div>
+              </section>
+
+              <div className="cw-f-right-col">
+                <section className="panel cw-card">
+                  <div className="cw-card-head"><h2><MediaIcon kind={currentKind} /> Evidence Details</h2></div>
+                  <dl className="qa-meta-list compact">
+                    <div><dt>File Name</dt><dd title={currentEvidence.name}>{currentEvidence.name}</dd></div>
+                    <div><dt>Media Type</dt><dd>{currentKind.toUpperCase()} ({currentEvidence.format})</dd></div>
+                    <div><dt>Size</dt><dd>{formatSize(currentEvidence.size)}</dd></div>
+                    {currentEvidence.width > 0 && currentEvidence.height > 0 && <div><dt>Dimensions</dt><dd>{currentEvidence.width} × {currentEvidence.height} px</dd></div>}
+                    <div><dt>SHA-256</dt><dd><code>{short(currentEvidence.sha256)}…</code></dd></div>
+                  </dl>
+                </section>
+
+                <section className="panel cw-card">
+                  <div className="cw-card-head"><h2><Shield size={16} /> Media Integrity</h2></div>
+                  <dl className="qa-meta-list compact">
+                    <div><dt>Hash Verification</dt><dd><span className={`qa-pill tone-${inspectTask?.state === 'completed' ? 'green' : 'slate'}`}>{inspectTask?.state === 'completed' ? 'Verified' : 'Pending'}</span></dd></div>
+                    <div><dt>C2PA Credentials</dt><dd><span className={`qa-pill tone-${credentialStatus.tone}`}>{credentialStatus.label}</span></dd></div>
+                    {generatorSummary && <div><dt>Generator signals</dt><dd>{generatorSummary}</dd></div>}
+                    {compareTask && <div><dt>Reference comparison</dt><dd><span className="qa-pill tone-blue">{displayState(compareTask.state)}</span></dd></div>}
+                  </dl>
+                </section>
+
+                <MeetingAlertMetadataCard alerts={savedMeetingAlerts} />
+
+                {selectedTask && (() => {
+                  const refItem = selectedTask.referenceId ? caseRecord.evidence.find(e => e.id === selectedTask.referenceId) : undefined;
+                  const profileName = typeof selectedTask.observation?.metadata?.profile === 'string' ? selectedTask.observation.metadata.profile : undefined;
+                  const methodVer = selectedTask.observation?.methodVersion || profileName;
+                  const obs = selectedTask.observation;
+                  return <section className="panel cw-card" aria-label="Selected check">
+                    <div className="cw-card-head"><h2>{techniques[selectedTask.check].name}</h2><StatusPill value={selectedTask.state} /></div>
+                    <dl className="qa-meta-list compact">
+                      <div><dt>Claim / Scope</dt><dd>{techniques[selectedTask.check].scope}</dd></div>
+                      <div><dt>Method</dt><dd>{techniques[selectedTask.check].method}{methodVer ? ` (${methodVer})` : ''}</dd></div>
+                      <div><dt>Score</dt><dd>{obs?.score != null ? `${isAudioCheck(selectedTask.check) ? obs.score.toPrecision(4) : obs.score.toFixed(3)} · ${obs.semantics || 'Model score'}` : 'Uncomputed / N/A'}</dd></div>
+                      {refItem && <div><dt>Reference</dt><dd>{refItem.name}</dd></div>}
+                      {selectedTask.elapsedMs != null && <div><dt>Runtime</dt><dd>{(selectedTask.elapsedMs / 1000).toFixed(2)}s{obs?.device ? ` · ${obs.device}` : ''}</dd></div>}
+                    </dl>
+                    <p className="cw-selected-sum">{obs?.summary || selectedTask.reason || displayState(selectedTask.state)}</p>
+                    {selectedTask.reason && obs?.summary && selectedTask.reason !== obs.summary && (
+                      <p className="cw-muted-p"><b>Status reason:</b> {selectedTask.reason}</p>
+                    )}
+                    {obs?.detail && <p className="cw-muted-p">{obs.detail}</p>}
+                    {obs?.coverage && <small className="cw-cov-note">{obs.coverage}</small>}
+                    {!!obs?.artifacts?.length && <div className="cw-muted-p">
+                      <b>Artifacts ({obs.artifacts.length}):</b> {obs.artifacts.map(a => `${a.name} (${a.kind})`).join(', ')}
+                    </div>}
+                    {run && run.state !== 'running' && <form className="cw-examiner-form" onSubmit={async e => { e.preventDefault(); await onReviewTask(selectedTask.id, examinerNoteDraft); setExaminerNoteDraft(''); }}>
+                      <label htmlFor="cw-examiner-note">Examiner notes</label>
+                      {run.reviews.filter(r => r.taskId === selectedTask.id).map(r => <blockquote key={r.id} className="qa-note-quote"><p>{r.note}</p><small>{dates.format(new Date(r.at))}</small></blockquote>)}
+                      <textarea id="cw-examiner-note" rows={2} value={examinerNoteDraft} onChange={e => setExaminerNoteDraft(e.target.value)} placeholder="Add observation for this check..." />
+                      <button type="submit" className="secondary small" disabled={!examinerNoteDraft.trim() || busy}>Save note</button>
+                    </form>}
+                  </section>;
+                })()}
+              </div>
+            </div>
+          </details>
+        </div>
+      ) : (
       <div className="cw-f-top-grid">
         <section className="panel cw-card">
           <div className="cw-card-head">
             <h2><Images size={16} /> Evidence Preview</h2>
             <div className="cw-layer-pills">
-              {(['Original', 'Overlay', 'Compare'] as const).map(m => (
-                <button key={m} type="button" disabled={(m === 'Overlay' && !overlaySrc) || (m === 'Compare' && (!refPreviewSrc || !refCompatible))} title={m === 'Compare' && currentRef && !refCompatible ? 'Reference comparison requires compatible still images.' : undefined} className={layer === m ? 'active' : ''} onClick={() => setLayer(m)}>{m}</button>
-              ))}
-              {layer !== 'Compare' && <>
+              {(currentKind === 'video' || !!overlaySrc || (currentRef && refCompatible)) && (
+                <button type="button" className={layer === 'Original' ? 'active' : ''} onClick={() => setLayer('Original')}>Original</button>
+              )}
+              {(currentKind === 'video' || !!overlaySrc) && (
+                <button type="button" disabled={!overlaySrc} className={layer === 'Overlay' ? 'active' : ''} onClick={() => setLayer('Overlay')}>Overlay</button>
+              )}
+              {currentKind === 'video' && currentRef && (
+                <button type="button" disabled={!refPreviewSrc || !refCompatible} title={!refCompatible ? 'Reference comparison requires compatible still images.' : undefined} className={layer === 'Compare' ? 'active' : ''} onClick={() => setLayer('Compare')}>Compare</button>
+              )}
+              {layer !== 'Compare' && currentKind !== 'audio' && <>
                 <button type="button" className="icon ghost" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(1, z - 0.25))}><ZoomOut size={14} /></button>
                 <button type="button" className="icon ghost" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(2.5, z + 0.25))}><ZoomIn size={14} /></button>
               </>}
@@ -1025,6 +1363,9 @@ export function CaseWorkspaceView({
                   ))}
                   {chosenOverlay?.timeSec != null && <span className="canvas-badge">Frame {chosenOverlay.frameIndex ?? '?'} · {chosenOverlay.timeSec.toFixed(2)}s</span>}
                 </div>
+              ) : currentKind === 'audio' ? (
+                <div className="cw-audio-stage">{previewSrc && <img src={previewSrc} alt="Evidence waveform" className="cw-wave-img" />}
+                  <audio ref={findingAudioRef} key={mediaUrl} controls src={mediaUrl} className="cw-audio-bar" /></div>
               ) : currentKind === 'video' && isHtml5Video && !viewKfStill ? (
                 <video ref={videoRef} key={mediaUrl} controls src={mediaUrl} poster={previewSrc} className="cw-media-player" />
               ) : previewSrc ? (
@@ -1035,6 +1376,7 @@ export function CaseWorkspaceView({
                       <span>{r.label} ({r.score != null ? `${(r.score * 100).toFixed(1)}%` : 'Uncomputed'})</span>
                     </div>
                   ))}
+                  <MeetingRegionOverlay alerts={savedMeetingAlerts} />
                 </div>
               ) : <MediaIcon kind={currentKind} size={42} />
             ) : <p>Select an evidence item.</p>}
@@ -1065,6 +1407,9 @@ export function CaseWorkspaceView({
           </div>}
         </section>
 
+        <details className="plain-disclosure" open>
+          <summary>Check inspector and evidence details</summary>
+          <div className="image-case-technical-grid">
         <section className="panel cw-card">
           <div className="cw-card-head"><h2><ScanLine size={16} /> Key Findings</h2><span className="count">{tasks.length}</span></div>
           <div className="cw-checks-list">
@@ -1083,7 +1428,7 @@ export function CaseWorkspaceView({
                 </span>
                 <span className="qa-finding-btn-copy">
                   <span className="qa-check-name">{techniques[t.check].name}</span>
-                  <small>{sc != null ? `${(sc * 100).toFixed(1)}% · ` : ''}{displayState(t.state)}</small>
+                  <small>{sc != null ? `${isAudioCheck(t.check) ? sc.toPrecision(4) : `${(sc * 100).toFixed(1)}%`} · ` : ''}{displayState(t.state)}</small>
                 </span>
                 <StatusPill value={t.state} />
               </button>;
@@ -1099,7 +1444,6 @@ export function CaseWorkspaceView({
               <div><dt>File Name</dt><dd title={currentEvidence.name}>{currentEvidence.name}</dd></div>
               <div><dt>Media Type</dt><dd>{currentKind.toUpperCase()} ({currentEvidence.format})</dd></div>
               <div><dt>Size</dt><dd>{formatSize(currentEvidence.size)}</dd></div>
-              {currentKind === 'image' && <div><dt>Dimensions</dt><dd>{currentEvidence.width} × {currentEvidence.height} px</dd></div>}
               {currentKind === 'video' && <>
                 <div><dt>Resolution</dt><dd>{currentEvidence.width} × {currentEvidence.height}</dd></div>
                 <div><dt>Duration / FPS</dt><dd>{formatDuration(currentEvidence.durationSec)} · {currentEvidence.fps || '—'} fps</dd></div>
@@ -1119,9 +1463,11 @@ export function CaseWorkspaceView({
               <div><dt>Hash Verification</dt><dd><span className={`qa-pill tone-${inspectTask?.state === 'completed' ? 'green' : 'slate'}`}>{inspectTask?.state === 'completed' ? 'Verified' : 'Pending'}</span></dd></div>
               <div><dt>C2PA Credentials</dt><dd><span className={`qa-pill tone-${credentialStatus.tone}`}>{credentialStatus.label}</span></dd></div>
               {generatorSummary && <div><dt>Generator signals</dt><dd>{generatorSummary}</dd></div>}
-              {compareTask && <div><dt>Reference SIFT</dt><dd><span className="qa-pill tone-blue">{displayState(compareTask.state)}</span></dd></div>}
+              {compareTask && <div><dt>Reference comparison</dt><dd><span className="qa-pill tone-blue">{displayState(compareTask.state)}</span></dd></div>}
             </dl>
           </section>
+
+          <MeetingAlertMetadataCard alerts={savedMeetingAlerts} />
 
           {selectedTask && (() => {
             const refItem = selectedTask.referenceId ? caseRecord.evidence.find(e => e.id === selectedTask.referenceId) : undefined;
@@ -1133,7 +1479,7 @@ export function CaseWorkspaceView({
               <dl className="qa-meta-list compact">
                 <div><dt>Claim / Scope</dt><dd>{techniques[selectedTask.check].scope}</dd></div>
                 <div><dt>Method</dt><dd>{techniques[selectedTask.check].method}{methodVer ? ` (${methodVer})` : ''}</dd></div>
-                <div><dt>Score</dt><dd>{obs?.score != null ? `${obs.score.toFixed(3)} · ${obs.semantics || 'Model score'}` : 'Uncomputed / N/A'}</dd></div>
+                <div><dt>Score</dt><dd>{obs?.score != null ? `${isAudioCheck(selectedTask.check) ? obs.score.toPrecision(4) : obs.score.toFixed(3)} · ${obs.semantics || 'Model score'}` : 'Uncomputed / N/A'}</dd></div>
                 {refItem && <div><dt>Reference</dt><dd>{refItem.name}</dd></div>}
                 {selectedTask.elapsedMs != null && <div><dt>Runtime</dt><dd>{(selectedTask.elapsedMs / 1000).toFixed(2)}s{obs?.device ? ` · ${obs.device}` : ''}</dd></div>}
               </dl>
@@ -1155,7 +1501,10 @@ export function CaseWorkspaceView({
             </section>;
           })()}
         </div>
+          </div>
+        </details>
       </div>
+      )}
 
       {timelineSegments.length > 0 && <section className="panel cw-card">
         <div className="cw-card-head">
@@ -1186,22 +1535,30 @@ export function CaseWorkspaceView({
         </div>
       </section>}
 
-      <section className="panel cw-card">
+      {(() => {
+        const showTamperingTab = currentKind === 'image' || currentKind === 'video' || mapCandidates.length > 0;
+        const showFacesTab = currentKind === 'image' || faceTasks.some(t => t.state !== 'inapplicable') || faceComparisons.length > 0;
+        const showModelsTab = currentKind === 'image' || currentKind === 'video' || tasks.some(t => t.state !== 'inapplicable' && (t.check in models || t.check === 'synthesis'));
+        const visibleDetailTabs = ([
+          ...(showTamperingTab ? [['tampering', 'Tampering & Local Maps'] as const] : []),
+          ...(showFacesTab ? [['faces', 'Face Analysis'] as const] : []),
+          ['integrity', 'Media Integrity & C2PA'] as const,
+          ...(showModelsTab ? [['models', 'Model Results'] as const] : []),
+        ]);
+        const effectiveSubTab = visibleDetailTabs.some(([key]) => key === findingSubTab)
+          ? findingSubTab
+          : visibleDetailTabs[0][0];
+        return <section className="panel cw-card">
         <div className="cw-detail-tabs-row">
           <h2>Detailed Analysis</h2>
           <div className="cw-sub-tabs" role="tablist">
-            {([
-              ['tampering', 'Tampering & Local Maps'],
-              ['faces', 'Face Analysis'],
-              ['integrity', 'Media Integrity & C2PA'],
-              ['models', 'Model Results'],
-            ] as const).map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={findingSubTab === key} className={`cw-sub-tab${findingSubTab === key ? ' active' : ''}`} onClick={() => setFindingSubTab(key)}>{label}</button>
+            {visibleDetailTabs.map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={effectiveSubTab === key} className={`cw-sub-tab${effectiveSubTab === key ? ' active' : ''}`} onClick={() => setFindingSubTab(key)}>{label}</button>
             ))}
           </div>
         </div>
 
-        {findingSubTab === 'tampering' && <div className="cw-tamper-workspace">
+        {effectiveSubTab === 'tampering' && <div className="cw-tamper-workspace">
           {mapCandidates.length > 0 ? <>
             <div className="cw-map-pills-bar">
               {mapCandidates.map((entry, idx) => (
@@ -1230,7 +1587,7 @@ export function CaseWorkspaceView({
                 )) : (tasks.filter(t => t.observation?.score != null).map(t => (
                   <div key={t.id} className="cw-region-score-row">
                     <span>{techniques[t.check].name}</span>
-                    <div className="progress-track"><span className={`progress-fill fill-${t.observation!.score! >= 0.5 ? 'rose' : 'green'}`} style={{ width: `${Math.min(100, Math.round(t.observation!.score! * 100))}%` }} /></div>
+                    <div className="progress-track"><span className={`progress-fill fill-${t.observation!.score! >= 0.5 ? 'rose' : 'blue'}`} style={{ width: `${Math.min(100, Math.round(t.observation!.score! * 100))}%` }} /></div>
                     <b>{(t.observation!.score! * 100).toFixed(1)}%</b>
                   </div>
                 )))}
@@ -1239,26 +1596,19 @@ export function CaseWorkspaceView({
           </> : <p className="cw-muted-p">No spatial diagnostic maps produced in this run yet. Run analysis or select a run with TruFor, MVSS-Net, DinoLizer, or Physical diagnostics.</p>}
         </div>}
 
-        {findingSubTab === 'faces' && <div className="cw-faces-panel">
+        {effectiveSubTab === 'faces' && <div className="cw-faces-panel">
           {faceComparisons.length ? <table className="history-table">
             <thead><tr><th>Face Crop</th><th>Region Size</th><th>DFD-HR</th><th>SBI</th></tr></thead>
             <tbody>{faceComparisons.map(f => <tr key={f.id}><td><b>{f.id}</b></td><td>{currentEvidence ? `${Math.round(f.box[2] * currentEvidence.width)}×${Math.round(f.box[3] * currentEvidence.height)} px` : '—'}</td><td><b>{f.dfd != null ? `${(f.dfd * 100).toFixed(1)}%` : '—'}</b></td><td><b>{f.sbi != null ? `${(f.sbi * 100).toFixed(1)}%` : '—'}</b></td></tr>)}</tbody>
           </table> : <p className="cw-muted-p">{faceTasks.length ? faceTasks[0].observation?.summary || faceTasks[0].reason || 'No face candidate crops scored in this item.' : 'No face detection models executed yet.'}</p>}
         </div>}
 
-        {findingSubTab === 'integrity' && <div className="cw-integrity-panel">
+        {effectiveSubTab === 'integrity' && <div className="cw-integrity-panel">
           <div className="qa-cred-box">
             <ShieldCheck size={16} />
             <div><b>C2PA Content Credentials</b><p>{credentialsTask?.observation?.summary || credentialsTask?.reason || 'Not checked yet.'}</p>{credentialsTask?.observation?.detail && <small>{credentialsTask.observation.detail}</small>}</div>
           </div>
-          {credentialsTask?.observation?.metadata && <dl className="qa-meta-list" style={{ marginTop: 10 }}>
-            <div><dt>Manifest Presence</dt><dd>{credentialsTask.observation.metadata.manifestPresent ? 'Present' : 'Absent'}</dd></div>
-            <div><dt>Signature</dt><dd>{String(credentialsTask.observation.metadata.signatureStatus || '—')}</dd></div>
-            <div><dt>Asset Binding</dt><dd>{String(credentialsTask.observation.metadata.assetBindingStatus || '—')}</dd></div>
-            <div><dt>Signer Trust</dt><dd>{String(credentialsTask.observation.metadata.signerTrustStatus || '—')}</dd></div>
-            <div><dt>Trust Policy</dt><dd>{String(credentialsTask.observation.metadata.trustPolicy || 'SDK default')}</dd></div>
-            {typeof credentialsTask.observation.metadata.generatorSummary === 'string' && credentialsTask.observation.metadata.generatorSummary && <div><dt>Generator Signals</dt><dd>{credentialsTask.observation.metadata.generatorSummary}</dd></div>}
-          </dl>}
+          <CredentialDetails value={credentialsTask?.observation?.metadata} />
           <details className="qa-tech-details" style={{ marginTop: 10 }}>
             <summary>Built-in Generator Provenance Coverage ({GENERATOR_PROFILE_COVERAGE.length} profiles)</summary>
             <table className="history-table" style={{ marginTop: 8 }}>
@@ -1272,7 +1622,7 @@ export function CaseWorkspaceView({
           </div>}
         </div>}
 
-        {findingSubTab === 'models' && <div className="cw-models-cards">
+        {effectiveSubTab === 'models' && <div className="cw-models-cards">
           {tasks.filter(t => t.check in models || t.check === 'synthesis').map(t => {
             const sc = t.observation?.score;
             const pct = sc != null ? Number((sc * 100).toFixed(1)) : undefined;
@@ -1283,7 +1633,8 @@ export function CaseWorkspaceView({
             </div>;
           })}
         </div>}
-      </section>
+      </section>;
+      })()}
     </div>}
 
     {tab === 'timeline' && <div className="cw-analysis-tab">
@@ -1332,7 +1683,7 @@ export function CaseWorkspaceView({
       </section>
 
       <section className="panel cw-card">
-        <div className="cw-card-head"><h2><MessageSquare size={16} /> 3. Examiner Assertions &amp; Disposition</h2><span className="count">{caseNotes.length + (run?.reviews.length || 0)} notes</span></div>
+        <div className="cw-card-head"><h2><MessageSquare size={16} /> 3. Examiner Assertions &amp; Disposition</h2><span className="count">{caseNotes.length + (run?.reviews.length || 0) + (run?.findingReviews?.length || 0)} notes</span></div>
         {(() => {
           const activeDraft = run ? (caseRecord.reportDraftsByRun?.[run.id] ?? (Object.keys(caseRecord.reportDraftsByRun || {}).length ? undefined : caseRecord.reportDraft)) : caseRecord.reportDraft;
           return <div className="qa-audit-events-list">
@@ -1360,7 +1711,16 @@ export function CaseWorkspaceView({
                 <small>{dates.format(new Date(r.at))}</small>
               </div>;
             })}
-            {!activeDraft && !caseNotes.length && !(run?.reviews.length) && <p className="cw-muted-p">No examiner assertions or disposition recorded yet.</p>}
+            {(run?.findingReviews || []).map(fr => {
+              const evItem = caseRecord.evidence.find(e => e.id === fr.evidenceId);
+              return <div key={fr.id} className="qa-audit-event-row">
+                <span className="qa-audit-seq">FND</span>
+                <b>{fr.rationale} ({evItem ? `${evItem.name} · ` : ''}{fr.findingId})</b>
+                <span className="qa-pill tone-blue">{fr.decision}</span>
+                <small>{dates.format(new Date(fr.at))}</small>
+              </div>;
+            })}
+            {!activeDraft && !caseNotes.length && !(run?.reviews.length) && !(run?.findingReviews?.length) && <p className="cw-muted-p">No examiner assertions or disposition recorded yet.</p>}
           </div>;
         })()}
       </section>
@@ -1442,6 +1802,10 @@ export function CaseWorkspaceView({
           const t = run.tasks.find(x => x.id === r.taskId);
           const evItem = t ? caseRecord.evidence.find(e => e.id === t.evidenceId) : undefined;
           return <blockquote key={r.id} className="qa-note-quote"><p>{r.note}</p><small>Check Review · Run {short(run.id)}{evItem ? ` · ${evItem.name}` : ''}{t ? ` · ${techniques[t.check].name}` : ''} · {dates.format(new Date(r.at))}</small></blockquote>;
+        })}
+        {run && (run.findingReviews || []).map(fr => {
+          const evItem = caseRecord.evidence.find(e => e.id === fr.evidenceId);
+          return <blockquote key={fr.id} className="qa-note-quote"><p><b>{fr.decision}</b> — {fr.rationale}</p><small>Finding Review · Run {short(run.id)}{evItem ? ` · ${evItem.name}` : ''} · {fr.findingId} · {dates.format(new Date(fr.at))}</small></blockquote>;
         })}
       </div>
     </section>}

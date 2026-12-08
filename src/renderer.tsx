@@ -1,20 +1,35 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { assessImage } from './examination';
+import { ExaminationWorkspaceView, readImageAssessment } from './examination-workspace';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, AlertCircle, AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, ArrowUpRight,
+  Activity, AlertCircle, AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown,
   Award, BadgeCheck, Bell, Bot, Calendar, Check as CheckIcon, ChevronDown, ChevronRight, ChevronUp, Circle,
   CircleCheck, CircleHelp, CircleX, Clock, Code, Copy, Cpu, Database, Download, EllipsisVertical, Equal, FileAudio, FileCheck,
-  FileCode, FileImage, FileSpreadsheet, FileText, Filter, Fingerprint, Flame, FolderOpen, FolderPlus, History,
-  Images, Info, Layers, LayoutDashboard, LayoutGrid, Link, List, ListFilter, LoaderCircle, Lock, Maximize, PauseCircle,
-  Pencil, Play, Plug, Plus, Printer, Radio, RotateCcw, ScanFace, ScanLine, Search, Settings2, Shield, ShieldCheck,
+  FileImage, FileSpreadsheet, FileText, Filter, Fingerprint, FolderOpen, FolderPlus, History,
+  Images, Info, Layers, LayoutGrid, Link, List, LoaderCircle, Lock,
+  PauseCircle, Pencil, Play, Plug, Plus, Radio, ScanFace, ScanLine, Search, Settings as SettingsIcon, Shield, ShieldCheck,
   SlidersHorizontal, Sparkles, SplitSquareHorizontal, Square, SquareCheck, Star, Tag, Terminal, Upload, Users, Video,
-  X, Zap, ZoomIn, ZoomOut
+  X, Zap
 } from 'lucide-react';
-import { checkLabels, type Artifact, type BatchImportResult, type CaseMetadataInput, type CasePriority, type CaseRecord, type CaseStatus, type CaseTeamMember, type CaseType, type Check, type Evidence, type MediaKind, type PlanRow, type ProfileStatus, type Role, type Run, type SearchKind, type SearchProvider, type Settings, type StagedCaseFile, type SystemMetrics, type Task, type WorkspaceAPI, type PreparedSearch, type SearchResult, type SidecarCheck } from './contracts';
-import { credentialBadge } from './credential-badge';
-import { comparedFaces, forensicChecks, models, quickChecks, techniques } from './analysis-catalog';
+import { type Artifact, type BatchImportResult, type CaseMetadataInput, type CasePriority, type CaseRecord, type CaseStatus, type CaseTeamMember, type CaseType, type Check, type Evidence, type MediaKind, type MeetingAlertPayload, type MeetingMonitorState, type MeetingSensitivity, type PlanRow, type ProfileStatus, type Role, type Run, type SearchKind, type SearchProvider, type Settings, type StagedCaseFile, type SystemMetrics, type Task, type WorkspaceAPI, type PreparedSearch, type SearchResult, type SidecarCheck } from './contracts';
+import { credentialStateBadge } from './credential-badge';
+import { CredentialDetails } from './credential-details';
+import { techniques } from './analysis-catalog';
 import { CaseWorkspaceView, type CaseTab } from './case-workspace';
-import { CaseReportView, type ReportMode } from './case-report';
+import { CaseReportView } from './case-report';
+import { formatMeetingBridgeBadge, meetingCategoryLabel, meetingPlatformLabel, regionBoxStyle } from './meeting-ui-helpers';
+import {
+  enrichCases,
+  filterAndSortCases,
+  filterAndSortRuns,
+  runsForCase,
+  summarizeRunCounts,
+  type CaseSortBy,
+  type CaseTabFilter,
+  type RunTimeFilter,
+  type RunTypeFilter,
+} from './case-history-helpers';
 import './style.css';
 
 declare global { interface Window { workspace: WorkspaceAPI } }
@@ -24,6 +39,22 @@ const short = (id: string) => id.slice(0, 8).toUpperCase();
 const stateText: Record<string, string> = { partial: 'Limited coverage', complete: 'Finished', completed: 'Completed', running: 'Running', queued: 'Queued', unavailable: 'Unavailable', inapplicable: 'Not applicable', inconclusive: 'Inconclusive', failed: 'Failed', cancelled: 'Cancelled', interrupted: 'Interrupted' };
 const displayState = (state: string) => stateText[state] || state;
 const describeError = (error: unknown) => (error instanceof Error ? error.message.replace(/^Error invoking remote method .*?: Error: /, '') : String(error));
+function RailEyeMark() {
+  return (
+    <svg className="rail-eye" viewBox="0 0 44 28" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 14C7.2 6.8 14.1 3.2 22 3.2C29.9 3.2 36.8 6.8 41.5 14C36.8 21.2 29.9 24.8 22 24.8C14.1 24.8 7.2 21.2 2.5 14Z"
+        fill="#ffffff"
+        stroke="#0f172a"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+      <circle cx="22" cy="14" r="7.4" fill="#52b6e8" stroke="#0f172a" strokeWidth="1.7" />
+      <circle cx="22" cy="14" r="3.4" fill="#0f172a" />
+      <circle cx="20.1" cy="12.1" r="1.25" fill="#ffffff" />
+    </svg>
+  );
+}
 function Emblem() { return <img className="emblem" src="./brand/kaldrishti-eye-symbol.png" alt="" />; }
 function StatusIcon({ value }: { value: string }) {
   if (value === 'complete' || value === 'completed') return <CheckIcon size={12} strokeWidth={2.6} aria-hidden="true" />;
@@ -52,175 +83,7 @@ function useArtifact(caseId?: string, artifact?: Artifact) {
   }, [caseId, artifact?.id]);
   return artifact && artifact.id === view?.id ? view : undefined;
 }
-function Thumbnail({ caseId, evidence }: { caseId: string; evidence: Evidence }) {
-  const picture = useArtifact(caseId, evidence.preview)?.image;
-  return <span className="thumbnail">{picture ? <img src={picture} alt="" /> : <FileImage size={16} />}</span>;
-}
-function Viewer({ caseId, evidence, refEvidence, task, credential, layer, setLayer }: {
-  caseId: string; evidence?: Evidence; refEvidence?: Evidence; task?: Task; credential?: Task;
-  layer: string; setLayer: (value: string) => void;
-}) {
-  const [zoom, setZoom] = useState(1);
-  const [split, setSplit] = useState(50);
-  const [tab, setTab] = useState('Media preview');
-  const [mapId, setMapId] = useState('');
-  const maps = task?.observation?.artifacts?.filter(item => item.kind === 'map' && item.mime.startsWith('image/')) || [];
-  const shownMap = maps.find(item => item.id === mapId) || maps[0];
-  const preview = useArtifact(caseId, evidence?.preview);
-  const reference = useArtifact(caseId, refEvidence?.preview);
-  const overlayItem = task?.observation?.artifacts?.find(artifact => artifact.kind === 'overlay');
-  const overlay = useArtifact(caseId, overlayItem);
-  const map = useArtifact(caseId, layer === 'Diagnostic map' ? shownMap : undefined);
-  const faces = task?.observation?.faces;
-  const viewLayer = layer === 'Diagnostic map' && shownMap ? 'Diagnostic map' : layer === 'Overlay' && (overlayItem || faces?.length) ? 'Overlay' : layer === 'Compare' && refEvidence ? 'Compare' : 'Original';
-  useEffect(() => { if (task?.id) setTab('Media preview'); }, [task?.id]);
-  return <section className="viewer examination-viewer" aria-label="Evidence viewer">
-    <div className="panelbar"><div className="viewer-name"><FileImage size={18} /><b title={evidence?.name}>{evidence?.name || 'Evidence viewer'}</b></div>
-      <div className="segmented" aria-label="Image view">
-        {[[Images, 'Original'], [Layers, 'Overlay'], [SplitSquareHorizontal, 'Compare']].map(([Icon, name]) => {
-          const ViewIcon = Icon as typeof Images;
-          const label = name as string;
-          return <button key={label} aria-pressed={viewLayer === label} disabled={!evidence || (label === 'Overlay' && !overlayItem && !faces?.length) || (label === 'Compare' && !refEvidence)} onClick={() => { setZoom(1); setLayer(label); }}><ViewIcon size={15} /><span>{label}</span></button>;
-        })}
-      </div>
-    </div>
-    {evidence && <div className="evidence-tabs" aria-label="Evidence views">{['Media preview', 'Metadata', 'C2PA', 'SHA-256'].map(value => <button className={tab === value ? 'current' : ''} key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{value}</button>)}</div>}
-    {evidence && tab !== 'Media preview' ? <div className="evidence-tab-body">
-      {tab === 'Metadata' && <EvidenceDetails evidence={evidence} tasks={[]} />}
-      {tab === 'C2PA' && <><h3>Content Credentials</h3><p>{credential?.observation?.summary || credential?.reason || 'No credentials check recorded in this run.'}</p>{credential?.observation?.detail && <p>{credential.observation.detail}</p>}</>}
-      {tab === 'SHA-256' && <><h3>Preserved file hash</h3><code className="full-hash">{evidence.sha256}</code><HashCopy hash={evidence.sha256} /><p>Use SHA-256 to compare the exact bytes of two copies.</p></>}
-    </div> : <>
-    {viewLayer === 'Diagnostic map' && shownMap && <label className="map-select">Diagnostic view <select value={shownMap.id} onChange={event => setMapId(event.target.value)}>{maps.map(item => <option key={item.id} value={item.id}>{mapLabel(item.name)}</option>)}</select><button className="secondary small" onClick={() => setLayer('Original')}>View original</button></label>}
-    <div className="canvas examination-canvas">
-      {viewLayer === 'Diagnostic map' ? (map?.image ? <img className="diagnostic-image" src={map.image} alt={mapLabel(shownMap!.name)} /> : <p>{map?.error || 'Loading diagnostic…'}</p>) : evidence ? preview?.error ? <p className="canvas-message">{preview.error}</p> : preview?.image ?
-        <div className="canvas-inner"><div className="photo" style={{ '--aspect': evidence.width / evidence.height, '--image-width': Math.min(evidence.width, 1600) + 'px', '--zoom': zoom } as CSSProperties}>
-          <img className="primary-image" src={viewLayer === 'Overlay' && overlay?.image ? overlay.image : preview.image} alt={viewLayer === 'Overlay' && overlay?.image ? 'Forensic visualization of ' + evidence.name : evidence.name} />
-          {viewLayer === 'Overlay' && faces?.map(face => <div className="facebox" key={face.id} title={face.id} style={{ left: face.box[0] * 100 + '%', top: face.box[1] * 100 + '%', width: face.box[2] * 100 + '%', height: face.box[3] * 100 + '%' }}><span>{face.id}</span></div>)}
-          {viewLayer === 'Compare' && reference?.image && <><img className="reference-image" src={reference.image} alt={refEvidence?.name || 'Reference image'} style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }} /><span className="split-line" style={{ left: split + '%' }} /></>}
-        </div></div> : <LoaderCircle className="spin" /> : <div className="canvas-empty"><ScanLine size={34} strokeWidth={1.3} /><strong>No image selected</strong><p>Add evidence to start the investigation.</p></div>}
-      {viewLayer === 'Overlay' && (overlay?.image || faces?.length) ? <span className="canvas-badge">{task?.check === 'compare' ? 'Registered difference map' : faces?.length ? 'Detected face regions' : 'Model localization signal'}</span> : null}
-    </div>
-    <footer className="viewer-footer">{viewLayer === 'Compare' ? <label className="compare-control">Reference <input aria-label="Reference image reveal" type="range" min="0" max="100" value={split} onChange={event => setSplit(+event.target.value)} /> Questioned</label> :
-      <span>{evidence ? evidence.width + ' × ' + evidence.height + ' px · ' + evidence.format : 'JPG, PNG or WebP'}</span>}
-      <div className="zoom"><button className="icon ghost" aria-label="Zoom out" onClick={() => setZoom(Math.max(.5, zoom - .25))} disabled={!evidence}><ZoomOut size={17} /></button><span>{Math.round(zoom * 100)}%</span><button className="icon ghost" aria-label="Zoom in" onClick={() => setZoom(Math.min(3, zoom + .25))} disabled={!evidence}><ZoomIn size={17} /></button><button className="icon ghost" aria-label="Reset image zoom" onClick={() => setZoom(1)} disabled={!evidence}><Maximize size={15} /></button></div>
-    </footer>
-    {viewLayer === 'Compare' && <p className="viewer-hint">Visual comparison uses unregistered previews. Run reference comparison for alignment and measured differences.</p>}
-    {viewLayer === 'Overlay' && (overlay?.error || (overlayItem && !overlay?.image)) && <p className="viewer-hint">{overlay?.error || 'Loading overlay…'}</p>}
-    </>}
-  </section>;
-}
-
-function Findings({ rows, tasks, active, onSelect, run, onNote }: {
-  rows: PlanRow[]; tasks: Task[]; active?: Task; onSelect: (task: Task) => void; run?: Run; onNote: (id: string, note: string) => Promise<void>;
-}) {
-  const [note, setNote] = useState('');
-  const orderedTasks = [
-    ...tasks.filter(task => task.check === 'synthesis'),
-    ...tasks.filter(task => task.check in models),
-    ...tasks.filter(task => task.check !== 'synthesis' && !(task.check in models)),
-  ];
-  useEffect(() => setNote(''), [active?.id]);
-  return <aside className="findings panel" aria-label="Findings">
-    <div className="panelbar"><span className="panel-title"><ListFilter size={17} /> Findings</span><span className="count">{tasks.filter(t => t.observation).length}</span></div>
-    <div className="findings-content">
-      <Assessment tasks={tasks} run={run} />
-      {active && <section className="observation" aria-label="Selected check">
-        <div className="observation-heading"><h3>{techniques[active.check].name}</h3><Status value={active.state} /></div>
-        <p>{techniques[active.check].method}</p><p>{active.observation?.summary || active.reason || (active.state === 'cancelled' ? 'This check was cancelled. Start a fresh run or retry it.' : 'Waiting for this check.')}</p>
-        {active.elapsedMs != null && <p className="measurement-note">{(active.elapsedMs / 1000).toFixed(1)} s{typeof active.observation?.metadata?.device === 'string' && ' · ' + active.observation.metadata.device}</p>}
-        {active.observation?.score != null && <p className="model-score"><b>{active.observation.score.toFixed(3)}</b><span>{active.observation.semantics || 'Model score'}</span></p>}
-        {active.observation?.detail && <p>{active.observation.detail}</p>}
-        {active.observation?.blends?.map(blend => <div className="blend-detail" key={blend.id}>
-          <b>{blend.id} · {blend.label} · {blend.score?.toFixed(3) ?? 'Unavailable'}</b>
-          <ul>{blend.inputs.map(input => <li key={input.check}>{techniques[input.check].name} · {(input.weight * 100).toFixed(input.weight * 100 % 1 ? 1 : 0)}% weight · {input.score?.toFixed(3) ?? (input.state ? displayState(input.state) : 'Missing')}</li>)}</ul>
-        </div>)}
-        {active.observation?.coverage && <p className="coverage">{active.observation.coverage}</p>}
-        {!!active.observation?.faces?.length && <p>{active.observation.faces.length} crop scores below.</p>}
-        {!!active.observation?.artifacts?.length && <small>{active.observation.artifacts.length} verified analysis artifacts · see Media preview</small>}
-        {active.observation?.metadata && <details><summary>Technical record</summary><pre>{JSON.stringify(active.observation.metadata, null, 2)}</pre></details>}
-        {run && run.state !== 'running' && <form className="notes" onSubmit={async event => { event.preventDefault(); await onNote(active.id, note); setNote(''); }}>
-          <label htmlFor="review-note">Examiner notes</label>
-          {run.reviews.filter(item => item.taskId === active.id).map(item => <blockquote key={item.id}>{item.note}<small>{dates.format(new Date(item.at))}</small></blockquote>)}
-          <textarea id="review-note" rows={2} value={note} maxLength={2000} onChange={event => setNote(event.target.value)} placeholder="Add an observation" />
-          <button type="submit" className="secondary small" disabled={!note.trim()}>Save note</button>
-        </form>}
-      </section>}
-      {!tasks.length && rows.map(row => <div className="plan-row" key={row.check} title={row.reason}><span>{techniques[row.check].name}</span><small>{row.readiness === 'ready' ? 'Ready' : row.readiness === 'inapplicable' ? 'Needs reference' : 'Unavailable'}</small></div>)}
-      {(active?.check === 'faces' || active?.check === 'sbi') && comparedFaces(tasks).length > 0 && <div className="face-readout">
-        <h3>Scores by face crop</h3>
-        <table><thead><tr><th>Crop</th><th>DFD-HR</th><th>SBI</th></tr></thead><tbody>{comparedFaces(tasks).map(face => <tr key={face.id}><td>{face.id}</td><td>{face.dfd?.toFixed(3) ?? '—'}</td><td>{face.sbi?.toFixed(3) ?? '—'}</td></tr>)}</tbody></table>
-        <p>Each score applies to the matching numbered box. These scores have no shared calibration.</p>
-      </div>}
-      {!!tasks.length && <div className="finding-list"><h3>Models and techniques</h3>{orderedTasks.map(task => <button key={task.id} className={'finding-row ' + (active?.id === task.id ? 'selected' : '')} aria-pressed={active?.id === task.id} onClick={() => onSelect(task)}>
-        <span><b>{techniques[task.check].name}</b><small>{techniques[task.check].scope}{task.observation?.score != null ? ' · ' + task.observation.score.toFixed(3) : ''}</small></span><Status value={task.state} /><ChevronRight size={14} />
-      </button>)}</div>}
-    </div>
-  </aside>;
-}
-
-const mapLabel = (name: string) => name.replace(/\.[^.]+$/, '').replaceAll('-', ' ');
 const formatSize = (bytes: number) => bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1048576).toFixed(2) + ' MB';
-
-function HashCopy({ hash }: { hash: string }) {
-  const [state, setState] = useState('Copy SHA-256');
-  useEffect(() => setState('Copy SHA-256'), [hash]);
-  return <button className="secondary small" onClick={() => void navigator.clipboard.writeText(hash).then(() => setState('Copied'), () => setState('Copy failed'))}>{state}</button>;
-}
-
-function EvidenceDetails({ evidence, tasks }: { evidence: Evidence; tasks: Task[] }) {
-  const credentials = tasks.find(t => t.check === 'credentials');
-  const integrity = tasks.find(t => t.check === 'inspect');
-  return <div className="evidence-details">
-    <strong className="evidence-filename">{evidence.name}</strong>
-    <dl>
-      <div><dt>File format</dt><dd>{evidence.format}</dd></div>
-      <div><dt>Size</dt><dd>{formatSize(evidence.size)}</dd></div>
-      <div><dt>Dimensions</dt><dd>{evidence.width} × {evidence.height} px</dd></div>
-      <div><dt>Acquired</dt><dd>{dates.format(new Date(evidence.importedAt))}</dd></div>
-      <div><dt>Preserved copy</dt><dd>{integrity?.state === 'completed' ? 'SHA-256 verified in this run' : 'Stored in case evidence'}</dd></div>
-      {credentials && <div><dt>Content Credentials</dt><dd>{credentials.observation?.summary || credentials.reason || displayState(credentials.state)}</dd></div>}
-    </dl>
-    <details><summary>SHA-256</summary><code className="full-hash">{evidence.sha256}</code><HashCopy hash={evidence.sha256} /></details>
-  </div>;
-}
-
-function Assessment({ tasks, run }: { tasks: Task[]; run?: Run }) {
-  const synthesis = tasks.find(t => t.check === 'synthesis');
-  const scoring = tasks.filter(t => t.check in models);
-  const counted = scoring.filter(t => t.state === 'completed').length;
-  const planned = run?.mode === 'quick' ? quickChecks : forensicChecks;
-  const older = !!run && planned.some(check => !tasks.some(t => t.check === check));
-  const heading = synthesis?.observation?.summary || (run?.state === 'running' ? 'Analysis in progress'
-    : run?.state === 'cancelled' ? 'Run cancelled before a combined assessment'
-    : run ? 'No combined synthesis assessment recorded' : 'Ready to examine');
-  const tone = synthesis?.state === 'inconclusive' || run?.state === 'cancelled' ? ' caution' : '';
-  return <div className={'assessment' + tone} aria-live="polite">
-    <span className="assessment-label"><ScanLine size={15} /> Analysis status</span>
-    <h3>{heading}</h3>
-    {synthesis?.observation?.score != null && <div className="assessment-score"><b>{synthesis.observation.score.toFixed(3)}</b><span>W4 score / 1.000<br />Screening cutoff 0.500</span></div>}
-    <p>{scoring.length ? counted + ' of ' + scoring.length + ' model checks produced findings.' : 'Model findings will appear here when available.'}
-      {tasks.find(t => t.state === 'running') && ' Running ' + techniques[tasks.find(t => t.state === 'running')!.check].name + '.'}</p>
-    {older && <p>This is an earlier run. Start a fresh analysis to use the expanded pipeline.</p>}
-    <p className="assessment-limit">Whole-image screening covers one question. Use the face, edit, provenance and source findings to investigate other claims.</p>
-  </div>;
-}
-
-function Audit({ evidence, run }: { evidence: Evidence; run: Run }) {
-  const tasks = run.tasks.filter(task => task.evidenceId === evidence.id);
-  const recent = (id: string) => [...run.events].reverse().find(event => event.taskId === id);
-  return <section className="panel audit-panel" aria-label="Evidence lifecycle">
-    <div className="panelbar"><span className="panel-title"><History size={17} /> Evidence lifecycle</span><small>Local audit trail</small></div>
-    <ol className="audit-grid">
-      <li><BadgeCheck size={18} /><div><b>Evidence acquired</b><small>{dates.format(new Date(evidence.importedAt))}</small></div></li>
-      {([['inspect', 'Byte integrity'], ['credentials', 'Provenance checked'], ['synthesis', 'Detector assessment']] as const).map(([check, label]) => {
-        const task = tasks.find(item => item.check === check);
-        const event = task && recent(task.id);
-        return <li key={check}><span className={task?.state === 'completed' ? 'done' : ''}><ShieldCheck size={18} /></span><div><b>{label}</b><small>{task ? displayState(task.state) : 'No record in this run'}{event ? ' · ' + dates.format(new Date(event.at)) : ''}</small></div></li>;
-      })}
-    </ol>
-    <details className="audit-events"><summary>Open run events ({run.events.filter(event => event.evidenceId === evidence.id).length})</summary><ol>{run.events.filter(event => event.evidenceId === evidence.id).map(event => <li key={event.sequence}>{dates.format(new Date(event.at))} · {techniques[tasks.find(t => t.id === event.taskId)!.check].name} · {displayState(event.state)}</li>)}</ol></details>
-  </section>;
-}
 
 function RunThumbnail({ caseId, evidence }: { caseId?: string; evidence?: Evidence }) {
   const picture = useArtifact(caseId, evidence?.preview)?.image;
@@ -231,11 +94,12 @@ function RunThumbnail({ caseId, evidence }: { caseId?: string; evidence?: Eviden
 }
 
 function Sparkline({ points, tone }: { points: number[]; tone: 'blue' | 'green' | 'amber' | 'rose' }) {
-  const values = points.length >= 2 && points.some(v => v > 0) ? points : [0.8, 1.2, 1.5, 2.1, 2.5, 3.2, 3.9];
+  const hasSignal = points.length >= 2 && points.some(v => v > 0);
+  const values = hasSignal ? points : [0, 0, 0, 0, 0, 0, 0];
   const max = Math.max(...values, 1);
   const coords = values.map((val, idx) => {
     const x = (idx / (values.length - 1)) * 72;
-    const y = 21 - (val / max) * 15;
+    const y = hasSignal ? 21 - (val / max) * 15 : 21;
     return [Number(x.toFixed(1)), Number(y.toFixed(1))] as const;
   });
   const line = coords.map(([x, y], i) => (i === 0 ? `M ${x} ${y}` : `L ${x} ${y}`)).join(' ');
@@ -267,11 +131,19 @@ function KpiCard({ title, value, tone, icon, points, active, onClick }: {
   </button>;
 }
 
-function classifyRunType(item: Run) {
-  if (item.mode === 'quick') return { key: 'quick', label: 'Image', tone: 'purple', icon: <Images size={13} aria-hidden="true" /> };
+function classifyRunType(item: Run, record?: CaseRecord) {
+  const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
+  const kind = ev ? classifyEvidenceKind(ev) : 'image';
+  if (item.mode === 'quick') {
+    if (kind === 'audio') return { key: 'quick', label: 'Quick · Audio', tone: 'purple', icon: <FileAudio size={13} aria-hidden="true" /> };
+    return { key: 'quick', label: 'Quick · Image', tone: 'purple', icon: <Images size={13} aria-hidden="true" /> };
+  }
   if (item.tasks.some(t => t.check === 'compare' && t.state === 'completed')) return { key: 'compare', label: 'Comparison', tone: 'blue', icon: <SplitSquareHorizontal size={13} aria-hidden="true" /> };
   if (item.tasks.some(t => (t.check === 'faces' || t.check === 'sbi') && (t.observation?.faces?.length || 0) > 0)) return { key: 'face', label: 'Face Analysis', tone: 'pink', icon: <ScanFace size={13} aria-hidden="true" /> };
-  return { key: 'forensic', label: 'Deepfake', tone: 'indigo', icon: <Cpu size={13} aria-hidden="true" /> };
+  if (kind === 'video') return { key: 'forensic', label: 'Forensic · Video', tone: 'indigo', icon: <Video size={13} aria-hidden="true" /> };
+  if (kind === 'audio') return { key: 'forensic', label: 'Forensic · Audio', tone: 'indigo', icon: <FileAudio size={13} aria-hidden="true" /> };
+  if (kind === 'document') return { key: 'forensic', label: 'Forensic · Document', tone: 'indigo', icon: <FileText size={13} aria-hidden="true" /> };
+  return { key: 'forensic', label: 'Forensic · Image', tone: 'indigo', icon: <Cpu size={13} aria-hidden="true" /> };
 }
 
 function runProgress(item: Run) {
@@ -290,7 +162,8 @@ function runProgress(item: Run) {
 
 function buildSparkPoints(runs: Run[], predicate: (r: Run) => boolean) {
   const filtered = runs.filter(predicate);
-  if (filtered.length <= 1) return [0.7, 1.1, 1.4, 2.0, 2.4, 3.0, filtered.length ? 3.9 : 3.5];
+  if (filtered.length === 0) return [0, 0, 0, 0, 0, 0, 0];
+  if (filtered.length === 1) return [0, 0, 0, 0, 0, 0, 1];
   const buckets = Array(7).fill(0);
   const times = filtered.map(r => new Date(r.createdAt).getTime());
   const min = Math.min(...times);
@@ -301,257 +174,6 @@ function buildSparkPoints(runs: Run[], predicate: (r: Run) => boolean) {
   }
   let acc = 0;
   return buckets.map(count => (acc += count));
-}
-
-function HistoryView({ runs, records, search, setSearch, runFilter, setRunFilter, onOpen, onCancel }: {
-  runs: Run[];
-  records: CaseRecord[];
-  search: string;
-  setSearch: (v: string) => void;
-  runFilter: string;
-  setRunFilter: (v: string) => void;
-  onOpen: (record: CaseRecord, item: Run) => void;
-  onCancel: (item: Run) => void;
-}) {
-  const [timeFilter, setTimeFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'forensic' | 'quick' | 'compare' | 'face'>('all');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
-  const [sortDesc, setSortDesc] = useState(true);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [menuRunId, setMenuRunId] = useState<string | null>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  useEffect(() => {
-    if (!menuRunId) return;
-    const closeMenu = () => setMenuRunId(null);
-    window.addEventListener('click', closeMenu);
-    return () => window.removeEventListener('click', closeMenu);
-  }, [menuRunId]);
-
-  const now = Date.now();
-  const filteredRuns = runs.filter(item => {
-    const record = records.find(entry => entry.id === item.caseId);
-    const name = record?.title || '';
-    const runType = classifyRunType(item);
-    const matchesStatus = runFilter === 'all' || (runFilter === 'cancelled' ? item.state === 'cancelled' || item.state === 'interrupted' : item.state === runFilter);
-    const matchesSearch = (name + ' ' + item.id + ' ' + short(item.id) + ' ' + item.mode + ' ' + runType.label).toLowerCase().includes(search.toLowerCase());
-    const matchesType = typeFilter === 'all' || runType.key === typeFilter;
-    let matchesTime = true;
-    if (timeFilter !== 'all') {
-      const ageMs = now - new Date(item.createdAt).getTime();
-      const limit = timeFilter === '24h' ? 86_400_000 : timeFilter === '7d' ? 7 * 86_400_000 : 30 * 86_400_000;
-      matchesTime = ageMs <= limit;
-    }
-    return matchesStatus && matchesSearch && matchesType && matchesTime;
-  }).sort((a, b) => sortDesc ? b.createdAt.localeCompare(a.createdAt) : a.createdAt.localeCompare(b.createdAt));
-
-  const totalCount = runs.length;
-  const completedCount = runs.filter(r => r.state === 'complete').length;
-  const activeCount = runs.filter(r => r.state === 'running').length;
-  const cancelledCount = runs.filter(r => r.state === 'cancelled' || r.state === 'interrupted').length;
-
-  const allSelected = filteredRuns.length > 0 && filteredRuns.every(r => selectedIds.has(r.id));
-  const toggleAll = () => {
-    if (allSelected) setSelectedIds(new Set());
-    else setSelectedIds(new Set(filteredRuns.map(r => r.id)));
-  };
-  const toggleOne = (id: string) => setSelectedIds(prev => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  });
-
-  return <div className="page history-page">
-    <div className="history-hero">
-      <div className="hero-title-group">
-        <span className="hero-badge" aria-hidden="true"><History size={22} /></span>
-        <div>
-          <h1 className="cap-title">Analysis history</h1>
-          <p>Review and manage past forensic analysis runs, results and reports.</p>
-        </div>
-      </div>
-    </div>
-
-    <div className="kpi-grid">
-      <KpiCard title="Total Analyses" value={totalCount} tone="blue" icon={<Layers size={20} />} points={buildSparkPoints(runs, () => true)} active={runFilter === 'all'} onClick={() => setRunFilter('all')} />
-      <KpiCard title="Completed" value={completedCount} tone="green" icon={<SquareCheck size={20} />} points={buildSparkPoints(runs, r => r.state === 'complete')} active={runFilter === 'complete'} onClick={() => setRunFilter(runFilter === 'complete' ? 'all' : 'complete')} />
-      <KpiCard title="In Progress" value={activeCount} tone="amber" icon={<Clock size={20} />} points={buildSparkPoints(runs, r => r.state === 'running')} active={runFilter === 'running'} onClick={() => setRunFilter(runFilter === 'running' ? 'all' : 'running')} />
-      <KpiCard title="Cancelled" value={cancelledCount} tone="rose" icon={<CircleX size={20} />} points={buildSparkPoints(runs, r => r.state === 'cancelled' || r.state === 'interrupted')} active={runFilter === 'cancelled'} onClick={() => setRunFilter(runFilter === 'cancelled' ? 'all' : 'cancelled')} />
-    </div>
-
-    <div className="history-toolbar">
-      <label className="search history-search">
-        <Search size={16} />
-        <input ref={searchInputRef} aria-label="Find analysis" placeholder="Find an analysis (title, ID, case, or tag)..." value={search} onChange={event => setSearch(event.target.value)} />
-        <kbd>Ctrl + K</kbd>
-      </label>
-      <div className="toolbar-controls">
-        <label className="filter-pill">
-          <Calendar size={15} aria-hidden="true" />
-          <select aria-label="Filter time range" value={timeFilter} onChange={event => setTimeFilter(event.target.value as typeof timeFilter)}>
-            <option value="all">All Time</option>
-            <option value="24h">Last 24 Hours</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <label className="filter-pill">
-          <Tag size={15} aria-hidden="true" />
-          <select aria-label="Filter analysis type" value={typeFilter} onChange={event => setTypeFilter(event.target.value as typeof typeFilter)}>
-            <option value="all">All Analysis Types</option>
-            <option value="forensic">Deepfake / Forensic</option>
-            <option value="quick">Quick Image</option>
-            <option value="compare">Comparison</option>
-            <option value="face">Face Analysis</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <label className="filter-pill">
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          <select aria-label="Filter analysis status" value={runFilter} onChange={event => setRunFilter(event.target.value)}>
-            <option value="all">All Statuses</option>
-            <option value="running">Running</option>
-            <option value="complete">Finished</option>
-            <option value="partial">Limited coverage</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="interrupted">Interrupted</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <div className="view-toggle" role="group" aria-label="View layout">
-          <button type="button" className={viewMode === 'grid' ? 'active' : ''} aria-label="Grid view" aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')}><LayoutGrid size={16} /></button>
-          <button type="button" className={viewMode === 'list' ? 'active' : ''} aria-label="List view" aria-pressed={viewMode === 'list'} onClick={() => setViewMode('list')}><List size={16} /></button>
-        </div>
-      </div>
-    </div>
-
-    {selectedIds.size > 0 && <div className="selection-bar">
-      <span><b>{selectedIds.size}</b> {selectedIds.size === 1 ? 'analysis' : 'analyses'} selected</span>
-      <button type="button" className="text-button" onClick={() => setSelectedIds(new Set())}>Clear selection</button>
-    </div>}
-
-    {viewMode === 'list' ? (
-      <section className="panel history-table-card">
-        {filteredRuns.length ? <div className="table-scroll">
-          <table className="history-table">
-            <thead>
-              <tr>
-                <th className="col-check"><input type="checkbox" aria-label="Select all analysis runs" checked={allSelected} onChange={toggleAll} /></th>
-                <th>ANALYSIS RUN</th>
-                <th>TYPE</th>
-                <th>CHECKS</th>
-                <th>STATUS</th>
-                <th>PROGRESS</th>
-                <th>
-                  <button type="button" className="sort-header" onClick={() => setSortDesc(v => !v)}>
-                    <span>CREATED AT</span>
-                    {sortDesc ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
-                  </button>
-                </th>
-                <th className="col-actions"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRuns.map(item => {
-                const record = records.find(entry => entry.id === item.caseId);
-                const done = item.tasks.filter(task => !['queued', 'running'].includes(task.state)).length;
-                const primaryEvidence = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-                const runType = classifyRunType(item);
-                const progress = runProgress(item);
-                const isSelected = selectedIds.has(item.id);
-                return <tr key={item.id} className={isSelected ? 'selected-row' : ''}>
-                  <td className="col-check"><input type="checkbox" aria-label={`Select ${record?.title || short(item.caseId)}`} checked={isSelected} onChange={() => toggleOne(item.id)} /></td>
-                  <td>
-                    <div className="run-cell">
-                      <RunThumbnail caseId={record?.id} evidence={primaryEvidence} />
-                      <div className="run-cell-text">
-                        <b>{record?.title || short(item.caseId)}</b>
-                        <small>ID: KD-{short(item.id).slice(0, 6)} · {item.mode === 'quick' ? 'Quick' : 'Forensic'}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td><span className={`type-pill type-${runType.tone}`}>{runType.icon}<span>{runType.label}</span></span></td>
-                  <td className="checks-cell"><b>{done} / {item.tasks.length}</b></td>
-                  <td><Status value={item.state} /></td>
-                  <td>
-                    <div className="progress-cell">
-                      <div className="progress-track"><span className={`progress-fill fill-${progress.tone}`} style={{ width: `${progress.pct}%` }} /></div>
-                      <span className="progress-pct">{progress.label}</span>
-                    </div>
-                  </td>
-                  <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></td>
-                  <td className="col-actions">
-                    <div className="row-actions">
-                      {item.state === 'running' && <button type="button" className="secondary small" onClick={() => onCancel(item)}>Cancel</button>}
-                      <button type="button" className="open-btn" disabled={!record} onClick={() => record && onOpen(record, item)}>Open <ArrowRight size={14} /></button>
-                      <div className="row-menu-wrap">
-                        <button type="button" className="icon ghost row-more" aria-label="More actions" onClick={event => { event.stopPropagation(); setMenuRunId(menuRunId === item.id ? null : item.id); }}><EllipsisVertical size={16} /></button>
-                        {menuRunId === item.id && <div className="row-menu" role="menu" onClick={event => event.stopPropagation()}>
-                          <button type="button" role="menuitem" disabled={!record} onClick={() => { setMenuRunId(null); if (record) onOpen(record, item); }}>Open in Workbench</button>
-                          <button type="button" role="menuitem" onClick={() => { void navigator.clipboard.writeText(item.id); setMenuRunId(null); }}>Copy Run ID</button>
-                          {item.state === 'running' && <button type="button" role="menuitem" onClick={() => { setMenuRunId(null); onCancel(item); }}>Cancel Run</button>}
-                        </div>}
-                      </div>
-                    </div>
-                  </td>
-                </tr>;
-              })}
-            </tbody>
-          </table>
-        </div> : <div className="empty-list"><div className="empty-icon"><History size={28} /></div><h3>No matching analysis runs</h3><p>Adjust your search or filters, or run a new analysis from Quick Analysis or Cases.</p></div>}
-      </section>
-    ) : (
-      <section className="history-grid">
-        {filteredRuns.length ? filteredRuns.map(item => {
-          const record = records.find(entry => entry.id === item.caseId);
-          const done = item.tasks.filter(task => !['queued', 'running'].includes(task.state)).length;
-          const primaryEvidence = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-          const runType = classifyRunType(item);
-          const progress = runProgress(item);
-          return <article key={item.id} className="panel history-card">
-            <div className="history-card-top">
-              <div className="run-cell">
-                <RunThumbnail caseId={record?.id} evidence={primaryEvidence} />
-                <div className="run-cell-text">
-                  <b>{record?.title || short(item.caseId)}</b>
-                  <small>ID: KD-{short(item.id).slice(0, 6)} · {item.mode === 'quick' ? 'Quick' : 'Forensic'}</small>
-                </div>
-              </div>
-              <Status value={item.state} />
-            </div>
-            <div className="history-card-mid">
-              <span className={`type-pill type-${runType.tone}`}>{runType.icon}<span>{runType.label}</span></span>
-              <span className="checks-cell"><b>{done} / {item.tasks.length}</b> checks</span>
-            </div>
-            <div className="progress-cell">
-              <div className="progress-track"><span className={`progress-fill fill-${progress.tone}`} style={{ width: `${progress.pct}%` }} /></div>
-              <span className="progress-pct">{progress.label}</span>
-            </div>
-            <div className="history-card-foot">
-              <span className="date-cell"><Calendar size={13} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></span>
-              <div className="row-actions">
-                {item.state === 'running' && <button type="button" className="secondary small" onClick={() => onCancel(item)}>Cancel</button>}
-                <button type="button" className="open-btn" disabled={!record} onClick={() => record && onOpen(record, item)}>Open <ArrowRight size={14} /></button>
-              </div>
-            </div>
-          </article>;
-        }) : <div className="panel empty-list"><div className="empty-icon"><History size={28} /></div><h3>No matching analysis runs</h3><p>Adjust your search or filters, or run a new analysis from Quick Analysis or Cases.</p></div>}
-      </section>
-    )}
-  </div>;
 }
 
 function SegmentedProgress({ tasks, label = 'Screening progress' }: { tasks: Task[]; label?: string }) {
@@ -569,6 +191,7 @@ function SegmentedProgress({ tasks, label = 'Screening progress' }: { tasks: Tas
 }
 
 const checkIcons: Record<Check, ReactNode> = {
+  scene: <ScanLine size={16} />,
   inspect: <Shield size={16} />,
   credentials: <Award size={16} />,
   screen: <Bot size={16} />,
@@ -584,11 +207,246 @@ const checkIcons: Record<Check, ReactNode> = {
   physical: <SlidersHorizontal size={16} />,
   compare: <SplitSquareHorizontal size={16} />,
   synthesis: <BadgeCheck size={16} />,
+  mars: <Video size={16} />,
+  ftcn: <ScanFace size={16} />,
+  syncnet: <FileAudio size={16} />,
+  aasist: <AlertCircle size={16} />,
+  audioSpeech: <FileAudio size={16} />, audioPartial: <Activity size={16} />,
+  audioEdits: <SlidersHorizontal size={16} />, audioMusic: <FileAudio size={16} />,
+  audioSinging: <FileAudio size={16} />, audioSound: <Activity size={16} />,
 };
 
 const timeOnly = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
-function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases }: {
+const DEFAULT_MEETING_STATE: MeetingMonitorState = {
+  status: 'stopped',
+  port: 47832,
+  hasToken: false,
+  provider: 'stopped',
+  degraded: false,
+  sensitivity: 'balanced',
+  activeTargets: [],
+  recentAlerts: [],
+  config: { enabled: false, port: 47832, sensitivity: 'balanced' },
+};
+
+function MeetingWatchPanel({ records, onSavedAlert, onNotify, onOpenIntegrations }: {
+  records: CaseRecord[];
+  onSavedAlert: () => Promise<void>;
+  onNotify: (msg: { text: string; bad?: boolean }) => void;
+  onOpenIntegrations: () => void;
+}) {
+  const [meetingState, setMeetingState] = useState<MeetingMonitorState>(DEFAULT_MEETING_STATE);
+  const [caseOverrides, setCaseOverrides] = useState<Record<string, string>>({});
+  const [savingAlertId, setSavingAlertId] = useState<string | null>(null);
+  const [savedAlertMap, setSavedAlertMap] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let alive = true;
+    void api.meetingState().then(next => {
+      if (alive && next) setMeetingState(next);
+    }, () => {});
+
+    const stopState = api.onMeetingState(next => {
+      if (alive && next) setMeetingState(next);
+    });
+    const stopAlert = api.onMeetingAlert((alert: MeetingAlertPayload) => {
+      if (!alive || !alert) return;
+      setMeetingState(prev => {
+        const filtered = prev.recentAlerts.filter(item => item.alertId !== alert.alertId);
+        return { ...prev, recentAlerts: [...filtered, alert].slice(-20) };
+      });
+    });
+
+    return () => {
+      alive = false;
+      stopState();
+      stopAlert();
+    };
+  }, []);
+
+  const badgeText = formatMeetingBridgeBadge(meetingState);
+  const defaultCaseId = (meetingState.config?.defaultCaseId && records.some(r => r.id === meetingState.config?.defaultCaseId))
+    ? meetingState.config.defaultCaseId
+    : (records[0]?.id || '');
+  const orderedAlerts = [...meetingState.recentAlerts].reverse();
+
+  async function handleSaveAlert(alert: MeetingAlertPayload) {
+    const targetCaseId = caseOverrides[alert.alertId] ?? defaultCaseId;
+    if (!targetCaseId) {
+      onNotify({ text: 'Create or select a case before saving a meeting alert frame.', bad: true });
+      return;
+    }
+    setSavingAlertId(alert.alertId);
+    try {
+      await api.saveMeetingAlert(targetCaseId, alert);
+      const caseTitle = records.find(c => c.id === targetCaseId)?.title || short(targetCaseId);
+      setSavedAlertMap(prev => ({ ...prev, [alert.alertId]: caseTitle }));
+      await onSavedAlert();
+      onNotify({ text: `Saved alert frame to case "${caseTitle}".` });
+    } catch (error) {
+      onNotify({ text: describeError(error), bad: true });
+    } finally {
+      setSavingAlertId(null);
+    }
+  }
+
+  async function handleDismissAlert(alertId: string) {
+    try {
+      const next = await api.dismissMeetingAlert(alertId);
+      setMeetingState(next);
+    } catch (error) {
+      onNotify({ text: describeError(error), bad: true });
+    }
+  }
+
+  return <section className="panel meeting-watch-panel" aria-label="Meeting Watch">
+    <div className="meeting-watch-head">
+      <div className="meeting-watch-title">
+        <span className="meeting-watch-icon" aria-hidden="true"><Video size={18} /></span>
+        <div>
+          <h2>Meeting Watch</h2>
+          <p>Live browser call triage · local-only loopback stream with no background recording.</p>
+        </div>
+      </div>
+      <div className="meeting-watch-badges">
+        <span className={`meeting-bridge-badge status-${meetingState.status}`}>{badgeText}</span>
+        <span className="count" title="Active monitored video targets (max 3)">{meetingState.activeTargets.length} / 3 targets</span>
+        <span className="type-pill type-blue">{meetingState.status === 'stopped' ? 'Stopped' : meetingState.provider || 'Stopped'}</span>
+        {meetingState.status === 'stopped' && (
+          <button type="button" className="secondary small" onClick={onOpenIntegrations}>Configure in Integrations</button>
+        )}
+      </div>
+    </div>
+
+    {meetingState.degraded && (
+      <div className="meeting-degraded-banner" role="alert">
+        <AlertTriangle size={16} aria-hidden="true" />
+        <span><b>CPU / Degraded fallback active:</b> GPU execution provider unavailable ({meetingState.provider}). Triage latency may increase.</span>
+      </div>
+    )}
+
+    {meetingState.note && (
+      <div className="meeting-note-banner" role="status">
+        <Info size={15} aria-hidden="true" />
+        <span>{meetingState.note}</span>
+      </div>
+    )}
+
+    <div className="meeting-targets-section">
+      <h3>Connected Targets ({meetingState.activeTargets.length} / 3)</h3>
+      {meetingState.activeTargets.length > 0 ? (
+        <div className="meeting-targets-grid">
+          {meetingState.activeTargets.map(target => (
+            <div key={`${target.sessionId}:${target.targetId}`} className={`meeting-target-card target-${target.status}`}>
+              <div className="meeting-target-top">
+                <strong>{target.participantLabel}</strong>
+                <span className={`qa-pill tone-${target.status === 'high' ? 'rose' : target.status === 'attention' ? 'amber' : target.status === 'unavailable' ? 'slate' : 'green'}`}>
+                  {target.status}
+                </span>
+              </div>
+              <small>{meetingPlatformLabel(target.platform)} · Session {short(target.sessionId)}</small>
+              {target.note && <p className="meeting-target-note">{target.note}</p>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="meeting-empty-copy">
+          {meetingState.status === 'stopped'
+            ? 'Bridge is stopped. Enable Browser Meeting Monitor in Integrations to monitor active browser calls.'
+            : 'No meeting participant tiles currently monitored (0 / 3).'}
+        </p>
+      )}
+    </div>
+
+    <div className="meeting-alerts-section">
+      <div className="meeting-alerts-head">
+        <h3>Recent Ephemeral Alerts</h3>
+        <span className="count">{orderedAlerts.length}</span>
+      </div>
+      {orderedAlerts.length > 0 ? (
+        <div className="meeting-alerts-list">
+          {orderedAlerts.map(alert => {
+            const chosenCaseId = caseOverrides[alert.alertId] ?? defaultCaseId;
+            const savedToTitle = savedAlertMap[alert.alertId];
+            return (
+              <article key={alert.alertId} className={`meeting-alert-card severity-${alert.severity}`}>
+                <div className="meeting-alert-thumb-wrap">
+                  {alert.frameJpegBase64 ? (
+                    <div className="cw-annotated-wrap">
+                      <img
+                        src={`data:image/jpeg;base64,${alert.frameJpegBase64}`}
+                        alt={`Alert frame for ${alert.participantLabel}`}
+                      />
+                      <div
+                        className={`cw-meeting-region-box severity-${alert.severity}`}
+                        style={regionBoxStyle(alert.regionBox)}
+                        aria-label={`Detected region: ${meetingCategoryLabel(alert.category)}`}
+                      >
+                        <span>{meetingCategoryLabel(alert.category)}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="meeting-alert-no-frame"><Video size={22} /></span>
+                  )}
+                </div>
+                <div className="meeting-alert-body">
+                  <div className="meeting-alert-top">
+                    <span className={`qa-pill tone-${alert.severity === 'high' ? 'rose' : 'amber'}`}>
+                      {alert.severity === 'high' ? 'High' : 'Attention'}
+                    </span>
+                    <strong>{meetingCategoryLabel(alert.category)}</strong>
+                    <span className="meeting-alert-time">{timeOnly.format(new Date(alert.timestampMs))}</span>
+                  </div>
+                  <div className="meeting-alert-meta">
+                    <span>{alert.participantLabel}</span>
+                    <span>·</span>
+                    <span>{meetingPlatformLabel(alert.platform)}</span>
+                  </div>
+                  <p className="meeting-alert-reason">{alert.reason}</p>
+                  <div className="qa-coverage-note cw-meeting-caveat" role="note">
+                    <Info size={14} aria-hidden="true" />
+                    <span><b>Caveat:</b> {alert.caveat}</span>
+                  </div>
+                  <div className="meeting-alert-actions">
+                    <select
+                      aria-label={`Target case for ${alert.participantLabel} alert`}
+                      value={chosenCaseId}
+                      onChange={e => setCaseOverrides(prev => ({ ...prev, [alert.alertId]: e.target.value }))}
+                    >
+                      {records.length === 0
+                        ? <option value="">No cases available</option>
+                        : records.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+                    </select>
+                    <button
+                      type="button"
+                      className="primary small"
+                      disabled={!chosenCaseId || savingAlertId === alert.alertId}
+                      onClick={() => void handleSaveAlert(alert)}
+                    >
+                      {savingAlertId === alert.alertId ? 'Saving…' : savedToTitle ? `Saved (${savedToTitle})` : 'Save to Case'}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary small"
+                      onClick={() => void handleDismissAlert(alert.alertId)}
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="meeting-empty-copy">No ephemeral meeting alerts in this session.</p>
+      )}
+    </div>
+  </section>;
+}
+
+function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases, onSavedAlert, onNotify, onOpenIntegrations }: {
   runs: Run[];
   records: CaseRecord[];
   settings?: Settings;
@@ -596,6 +454,9 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases 
   onCancel: (item: Run) => void;
   onQuick: () => void;
   onCases: () => void;
+  onSavedAlert: () => Promise<void>;
+  onNotify: (msg: { text: string; bad?: boolean }) => void;
+  onOpenIntegrations: () => void;
 }) {
   const [selectedRunId, setSelectedRunId] = useState('');
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
@@ -682,7 +543,7 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases 
             <div className="live-banner-meta">
               <h2>{record?.title || short(item.caseId)}</h2>
               <div className="live-banner-tags">
-                <span><Images size={14} aria-hidden="true" /> Image ({primaryEvidence?.format?.toUpperCase() || 'IMG'})</span>
+                <span><Images size={14} aria-hidden="true" /> {(primaryEvidence ? classifyEvidenceKind(primaryEvidence).toUpperCase() : 'MEDIA')} ({primaryEvidence?.format?.toUpperCase() || 'FILE'})</span>
                 <span><Fingerprint size={14} aria-hidden="true" /> {item.mode === 'quick' ? 'Quick' : 'Forensic'}</span>
                 <span><Layers size={14} aria-hidden="true" /> {current ? techniques[current.check].scope : 'Whole-image synthesis'}</span>
               </div>
@@ -788,7 +649,7 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases 
             <div><dt>Run ID</dt><dd className="mono-id">KD-{short(item.id).slice(0, 6)}</dd></div>
             <div><dt>Started</dt><dd>{dates.format(new Date(item.createdAt))}</dd></div>
             <div><dt>Type</dt><dd><span className="type-pill type-blue">{item.mode === 'quick' ? 'Quick' : 'Forensic'}</span></dd></div>
-            <div><dt>Forensics Mode</dt><dd><span className="type-pill type-indigo">{item.mode === 'quick' ? 'Quick Screening' : 'Image Forensics'}</span></dd></div>
+            <div><dt>Forensics Mode</dt><dd><span className="type-pill type-indigo">{item.mode === 'quick' ? 'Quick Screening' : 'Forensic Analysis'}</span></dd></div>
             <div><dt>Checks</dt><dd className="checks-cell"><b>{done} / {total}</b></dd></div>
           </dl>
         </section>
@@ -841,9 +702,15 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases 
     </div> : <section className="panel empty-list live-empty">
       <div className="empty-icon"><Radio size={28} /></div>
       <h3>No analysis is running.</h3>
-      <p>Start a Quick Analysis or launch a Forensic run from Cases to watch checks execute in real time.</p>
-      <div className="actions"><button type="button" className="secondary" onClick={onQuick}><Zap size={16} /> Quick analysis</button><button type="button" className="primary" onClick={onCases}><FolderOpen size={16} /> Open Cases</button></div>
+      <p>Start a Quick Analysis or launch a Forensic run from Case History to watch checks execute in real time.</p>
+      <div className="actions"><button type="button" className="secondary" onClick={onQuick}><Zap size={16} /> Quick analysis</button><button type="button" className="primary" onClick={onCases}><FolderOpen size={16} /> Open Case History</button></div>
     </section>}
+    <MeetingWatchPanel
+      records={records}
+      onSavedAlert={onSavedAlert}
+      onNotify={onNotify}
+      onOpenIntegrations={onOpenIntegrations}
+    />
   </div>;
 }
 
@@ -860,7 +727,7 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
   onQuick: () => void;
   onOpenCase: (record: CaseRecord) => void;
   onOpenRun: (record: CaseRecord, item: Run) => void;
-  onNavigate: (target: 'cases' | 'history' | 'evidence' | 'live') => void;
+  onNavigate: (target: 'cases' | 'runs' | 'runs-finished' | 'evidence' | 'live') => void;
   onExportLatest: (record: CaseRecord, item: Run) => void;
   onOpenLegacy: () => void;
 }) {
@@ -882,8 +749,6 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
   const allEvidence = records.flatMap(r => r.evidence);
   const totalEvidence = allEvidence.length;
   const totalBytes = allEvidence.reduce((sum, e) => sum + e.size, 0);
-  const storageQuotaBytes = 5 * 1024 ** 3;
-  const storagePct = Math.min(100, Number(((totalBytes / storageQuotaBytes) * 100).toFixed(1)));
 
   const recentCasesCount = records.filter(r => new Date(r.createdAt).getTime() >= cutoff).length;
   const recentEvidenceCount = allEvidence.filter(e => new Date(e.importedAt).getTime() >= cutoff).length;
@@ -996,14 +861,14 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
               <span className="ev-kpi-val"><strong>{totalEvidence}</strong><span className="ev-new-pill">+{recentEvidenceCount}</span></span>
             </span>
           </button>
-          <button type="button" className="ev-kpi ev-kpi-docs" onClick={() => onNavigate('history')}>
+          <button type="button" className="ev-kpi ev-kpi-docs" onClick={() => onNavigate('runs')}>
             <span className="kpi-icon" aria-hidden="true"><Play size={18} /></span>
             <span className="ev-kpi-body">
               <small>Analysis Runs</small>
               <span className="ev-kpi-val"><strong>{runs.length}</strong><span className="ev-new-pill">+{recentRunsCount}</span></span>
             </span>
           </button>
-          <button type="button" className="ev-kpi ev-kpi-images" onClick={() => onNavigate('history')}>
+          <button type="button" className="ev-kpi ev-kpi-images" onClick={() => onNavigate('runs-finished')}>
             <span className="kpi-icon" aria-hidden="true"><ShieldCheck size={19} /></span>
             <span className="ev-kpi-body">
               <small>Completed</small>
@@ -1077,7 +942,7 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
           <section className="panel dash-card dash-sys-card">
             <div className="dash-card-head">
               <h2>System Status</h2>
-              <span className="stream-pill live"><i aria-hidden="true" />Healthy</span>
+              <span className={`stream-pill ${metrics ? 'live' : 'idle'}`}><i aria-hidden="true" />{metrics ? 'Live Host' : 'Polling…'}</span>
             </div>
             <div className="res-bars dash-res-bars">
               <div className="res-row">
@@ -1097,8 +962,8 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
               </div>
               <div className="res-row">
                 <span className="sys-lbl"><Layers size={13} /> VRAM</span>
-                <div className="progress-track"><span className="progress-fill fill-blue" style={{ width: `${metrics?.vramTotalGb ? Math.round((metrics.vramUsedGb! / metrics.vramTotalGb) * 100) : 0}%` }} /></div>
-                <b>{metrics?.vramTotalGb != null ? `${metrics.vramUsedGb} / ${metrics.vramTotalGb} GB` : '—'}</b>
+                <div className="progress-track"><span className="progress-fill fill-blue" style={{ width: `${metrics?.vramTotalGb && metrics?.vramUsedGb != null ? Math.round((metrics.vramUsedGb / metrics.vramTotalGb) * 100) : 0}%` }} /></div>
+                <b>{metrics?.vramTotalGb != null && metrics?.vramUsedGb != null ? `${metrics.vramUsedGb} / ${metrics.vramTotalGb} GB` : '—'}</b>
               </div>
             </div>
           </section>
@@ -1119,11 +984,11 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
           </section>
 
           <section className="panel dashboard-section dash-list-card">
-            <div className="table-top"><h2>Recent analysis</h2><button type="button" className="text-button" onClick={() => onNavigate('history')}>View history <ArrowRight size={15} /></button></div>
+            <div className="table-top"><h2>Recent analysis</h2><button type="button" className="text-button" onClick={() => onNavigate('runs')}>View history <ArrowRight size={15} /></button></div>
             {runs.length ? runs.slice(0, 4).map(item => {
               const record = records.find(entry => entry.id === item.caseId);
               const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-              const runType = classifyRunType(item);
+              const runType = classifyRunType(item, record);
               return <button type="button" className="dashboard-row dash-run-row" key={item.id} disabled={!record} onClick={() => record && onOpenRun(record, item)}>
                 <span className="dash-mini-thumb"><RunThumbnail caseId={record?.id} evidence={ev} /></span>
                 <span><b>{record?.title || short(item.caseId)}</b><small>{runType.label} · {dates.format(new Date(item.createdAt))}</small></span>
@@ -1158,601 +1023,37 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
             <button type="button" className="qa-btn" onClick={onQuick} disabled={busy || running}>
               <span className="qa-icon"><Play size={15} /></span><span>Run Quick Analysis</span><ChevronRight size={15} />
             </button>
-            <button type="button" className="qa-btn" onClick={() => onNavigate('evidence')}>
-              <span className="qa-icon"><FileCheck size={15} /></span><span>Verify File Integrity</span><ChevronRight size={15} />
+            <button type="button" className="qa-btn" onClick={onNewCase}>
+              <span className="qa-icon"><Plus size={15} /></span><span>New Case</span><ChevronRight size={15} />
             </button>
             <button type="button" className="qa-btn" onClick={() => onNavigate('evidence')}>
-              <span className="qa-icon"><Code size={15} /></span><span>Extract Metadata</span><ChevronRight size={15} />
+              <span className="qa-icon"><Database size={15} /></span><span>Browse Evidence</span><ChevronRight size={15} />
             </button>
             <button type="button" className="qa-btn" onClick={() => latestCase ? onOpenCase(latestCase) : onNavigate('cases')}>
               <span className="qa-icon"><SplitSquareHorizontal size={15} /></span><span>Compare Evidence</span><ChevronRight size={15} />
             </button>
-            <button type="button" className="qa-btn" onClick={() => exportableRecord && completedOrPartialRun ? onExportLatest(exportableRecord, completedOrPartialRun) : onOpenLegacy()}>
-              <span className="qa-icon"><FileSpreadsheet size={15} /></span><span>Generate Report</span><ChevronRight size={15} />
-            </button>
+            {exportableRecord && completedOrPartialRun ? (
+              <button type="button" className="qa-btn" onClick={() => onExportLatest(exportableRecord, completedOrPartialRun)}>
+                <span className="qa-icon"><FileSpreadsheet size={15} /></span><span>Export Latest Report</span><ChevronRight size={15} />
+              </button>
+            ) : (
+              <button type="button" className="qa-btn" onClick={onOpenLegacy}>
+                <span className="qa-icon"><BadgeCheck size={15} /></span><span>Verify Report Package</span><ChevronRight size={15} />
+              </button>
+            )}
           </div>
         </section>
 
         <section className="panel dash-card dash-storage-card">
-          <div className="dash-card-head"><h2><Database size={16} aria-hidden="true" /> Workspace Storage</h2></div>
-          <div className="storage-numbers">
-            <span><strong>{formatSize(totalBytes)}</strong> <small>/ 5 GB</small></span>
-            <b>{storagePct}%</b>
+          <div className="dash-card-head"><h2><Database size={16} aria-hidden="true" /> Preserved Storage</h2></div>
+          <div className="ew-storage-summary">
+            <strong>{formatSize(totalBytes)}</strong>
+            <small>{totalEvidence} {totalEvidence === 1 ? 'file' : 'files'} across {records.length} {records.length === 1 ? 'case' : 'cases'}</small>
           </div>
-          <div className="progress-track storage-track"><span className="progress-fill fill-blue" style={{ width: `${Math.max(storagePct, totalBytes > 0 ? 4 : 0)}%` }} /></div>
           {settings?.storage && <small className="storage-path" title={settings.storage}>{settings.storage}</small>}
         </section>
       </aside>
     </div>
-  </div>;
-}
-
-function QuickEvidencePanel({ evidence, credential }: { evidence: Evidence; credential?: Task }) {
-  const [copied, setCopied] = useState(false);
-  const copySha = () => {
-    void navigator.clipboard.writeText(evidence.sha256).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
-  };
-  const credState = credential?.state;
-  const credSummary = credential?.observation?.summary || credential?.reason || (credState === 'running' || credState === 'queued' ? 'Checking embedded C2PA or content credentials…' : 'No embedded C2PA or content credentials found.');
-  const credHasValid = credentialBadge(credential).tone === 'green';
-
-  return <div className="qa-left-col">
-    <section className="panel qa-card">
-      <div className="qa-card-head"><FileText size={16} aria-hidden="true" /><h2>Evidence Details</h2></div>
-      <dl className="qa-meta-list">
-        <div><dt>File Name</dt><dd title={evidence.name}>{evidence.name}</dd></div>
-        <div><dt>Type</dt><dd><span className="type-pill type-blue"><Images size={12} aria-hidden="true" /><span>Image ({evidence.format})</span></span></dd></div>
-        <div><dt>Size</dt><dd>{formatSize(evidence.size)}</dd></div>
-        <div><dt>Dimensions</dt><dd>{evidence.width} × {evidence.height} px</dd></div>
-        <div><dt>Acquired</dt><dd>{dates.format(new Date(evidence.importedAt))}</dd></div>
-        <div>
-          <dt>Hash (SHA-256)</dt>
-          <dd className="qa-hash-dd">
-            <code title={evidence.sha256}>{short(evidence.sha256)}…{evidence.sha256.slice(-6).toUpperCase()}</code>
-            <button type="button" className="icon ghost ev-copy-btn" aria-label="Copy SHA-256" onClick={copySha}>
-              {copied ? <CheckIcon size={14} className="copied-check" /> : <Copy size={14} />}
-            </button>
-          </dd>
-        </div>
-      </dl>
-    </section>
-
-    <section className="panel qa-card">
-      <div className="qa-card-head"><ShieldCheck size={16} aria-hidden="true" /><h2>Content Credentials</h2><Info size={13} className="muted-info" aria-hidden="true" /></div>
-      <div className={`qa-cred-box${credHasValid ? ' valid' : ''}`}>
-        {credState === 'running' || credState === 'queued'
-          ? <LoaderCircle size={16} className="spin" aria-hidden="true" />
-          : credHasValid ? <CircleCheck size={16} className="task-dot-done" aria-hidden="true" />
-          : <CircleX size={16} className="cred-none-icon" aria-hidden="true" />}
-        <p>{credSummary}</p>
-      </div>
-    </section>
-  </div>;
-}
-
-function quickTaskBadge(task: Task) {
-  if (task.state === 'running') return { label: 'Running', tone: 'blue' };
-  if (task.state === 'queued') return { label: 'Queued', tone: 'slate' };
-  if (task.state === 'unavailable') return { label: 'Unavailable', tone: 'slate' };
-  if (task.state === 'inconclusive') return { label: 'Inconclusive', tone: 'amber' };
-  if (task.state === 'cancelled' || task.state === 'failed') return { label: displayState(task.state), tone: 'rose' };
-  if (task.check === 'credentials') return credentialBadge(task);
-  if (task.check === 'inspect') return { label: 'Passed', tone: 'green' };
-  if (task.observation?.score != null) {
-    return task.observation.score >= 0.5 ? { label: 'Flagged', tone: 'rose' } : { label: 'Clear', tone: 'green' };
-  }
-  return { label: 'Completed', tone: 'green' };
-}
-
-function QuickArtifactThumb({ caseId, artifact, label, active, onClick }: {
-  caseId: string; artifact?: Artifact; label: string; active: boolean; onClick: () => void;
-}) {
-  const view = useArtifact(caseId, artifact);
-  return <button type="button" className={`qa-vis-thumb${active ? ' active' : ''}`} onClick={onClick}>
-    <span className="qa-vis-frame">{view?.image ? <img src={view.image} alt={label} /> : <FileImage size={18} />}</span>
-    <small>{label}</small>
-  </button>;
-}
-
-function FullReportView({ caseRecord, run, evidence, tasks, active, credential, layer, setLayer, profiles, busy, onBack, onOpenCase, onExport, onNote, onSelectTask }: {
-  caseRecord: CaseRecord;
-  run: Run;
-  evidence: Evidence;
-  tasks: Task[];
-  active?: Task;
-  credential?: Task;
-  layer: string;
-  setLayer: (v: string) => void;
-  profiles: ProfileStatus[];
-  busy: boolean;
-  onBack: () => void;
-  onOpenCase: () => void;
-  onExport: () => void;
-  onNote: (taskId: string, note: string) => Promise<void>;
-  onSelectTask: (task: Task) => void;
-}) {
-  const [reportTab, setReportTab] = useState<'overview' | 'findings' | 'models' | 'metadata' | 'technical' | 'audit'>('overview');
-  const [copiedId, setCopiedId] = useState(false);
-  const [copiedJson, setCopiedJson] = useState(false);
-  const [findingNote, setFindingNote] = useState('');
-  const [previewMode, setPreviewMode] = useState<'Original' | 'Overlay' | 'Metadata' | 'SHA-256'>('Original');
-  const reportId = `KD-RPT-${short(run.id).slice(0, 6)}`;
-  const synthesis = tasks.find(t => t.check === 'synthesis');
-  const inspectTask = tasks.find(t => t.check === 'inspect');
-  const modelTasks = tasks.filter(t => t.check === 'screen' || t.check === 'swin');
-  const orderedReportTasks = [
-    ...(synthesis ? [synthesis] : []),
-    ...modelTasks,
-    ...tasks.filter(t => t.check !== 'synthesis' && t.check !== 'screen' && t.check !== 'swin'),
-  ];
-  const selectedFinding = (active && tasks.find(t => t.id === active.id)) || orderedReportTasks[0];
-  useEffect(() => setFindingNote(''), [selectedFinding?.id]);
-  const score = synthesis?.observation?.score;
-  const scorePct = score != null ? Number((score * 100).toFixed(1)) : undefined;
-  const flagged = score != null && score >= 0.5;
-  const verdictTone = flagged ? 'rose' : synthesis?.state === 'completed' ? 'green' : 'amber';
-  const verdictTitle = flagged ? 'Synthetic Signal Flagged' : synthesis?.state === 'completed' ? 'Not Flagged at Cutoff' : displayState(synthesis?.state || run.state);
-  const verdictSummary = synthesis?.observation?.summary || (run.state === 'cancelled' ? 'Run was cancelled before synthesis assessment.' : 'Combined screening requires both Smaug and SwinV2 outputs.');
-  const totalSec = (tasks.reduce((s, t) => s + (t.elapsedMs || 0), 0) / 1000).toFixed(1);
-  const passedCount = tasks.filter(t => t.state === 'completed').length;
-  const flaggedCount = tasks.filter(t => (t.observation?.score ?? 0) >= 0.5).length;
-  const unavailableCount = tasks.filter(t => ['unavailable', 'inconclusive', 'cancelled', 'failed'].includes(t.state)).length;
-  const overlayArtifact = tasks.flatMap(t => t.observation?.artifacts || []).find(a => a.kind === 'overlay');
-  const mapArtifacts = tasks.flatMap(t => t.observation?.artifacts || []).filter(a => a.kind === 'map' && a.mime.startsWith('image/'));
-  const previewImg = useArtifact(caseRecord.id, evidence.preview)?.image;
-  const overlayImg = useArtifact(caseRecord.id, overlayArtifact)?.image;
-
-  const copyReportId = () => {
-    void navigator.clipboard.writeText(reportId).then(() => {
-      setCopiedId(true);
-      window.setTimeout(() => setCopiedId(false), 1500);
-    });
-  };
-
-  const downloadJson = () => {
-    const payload = JSON.stringify({ reportId, generatedAt: run.createdAt, case: { id: caseRecord.id, title: caseRecord.title }, evidence, run }, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${reportId}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const keyFindings = [
-    {
-      title: 'Whole-Image Screening',
-      desc: synthesis?.observation?.summary || 'Synthesis assessment unavailable without local screening models.',
-      pill: flagged ? 'Flagged' : synthesis?.state === 'completed' ? 'Clear' : displayState(synthesis?.state || run.state),
-      tone: verdictTone,
-      icon: <Bot size={16} />,
-    },
-    {
-      title: 'Model Coverage',
-      desc: `${modelTasks.filter(t => t.state === 'completed').length} of ${modelTasks.length} screening models completed on preserved pixels.`,
-      pill: modelTasks.every(t => t.state === 'completed') ? 'Full' : 'Partial',
-      tone: modelTasks.every(t => t.state === 'completed') ? 'green' : 'amber',
-      icon: <Layers size={16} />,
-    },
-    {
-      title: 'File Integrity',
-      desc: inspectTask?.state === 'completed' ? 'SHA-256 hash verified against preserved evidence copy.' : displayState(inspectTask?.state || 'unavailable'),
-      pill: inspectTask?.state === 'completed' ? 'Passed' : displayState(inspectTask?.state || 'unavailable'),
-      tone: inspectTask?.state === 'completed' ? 'green' : 'amber',
-      icon: <ShieldCheck size={16} />,
-    },
-    {
-      title: 'Content Credentials (C2PA)',
-      desc: credential?.observation?.summary || credential?.reason || 'No verifiable provenance or content credentials.',
-      pill: credentialBadge(credential).label,
-      tone: credentialBadge(credential).tone,
-      icon: <Award size={16} />,
-    },
-  ];
-
-  const diagnosticBullets = [
-    ...tasks.filter(t => t.observation?.detail || t.observation?.coverage).slice(0, 4).map(t => `${techniques[t.check].name}: ${t.observation?.coverage || t.observation?.detail}`),
-    ...tasks.filter(t => t.reason).slice(0, 3).map(t => `${techniques[t.check].name}: ${t.reason}`),
-  ];
-
-  return <div className="page qa-report-page">
-    <div className="qa-report-head qa-screening-hero">
-      <div className="hero-title-group">
-        <span className="hero-badge qa-badge-quick" aria-hidden="true"><Zap size={22} /></span>
-        <div>
-          <span className="hero-kicker qa-kicker-teal"><Zap size={11} /> QUICK SCREENING REPORT</span>
-          <h1>Quick Screening Report</h1>
-          <p>Whole-image W4 screening (Smaug + SwinV2) and Content Credentials check for <b>{evidence.name}</b>.</p>
-        </div>
-      </div>
-      <div className="qa-report-meta">
-        <div>
-          <small>Report ID:</small> <b>{reportId}</b>
-          <button type="button" className="icon ghost ev-copy-btn" aria-label="Copy Report ID" onClick={copyReportId}>{copiedId ? <CheckIcon size={13} className="copied-check" /> : <Copy size={13} />}</button>
-        </div>
-        <div><Calendar size={13} aria-hidden="true" /> <small>Generated:</small> <b>{dates.format(new Date(run.createdAt))}</b></div>
-      </div>
-      <div className="actions">
-        <button type="button" className="secondary" onClick={onBack}><ArrowLeft size={15} /> Back</button>
-        <button type="button" className="secondary" onClick={onOpenCase}><FolderPlus size={15} /> Add to Case</button>
-        <button type="button" className="primary" disabled={busy} onClick={onExport}><Download size={15} /> Export Report</button>
-      </div>
-    </div>
-
-    <div className={`panel qa-verdict-banner tone-${verdictTone}`}>
-      <div className="qa-verdict-left">
-        <span className={`qa-verdict-icon tone-${verdictTone}`} aria-hidden="true">
-          {verdictTone === 'rose' ? <Bot size={20} /> : verdictTone === 'green' ? <CircleCheck size={20} /> : <AlertTriangle size={20} />}
-        </span>
-        <div>
-          <small>Final Assessment</small>
-          <strong>{verdictTitle}</strong>
-        </div>
-      </div>
-      <p className="qa-verdict-desc">{verdictSummary}</p>
-      <div className="qa-verdict-score">
-        <div><small>W4 Score</small><strong>{scorePct != null ? `${scorePct}%` : '—'}</strong></div>
-        <div className="progress-track"><span className={`progress-fill fill-${verdictTone === 'rose' ? 'rose' : verdictTone === 'green' ? 'green' : 'amber'}`} style={{ width: `${scorePct ?? 0}%` }} /></div>
-      </div>
-    </div>
-
-    <div className="qa-report-tabs" role="tablist" aria-label="Report sections">
-      {([
-        ['overview', 'Overview', <LayoutGrid key="ov" size={14} />],
-        ['findings', 'Detailed Findings', <FileCheck key="df" size={14} />],
-        ['models', 'Model Results', <Cpu key="mr" size={14} />],
-        ['metadata', 'Metadata & Provenance', <ShieldCheck key="mp" size={14} />],
-        ['technical', 'Technical Report', <FileCode key="tr" size={14} />],
-        ['audit', 'Audit Trail', <History key="at" size={14} />],
-      ] as const).map(([key, label, icon]) => (
-        <button key={key} type="button" role="tab" aria-selected={reportTab === key} className={`qa-report-tab${reportTab === key ? ' active' : ''}`} onClick={() => setReportTab(key)}>
-          {icon}<span>{label}</span>
-        </button>
-      ))}
-    </div>
-
-    {reportTab === 'overview' && <div className="qa-report-grid">
-      <div className="qa-rpt-top">
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Images size={16} aria-hidden="true" /><h2>Evidence Preview</h2></div>
-          <div className="qa-rpt-img-box">
-            {previewMode === 'Metadata' ? <EvidenceDetails evidence={evidence} tasks={tasks} />
-              : previewMode === 'SHA-256' ? <div className="qa-rpt-hash"><h3>Preserved file hash</h3><code className="full-hash">{evidence.sha256}</code><HashCopy hash={evidence.sha256} /></div>
-              : (previewMode === 'Overlay' && overlayImg) ? <img src={overlayImg} alt={`Forensic overlay of ${evidence.name}`} />
-              : previewImg ? <img src={previewImg} alt={evidence.name} /> : <LoaderCircle className="spin" />}
-          </div>
-          <div className="qa-rpt-preview-pills">
-            {(['Original', 'Overlay', 'Metadata', 'SHA-256'] as const).map(mode => (
-              <button key={mode} type="button" disabled={mode === 'Overlay' && !overlayArtifact} className={previewMode === mode ? 'active' : ''} onClick={() => setPreviewMode(mode)}>{mode}</button>
-            ))}
-          </div>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><ScanLine size={16} aria-hidden="true" /><h2>Key Findings</h2></div>
-          <div className="qa-key-findings">
-            {keyFindings.map(f => <div key={f.title} className="qa-finding-item">
-              <span className={`qa-fi-icon tone-${f.tone}`} aria-hidden="true">{f.icon}</span>
-              <div><b>{f.title}</b><small>{f.desc}</small></div>
-              <span className={`qa-pill tone-${f.tone}`}>{f.pill}</span>
-            </div>)}
-          </div>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><h2>Analysis Checks</h2><span className="count">{tasks.length}</span></div>
-          <div className="qa-check-list">
-            {tasks.map(t => {
-              const badge = quickTaskBadge(t);
-              return <button key={t.id} type="button" className="qa-check-row" onClick={() => { onSelectTask(t); setReportTab('findings'); }}>
-                <span className="qa-check-dot" aria-hidden="true">
-                  {t.state === 'completed' ? <CircleCheck size={16} className="task-dot-done" />
-                    : t.state === 'inconclusive' || t.state === 'unavailable' ? <AlertTriangle size={16} className="task-dot-warn" />
-                    : <CircleX size={16} className="task-dot-bad" />}
-                </span>
-                <span className="qa-check-name">{techniques[t.check].name}</span>
-                <span className={`qa-pill tone-${badge.tone}`}>{badge.label}</span>
-              </button>;
-            })}
-          </div>
-        </section>
-      </div>
-
-      <div className="qa-rpt-mid">
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Flame size={16} aria-hidden="true" /><h2>Visual Analysis</h2></div>
-          <div className="qa-vis-strip">
-            <QuickArtifactThumb caseId={caseRecord.id} artifact={evidence.preview} label="Original" active={previewMode === 'Original'} onClick={() => setPreviewMode('Original')} />
-            {overlayArtifact && <QuickArtifactThumb caseId={caseRecord.id} artifact={overlayArtifact} label="Forensic Overlay" active={previewMode === 'Overlay'} onClick={() => setPreviewMode('Overlay')} />}
-            {mapArtifacts.slice(0, 2).map(m => <QuickArtifactThumb key={m.id} caseId={caseRecord.id} artifact={m} label={mapLabel(m.name)} active={false} onClick={() => { setLayer('Diagnostic map'); onBack(); }} />)}
-          </div>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Cpu size={16} aria-hidden="true" /><h2>Model Scores (Unnormalized)</h2></div>
-          <div className="qa-model-bars">
-            {[...modelTasks, ...(synthesis ? [synthesis] : [])].map(t => {
-              const sc = t.observation?.score;
-              const pct = sc != null ? Number((sc * 100).toFixed(1)) : undefined;
-              const tone = sc != null && sc >= 0.5 ? 'rose' : sc != null ? 'green' : 'muted';
-              return <div key={t.id} className="qa-mb-row">
-                <span className={t.check === 'synthesis' ? 'bold-lbl' : ''}>{techniques[t.check].name}</span>
-                <div className="progress-track"><span className={`progress-fill fill-${tone}`} style={{ width: `${pct ?? 0}%` }} /></div>
-                <b>{pct != null ? `${pct}%` : displayState(t.state)}</b>
-              </div>;
-            })}
-          </div>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Activity size={16} aria-hidden="true" /><h2>Forensic Diagnostics &amp; Limits</h2></div>
-          <ul className="qa-diag-list">
-            {(diagnosticBullets.length ? diagnosticBullets : ['No diagnostic notes recorded in this run.']).slice(0, 5).map((line, idx) => <li key={idx}>{line}</li>)}
-          </ul>
-        </section>
-      </div>
-
-      <div className="qa-rpt-bot">
-        <section className="panel qa-card">
-          <div className="qa-card-head"><FileText size={16} aria-hidden="true" /><h2>Evidence Metadata</h2></div>
-          <dl className="qa-meta-list compact">
-            <div><dt>File Name</dt><dd title={evidence.name}>{evidence.name}</dd></div>
-            <div><dt>File Type</dt><dd>Image ({evidence.format})</dd></div>
-            <div><dt>File Size</dt><dd>{formatSize(evidence.size)}</dd></div>
-            <div><dt>Dimensions</dt><dd>{evidence.width} × {evidence.height} px</dd></div>
-            <div><dt>Acquired</dt><dd>{dates.format(new Date(evidence.importedAt))}</dd></div>
-            <div><dt>SHA-256</dt><dd><code>{short(evidence.sha256)}…</code></dd></div>
-          </dl>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><SlidersHorizontal size={16} aria-hidden="true" /><h2>Technical Summary</h2></div>
-          <dl className="qa-meta-list compact">
-            <div><dt>Total Checks</dt><dd><b>{tasks.length}</b></dd></div>
-            <div><dt>Checks Completed</dt><dd><b>{passedCount}</b></dd></div>
-            <div><dt>Checks Flagged</dt><dd><b>{flaggedCount}</b></dd></div>
-            <div><dt>Unavailable / Limited</dt><dd><b>{unavailableCount}</b></dd></div>
-            <div><dt>Processing Time</dt><dd><b>{totalSec} seconds</b></dd></div>
-            <div><dt>Models Ready</dt><dd><b>{profiles.filter(p => p.available).length} of {profiles.length}</b></dd></div>
-          </dl>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Clock size={16} aria-hidden="true" /><h2>Analysis Timeline</h2></div>
-          <ol className="qa-rpt-timeline">
-            <li><CircleCheck size={15} className="task-dot-done" /><span>Evidence Preserved</span><small>{shortTime.format(new Date(evidence.importedAt))}</small></li>
-            <li><CircleCheck size={15} className="task-dot-done" /><span>Screening Started</span><small>{shortTime.format(new Date(run.createdAt))}</small></li>
-            {run.events.filter(e => e.state === 'completed' || e.state === 'inconclusive').slice(-3).map(ev => {
-              const t = tasks.find(x => x.id === ev.taskId);
-              return <li key={ev.sequence}><CircleCheck size={15} className={ev.state === 'completed' ? 'task-dot-done' : 'task-dot-warn'} /><span>{t ? techniques[t.check].name : 'Check'}</span><small>{shortTime.format(new Date(ev.at))}</small></li>;
-            })}
-          </ol>
-        </section>
-
-        <section className="panel qa-card">
-          <div className="qa-card-head"><Zap size={16} aria-hidden="true" /><h2>Report Actions</h2></div>
-          <div className="qa-actions-col">
-            <button type="button" className="primary" disabled={busy} onClick={onExport}><Download size={15} /> Export Package</button>
-            <button type="button" className="secondary" onClick={downloadJson}><FileCode size={15} /> Export as JSON</button>
-            <button type="button" className="secondary" onClick={copyReportId}><Link size={15} /> {copiedId ? 'Copied Report ID' : 'Copy Report ID'}</button>
-            <button type="button" className="secondary" onClick={() => window.print()}><Printer size={15} /> Print Report</button>
-          </div>
-        </section>
-      </div>
-    </div>}
-
-    {reportTab === 'findings' && <div className="qa-findings-layout">
-      <section className="panel qa-card qa-findings-nav">
-        <div className="qa-card-head"><ListFilter size={16} aria-hidden="true" /><h2>Checks &amp; Synthesis</h2><span className="count">{orderedReportTasks.length}</span></div>
-        <div className="qa-check-list">
-          {orderedReportTasks.map(t => {
-            const badge = quickTaskBadge(t);
-            const isSelected = selectedFinding?.id === t.id;
-            const sc = t.observation?.score;
-            return <button key={t.id} type="button" className={`qa-check-row${isSelected ? ' selected' : ''}`} aria-pressed={isSelected} onClick={() => onSelectTask(t)}>
-              <span className="qa-check-dot" aria-hidden="true">
-                {t.state === 'completed' ? <CircleCheck size={16} className="task-dot-done" />
-                  : t.state === 'inconclusive' || t.state === 'unavailable' ? <AlertTriangle size={16} className="task-dot-warn" />
-                  : <CircleX size={16} className="task-dot-bad" />}
-              </span>
-              <span className="qa-finding-btn-copy">
-                <span className="qa-check-name">{techniques[t.check].name}</span>
-                <small>{techniques[t.check].scope}{sc != null ? ` · ${(sc * 100).toFixed(1)}%` : ''}</small>
-              </span>
-              <span className={`qa-pill tone-${badge.tone}`}>{badge.label}</span>
-            </button>;
-          })}
-        </div>
-      </section>
-
-      <section className="panel qa-card qa-finding-detail">
-        {selectedFinding ? <>
-          <div className="qa-finding-detail-head">
-            <div>
-              <span className="qa-finding-scope">{techniques[selectedFinding.check].scope}</span>
-              <h2>{techniques[selectedFinding.check].name}</h2>
-              <p>{techniques[selectedFinding.check].method}</p>
-            </div>
-            <div className="qa-finding-head-right">
-              {selectedFinding.elapsedMs != null && <span className="qa-meta-chip">{(selectedFinding.elapsedMs / 1000).toFixed(1)}s{typeof selectedFinding.observation?.metadata?.device === 'string' ? ` · ${selectedFinding.observation.metadata.device}` : ''}</span>}
-              <Status value={selectedFinding.state} />
-            </div>
-          </div>
-
-          <div className={`qa-finding-callout tone-${quickTaskBadge(selectedFinding).tone === 'rose' ? 'rose' : quickTaskBadge(selectedFinding).tone === 'green' ? 'green' : 'amber'}`}>
-            <b>Finding Summary</b>
-            <p>{selectedFinding.observation?.summary || selectedFinding.reason || (selectedFinding.state === 'cancelled' ? 'This check was cancelled before completion.' : 'No observation recorded.')}</p>
-            {selectedFinding.observation?.detail && <p className="qa-finding-subdetail">{selectedFinding.observation.detail}</p>}
-          </div>
-
-          {selectedFinding.observation?.score != null && <div className="qa-finding-score-card">
-            <div className="qa-finding-score-top">
-              <div>
-                <small>{selectedFinding.observation.semantics || 'Screening Score (0–1 Scale)'}</small>
-                <div className="qa-finding-score-nums">
-                  <strong>{(selectedFinding.observation.score * 100).toFixed(1)}%</strong>
-                  <span>Raw {selectedFinding.observation.score.toFixed(3)} · Cutoff 0.500</span>
-                </div>
-              </div>
-              <span className={`qa-pill tone-${selectedFinding.observation.score >= 0.5 ? 'rose' : 'green'}`}>
-                {selectedFinding.observation.score >= 0.5 ? 'Above Cutoff' : 'Below Cutoff'}
-              </span>
-            </div>
-            <div className="progress-track">
-              <span className={`progress-fill fill-${selectedFinding.observation.score >= 0.5 ? 'rose' : 'green'}`} style={{ width: `${Math.min(100, Math.max(0, selectedFinding.observation.score * 100))}%` }} />
-            </div>
-          </div>}
-
-          {!!selectedFinding.observation?.blends?.length && <div className="qa-blend-grid">
-            {selectedFinding.observation.blends.map(blend => <div key={blend.id} className="qa-blend-card">
-              <div className="qa-blend-head">
-                <b>{blend.id} · {blend.label}</b>
-                <strong>{blend.score != null ? `${(blend.score * 100).toFixed(1)}% (${blend.score.toFixed(3)})` : 'Unavailable'}</strong>
-              </div>
-              <div className="qa-blend-inputs">
-                {blend.inputs.map(input => <div key={input.check} className="qa-blend-input-row">
-                  <span>{techniques[input.check].name}</span>
-                  <span className="qa-meta-chip">{(input.weight * 100).toFixed(input.weight * 100 % 1 ? 1 : 0)}% weight</span>
-                  <b>{input.score != null ? input.score.toFixed(3) : (input.state ? displayState(input.state) : 'Missing')}</b>
-                </div>)}
-              </div>
-            </div>)}
-          </div>}
-
-          {selectedFinding.observation?.coverage && <div className="qa-coverage-note">
-            <Info size={14} aria-hidden="true" />
-            <span>{selectedFinding.observation.coverage}</span>
-          </div>}
-
-          {selectedFinding.observation?.metadata && <details className="qa-tech-details">
-            <summary>Technical Record</summary>
-            <pre className="qa-code-block">{JSON.stringify(selectedFinding.observation.metadata, null, 2)}</pre>
-          </details>}
-
-          {run.state !== 'running' && <form className="qa-notes-card" onSubmit={async event => { event.preventDefault(); await onNote(selectedFinding.id, findingNote); setFindingNote(''); }}>
-            <div className="qa-notes-head">
-              <label htmlFor="report-review-note">Examiner Notes</label>
-              <small>Saved locally to this check</small>
-            </div>
-            {run.reviews.filter(item => item.taskId === selectedFinding.id).map(item => <blockquote key={item.id} className="qa-note-quote">
-              <p>{item.note}</p>
-              <small>{dates.format(new Date(item.at))}</small>
-            </blockquote>)}
-            <textarea id="report-review-note" rows={3} value={findingNote} maxLength={2000} onChange={event => setFindingNote(event.target.value)} placeholder="Add an examiner observation or verification note..." />
-            <div className="qa-notes-foot">
-              <button type="submit" className="primary small" disabled={!findingNote.trim()}>Save Note</button>
-            </div>
-          </form>}
-        </> : <p>Select a check from the left to inspect its detailed output.</p>}
-      </section>
-    </div>}
-
-    {reportTab === 'models' && <div className="qa-models-page">
-      <section className="panel qa-card">
-        <div className="qa-card-head"><Cpu size={16} aria-hidden="true" /><h2>Screening Models &amp; Synthesis Blends</h2><span className="count">{modelTasks.length + (synthesis ? 1 : 0)}</span></div>
-        <div className="qa-models-detail">
-          {[...modelTasks, ...(synthesis ? [synthesis] : [])].map(t => {
-            const sc = t.observation?.score;
-            const pct = sc != null ? Number((sc * 100).toFixed(1)) : undefined;
-            const tone = sc != null && sc >= 0.5 ? 'rose' : sc != null ? 'green' : 'muted';
-            return <div key={t.id} className="qa-model-detail-row">
-              <div className="qa-model-detail-copy">
-                <div className="qa-model-title-row">
-                  <b>{techniques[t.check].name}</b>
-                  <span className="qa-meta-chip">{techniques[t.check].scope}</span>
-                  {t.elapsedMs != null && <span className="qa-meta-chip">{(t.elapsedMs / 1000).toFixed(1)}s</span>}
-                </div>
-                <p>{techniques[t.check].method}</p>
-                {t.observation?.summary && <p className="qa-model-summary">{t.observation.summary}</p>}
-                {t.observation?.coverage && <small className="qa-model-cov">{t.observation.coverage}</small>}
-                {t.reason && <p>{t.reason}</p>}
-              </div>
-              <div className="qa-model-detail-right">
-                <Status value={t.state} />
-                <strong>{pct != null ? `${pct}%` : '—'}</strong>
-                {sc != null && <small>Raw {sc.toFixed(3)}</small>}
-                {pct != null && <div className="progress-track qa-model-track"><span className={`progress-fill fill-${tone}`} style={{ width: `${pct}%` }} /></div>}
-              </div>
-            </div>;
-          })}
-        </div>
-      </section>
-    </div>}
-
-    {reportTab === 'metadata' && <div className="qa-rpt-meta-split">
-      <section className="panel qa-card">
-        <div className="qa-card-head"><FileText size={16} aria-hidden="true" /><h2>Evidence File &amp; Integrity</h2></div>
-        <dl className="qa-meta-list">
-          <div><dt>File Name</dt><dd title={evidence.name}>{evidence.name}</dd></div>
-          <div><dt>Format</dt><dd>{evidence.format.toUpperCase()}</dd></div>
-          <div><dt>File Size</dt><dd>{formatSize(evidence.size)}</dd></div>
-          <div><dt>Dimensions</dt><dd>{evidence.width} × {evidence.height} px</dd></div>
-          <div><dt>Acquired</dt><dd>{dates.format(new Date(evidence.importedAt))}</dd></div>
-          <div><dt>Preserved Copy</dt><dd>{inspectTask?.state === 'completed' ? 'SHA-256 verified in this run' : 'Stored in case evidence'}</dd></div>
-        </dl>
-        <div className="qa-rpt-hash-box">
-          <small>Preserved SHA-256 Digest</small>
-          <code className="full-hash">{evidence.sha256}</code>
-          <HashCopy hash={evidence.sha256} />
-        </div>
-      </section>
-      <section className="panel qa-card">
-        <div className="qa-card-head"><ShieldCheck size={16} aria-hidden="true" /><h2>Content Credentials (C2PA)</h2><span className={`qa-pill tone-${keyFindings[3].tone}`}>{keyFindings[3].pill}</span></div>
-        <div className={`qa-cred-box${keyFindings[3].tone === 'green' ? ' valid' : ''}`}>
-          {keyFindings[3].tone === 'green' ? <BadgeCheck size={16} /> : <AlertTriangle size={16} className="cred-none-icon" />}
-          <p>{credential?.observation?.summary || credential?.reason || 'No credentials check recorded in this run.'}</p>
-        </div>
-        {credential?.observation?.detail && <p className="qa-finding-subdetail">{credential.observation.detail}</p>}
-        {credential?.observation?.coverage && <div className="qa-coverage-note"><Info size={14} aria-hidden="true" /><span>{credential.observation.coverage}</span></div>}
-      </section>
-    </div>}
-
-    {reportTab === 'technical' && <section className="panel qa-card">
-      <div className="qa-card-head">
-        <FileCode size={16} aria-hidden="true" />
-        <h2>Technical Records</h2>
-        <button type="button" className="secondary small qa-head-action" onClick={() => {
-          const payload = JSON.stringify(tasks.map(t => ({ check: t.check, state: t.state, elapsedMs: t.elapsedMs, observation: t.observation, reason: t.reason })), null, 2);
-          void navigator.clipboard.writeText(payload).then(() => { setCopiedJson(true); window.setTimeout(() => setCopiedJson(false), 1500); });
-        }}><Copy size={13} /> {copiedJson ? 'Copied JSON' : 'Copy JSON'}</button>
-      </div>
-      <pre className="qa-code-block large">{JSON.stringify(tasks.map(t => ({ check: t.check, state: t.state, elapsedMs: t.elapsedMs, observation: t.observation, reason: t.reason })), null, 2)}</pre>
-    </section>}
-
-    {reportTab === 'audit' && <div className="qa-audit-stack">
-      <section className="panel qa-card">
-        <div className="qa-card-head"><History size={16} aria-hidden="true" /><h2>Evidence Lifecycle Milestones</h2></div>
-        <ol className="audit-grid qa-audit-cards">
-          <li className="done"><BadgeCheck size={18} /><div><b>Evidence Acquired</b><small>{dates.format(new Date(evidence.importedAt))}</small></div></li>
-          {([['inspect', 'Byte Integrity'], ['credentials', 'Provenance Checked'], ['synthesis', 'Detector Assessment']] as const).map(([check, label]) => {
-            const t = tasks.find(item => item.check === check);
-            const ev = t && [...run.events].reverse().find(event => event.taskId === t.id);
-            return <li key={check} className={t?.state === 'completed' ? 'done' : ''}>
-              <ShieldCheck size={18} />
-              <div><b>{label}</b><small>{t ? displayState(t.state) : 'No record in this run'}{ev ? ` · ${dates.format(new Date(ev.at))}` : ''}</small></div>
-            </li>;
-          })}
-        </ol>
-      </section>
-      <section className="panel qa-card">
-        <div className="qa-card-head"><Clock size={16} aria-hidden="true" /><h2>Run Execution Events</h2><span className="count">{run.events.filter(event => event.evidenceId === evidence.id).length}</span></div>
-        <div className="qa-audit-events-list">
-          {run.events.filter(event => event.evidenceId === evidence.id).map(event => {
-            const t = tasks.find(x => x.id === event.taskId);
-            return <div key={event.sequence} className="qa-audit-event-row">
-              <span className="qa-audit-seq">#{event.sequence}</span>
-              <b>{t ? techniques[t.check].name : 'Check'}</b>
-              <Status value={event.state} />
-              <small>{dates.format(new Date(event.at))}</small>
-            </div>;
-          })}
-        </div>
-      </section>
-    </div>}
   </div>;
 }
 
@@ -1763,7 +1064,7 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
   running: boolean;
   onNewCase: () => void;
   onOpenFindings: (record: CaseRecord, run: Run) => void;
-  onViewReport: (record: CaseRecord, run: Run, initialMode: ReportMode) => void;
+  onViewReport: (record: CaseRecord, run: Run) => void;
 }) {
   const [queryText, setQueryText] = useState('');
   const [reviewFilter, setReviewFilter] = useState<'all' | 'draft' | 'reviewed'>('all');
@@ -1775,8 +1076,21 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
     const revState = draft?.status || 'draft';
     const peak = Math.max(0, ...item.tasks.map(t => t.observation?.score ?? 0));
     const hasScore = item.tasks.some(t => t.observation?.score != null);
-    const flagged = hasScore && peak >= 0.5;
-    return { item, record, draft, revState, peak, hasScore, flagged };
+    const questioned = record?.evidence.filter(ev => ev.role === 'questioned' && item.tasks.some(task => task.evidenceId === ev.id)) || [];
+    const evRefs = record?.evidence.filter(ev => ev.role === 'reference') || [];
+    const allImages = questioned.length > 0 && questioned.every(ev => ev.mediaKind === 'image' || /^(jpe?g|png|webp)$/i.test(ev.format));
+    const assessments = allImages
+      ? questioned.map(ev => readImageAssessment(
+          assessImage({ evidence: ev, run: item, references: evRefs }),
+          item.tasks.filter(task => task.evidenceId === ev.id),
+          item.sceneReleased,
+        ))
+      : [];
+    const imageStatus = assessments.some(a => a.flagged) ? 'Review suggested'
+      : assessments.some(a => a.inconclusive) ? 'Inconclusive'
+      : assessments.length ? 'No signal flagged by completed checks' : undefined;
+    const flagged = imageStatus ? imageStatus === 'Review suggested' : hasScore && peak >= 0.5;
+    return { item, record, draft, revState, peak, hasScore, flagged, imageStatus };
   });
 
   const q = queryText.trim().toLowerCase();
@@ -1859,12 +1173,12 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
     </div>
 
     {filtered.length ? <div className="cr-dossier-grid">
-      {filtered.map(({ item, record, draft, revState, peak, hasScore, flagged }) => {
+      {filtered.map(({ item, record, draft, revState, peak, hasScore, flagged, imageStatus }) => {
         const caseCode = record?.code || `KD-CASE-${short(item.caseId)}`;
         const rptCode = `KD-RPT-${short(item.id).slice(0, 6)}`;
         const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
         const lead = record?.team?.[0]?.name || 'KalDrishti Examiner';
-        const excerpt = draft?.dispositionNote || draft?.executiveSummary || record?.description || 'Forensic pipeline complete. Open Documentation or Inspection Studio to record examiner disposition and export A4 PDF.';
+        const excerpt = draft?.dispositionNote || draft?.executiveSummary || record?.description || 'Forensic pipeline complete. Open Findings to inspect exhibits or Open Report to record examiner disposition and export A4 PDF.';
         const exhibits = record?.evidence || [];
         return <article key={item.id} className={`cr-dossier-card${flagged ? ' is-flagged' : revState === 'reviewed' ? ' is-reviewed' : ''}`}>
           <div className="cr-dossier-top">
@@ -1902,7 +1216,7 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
             </div>
             <div className="cr-dossier-signal">
               <span className={`qa-pill tone-${flagged ? 'rose' : hasScore ? 'green' : 'slate'}`}>
-                {hasScore ? `${flagged ? 'Anomaly Flagged' : 'Clear'} · ${(peak * 100).toFixed(1)}%` : displayState(item.state)}
+                {imageStatus || (hasScore ? `${flagged ? 'Anomaly Flagged' : 'Clear'} · ${(peak * 100).toFixed(1)}%` : displayState(item.state))}
               </span>
             </div>
           </div>
@@ -1912,12 +1226,9 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
               <button type="button" className="secondary small" disabled={!record} onClick={() => record && onOpenFindings(record, item)}>
                 Open Findings
               </button>
-              <button type="button" className="secondary small" disabled={!record || item.state === 'running'} onClick={() => record && onViewReport(record, item, 'inspection')}>
-                <Search size={13} /> Inspection Studio
-              </button>
             </div>
-            <button type="button" className="primary small" disabled={!record || item.state === 'running'} onClick={() => record && onViewReport(record, item, 'documentation')}>
-              <FileText size={13} /> Open Documentation
+            <button type="button" className="primary small" disabled={!record || item.state === 'running'} onClick={() => record && onViewReport(record, item)}>
+              <FileText size={13} /> Open Report
             </button>
           </div>
         </article>;
@@ -1941,9 +1252,13 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
   const quickRuns = runs.filter(r => r.mode === 'quick');
   const filtered = quickRuns.filter(item => {
     const record = records.find(c => c.id === item.caseId);
-    const syn = item.tasks.find(t => t.check === 'synthesis');
-    const score = syn?.observation?.score;
-    const verdict = score != null && score >= 0.5 ? 'flagged' : syn?.state === 'completed' ? 'clear' : 'inconclusive';
+    const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
+    const evRefs = record?.evidence.filter(e => e.role === 'reference') || [];
+    const kind = ev ? classifyEvidenceKind(ev) : 'image';
+    const status = ev && kind === 'image'
+      ? readImageAssessment(assessImage({ evidence: ev, run: item, references: evRefs }), item.tasks.filter(t => t.evidenceId === ev.id), item.sceneReleased)
+      : undefined;
+    const verdict = status?.flagged ? 'flagged' : status?.inconclusive ? 'inconclusive' : 'clear';
     const matchesSearch = ((record?.title || '') + ' ' + item.id + ' ' + short(item.id)).toLowerCase().includes(queryText.toLowerCase());
     const matchesStatus = statusFilter === 'all' || item.state === statusFilter;
     const matchesVerdict = verdictFilter === 'all' || verdict === verdictFilter;
@@ -1999,8 +1314,7 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
           <thead>
             <tr>
               <th>IMAGE / SCREENING RUN</th>
-              <th>W4 VERDICT</th>
-              <th>SYNTHESIS SCORE</th>
+              <th>FINDING</th>
               <th>SCREENING CHECKS</th>
               <th>RUN STATE</th>
               <th>SCREENED AT</th>
@@ -2011,11 +1325,13 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
             {filtered.map(item => {
               const record = records.find(c => c.id === item.caseId);
               const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-              const syn = item.tasks.find(t => t.check === 'synthesis');
-              const sc = syn?.observation?.score;
-              const flagged = sc != null && sc >= 0.5;
-              const tone = flagged ? 'rose' : syn?.state === 'completed' ? 'green' : 'amber';
-              const verdictLabel = flagged ? 'Signal Flagged' : syn?.state === 'completed' ? 'Not Flagged' : displayState(syn?.state || item.state);
+              const evRefs = record?.evidence.filter(e => e.role === 'reference') || [];
+              const kind = ev ? classifyEvidenceKind(ev) : 'image';
+              const result = ev && kind === 'image'
+                ? readImageAssessment(assessImage({ evidence: ev, run: item, references: evRefs }), item.tasks.filter(t => t.evidenceId === ev.id), item.sceneReleased)
+                : undefined;
+              const tone = ev?.mediaKind === 'audio' ? 'slate' : result?.tone || 'slate';
+              const verdictLabel = ev?.mediaKind === 'audio' ? 'Speech screening' : item.state === 'running' ? 'In progress' : result?.title || displayState(item.state);
               const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
               return <tr key={item.id}>
                 <td>
@@ -2028,7 +1344,6 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
                   </div>
                 </td>
                 <td><span className={`qa-pill tone-${tone}`}>{verdictLabel}</span></td>
-                <td className="checks-cell"><b>{sc != null ? `${(sc * 100).toFixed(1)}%` : '—'}</b></td>
                 <td className="checks-cell"><b>{done} / {item.tasks.length}</b></td>
                 <td><Status value={item.state} /></td>
                 <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></td>
@@ -2047,289 +1362,14 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
   </div>;
 }
 
-function QuickAnalysisView({ caseRecord, run, evidence, tasks, active, credential, layer, setLayer, profiles, busy, running, fullReport, setFullReport, quickRuns, records, onChooseFile, onRerun, onCancel, onOpenCase, onExport, onSelectTask, onNote, onOpenQuickResult, onViewQuickReport, onViewAllReports }: {
-  caseRecord?: CaseRecord;
-  run?: Run;
-  evidence?: Evidence;
-  tasks: Task[];
-  active?: Task;
-  credential?: Task;
-  layer: string;
-  setLayer: (v: string) => void;
-  profiles: ProfileStatus[];
-  busy: boolean;
-  running: boolean;
-  fullReport: boolean;
-  setFullReport: (v: boolean) => void;
-  quickRuns: Run[];
-  records: CaseRecord[];
-  onChooseFile: () => void;
-  onRerun: () => void;
-  onCancel: () => void;
-  onOpenCase: () => void;
-  onExport: () => void;
-  onSelectTask: (task: Task) => void;
-  onNote: (taskId: string, note: string) => Promise<void>;
-  onOpenQuickResult: (record: CaseRecord, item: Run) => void;
-  onViewQuickReport: (record: CaseRecord, item: Run) => void;
-  onViewAllReports: () => void;
-}) {
-  if (!caseRecord || !run || !evidence) {
-    return <div className="page qa-page">
-      <div className="history-hero">
-        <div className="hero-title-group">
-          <span className="hero-badge" aria-hidden="true"><Zap size={22} /></span>
-          <div>
-            <h1 className="cap-title">Quick analysis</h1>
-            <p>Run a fast, local analysis to check file integrity and content authenticity.</p>
-          </div>
-        </div>
-        <button type="button" className="primary" aria-label="Choose image" disabled={busy || running} onClick={onChooseFile}><Upload size={16} /> Choose File</button>
-      </div>
-      <section className="panel empty-list live-empty">
-        <div className="empty-icon"><Zap size={28} /></div>
-        <h3>Start a local screening</h3>
-        <p>Choose a JPG, PNG, or WebP. KalDrishti stores a verified copy in Cases.</p>
-        <button type="button" className="primary" disabled={busy || running} onClick={onChooseFile}><FileImage size={16} /> Choose File</button>
-      </section>
-
-      <section className="panel qa-recent-reports">
-        <div className="table-top">
-          <h2><FileText size={16} aria-hidden="true" /> Recent Quick Reports <span className="count">{quickRuns.length}</span></h2>
-          {quickRuns.length > 0 && <button type="button" className="text-button" onClick={onViewAllReports}>View all reports <ArrowRight size={14} /></button>}
-        </div>
-        {quickRuns.length ? <div className="qa-recent-list">
-          {quickRuns.slice(0, 6).map(item => {
-            const record = records.find(c => c.id === item.caseId);
-            const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-            const syn = item.tasks.find(t => t.check === 'synthesis');
-            const sc = syn?.observation?.score;
-            const flagged = sc != null && sc >= 0.5;
-            const tone = flagged ? 'rose' : syn?.state === 'completed' ? 'green' : 'amber';
-            const verdictLabel = flagged ? 'Signal Flagged' : syn?.state === 'completed' ? 'Not Flagged' : displayState(syn?.state || item.state);
-            const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
-            return <div key={item.id} className="qa-recent-row">
-              <div className="run-cell">
-                <RunThumbnail caseId={record?.id} evidence={ev} />
-                <div className="run-cell-text">
-                  <b>{record?.title || short(item.caseId)}</b>
-                  <small>KD-RPT-{short(item.id).slice(0, 6)} · {dates.format(new Date(item.createdAt))} · {done}/{item.tasks.length} checks</small>
-                </div>
-              </div>
-              <div className="qa-recent-badges">
-                <span className={`qa-pill tone-${tone}`}>{verdictLabel}</span>
-                {sc != null && <b className="qa-recent-score">{(sc * 100).toFixed(1)}%</b>}
-                <Status value={item.state} />
-              </div>
-              <div className="row-actions">
-                <button type="button" className="secondary small" disabled={!record} onClick={() => record && onOpenQuickResult(record, item)}>Open Result</button>
-                <button type="button" className="qa-full-report-btn small" disabled={!record || item.state === 'running'} onClick={() => record && onViewQuickReport(record, item)}>View Report <ArrowRight size={13} /></button>
-              </div>
-            </div>;
-          })}
-        </div> : <p className="dashboard-empty">No recent quick analysis reports yet. Choose a file above to run your first screening.</p>}
-      </section>
-    </div>;
-  }
-
-  if (fullReport && run.state !== 'running') {
-    return <FullReportView
-      caseRecord={caseRecord}
-      run={run}
-      evidence={evidence}
-      tasks={tasks}
-      active={active}
-      credential={credential}
-      layer={layer}
-      setLayer={setLayer}
-      profiles={profiles}
-      busy={busy}
-      onBack={() => setFullReport(false)}
-      onOpenCase={onOpenCase}
-      onExport={onExport}
-      onNote={onNote}
-      onSelectTask={onSelectTask}
-    />;
-  }
-
-  const finished = tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
-  const completedCount = tasks.filter(t => t.state === 'completed').length;
-  const total = tasks.length || 1;
-  const pct = Math.round((finished / total) * 100);
-  const totalSec = (tasks.reduce((s, t) => s + (t.elapsedMs || 0), 0) / 1000).toFixed(1);
-  const isRunning = run.state === 'running';
-  const synthesis = tasks.find(t => t.check === 'synthesis');
-  const inspectTask = tasks.find(t => t.check === 'inspect');
-  const modelTasks = tasks.filter(t => t.check === 'screen' || t.check === 'swin');
-  const score = synthesis?.observation?.score;
-  const scorePct = score != null ? Number((score * 100).toFixed(1)) : undefined;
-  const flagged = score != null && score >= 0.5;
-  const resultTone = flagged ? 'rose' : synthesis?.state === 'completed' ? 'green' : 'amber';
-  const resultTitle = flagged ? 'Synthetic Signal Flagged' : synthesis?.state === 'completed' ? 'Not Flagged at Cutoff' : displayState(synthesis?.state || run.state);
-
-  const credBadge = credential ? quickTaskBadge(credential) : { label: 'Checking…', tone: 'slate' };
-  const integrityBadge = inspectTask ? quickTaskBadge(inspectTask) : { label: 'Checking…', tone: 'slate' };
-  const manipLabel = flagged ? 'Flagged' : synthesis?.state === 'completed' ? 'Clear' : synthesis ? displayState(synthesis.state) : '—';
-
-  return <div className="page qa-page">
-    <div className="history-hero">
-      <div className="hero-title-group">
-        <span className="hero-badge" aria-hidden="true"><Zap size={22} /></span>
-        <div>
-          <h1 className="cap-title">{isRunning ? 'Quick analysis' : 'Quick Analysis — Results'}</h1>
-          <p>{isRunning ? 'Run a fast, local analysis to check file integrity and content authenticity.' : 'Forensic analysis completed for the selected evidence.'}</p>
-        </div>
-      </div>
-      <div className="actions">
-        {!isRunning && <button type="button" className="secondary" disabled={busy || running} onClick={onRerun}><RotateCcw size={15} /> Re-run Analysis</button>}
-        {!isRunning && <button type="button" className="secondary" onClick={onOpenCase}><FolderPlus size={15} /> Add to Case</button>}
-        <button type="button" className={isRunning ? 'primary' : 'secondary'} aria-label="Choose image" disabled={busy || running} onClick={onChooseFile}><Upload size={16} /> Choose File</button>
-        {!isRunning && <button type="button" className="primary" disabled={busy} onClick={onExport}><Download size={15} /> Export Report</button>}
-      </div>
-    </div>
-
-    {isRunning ? (
-      <div className="panel qa-run-banner">
-        <div className="qa-run-banner-left">
-          <span className="run-symbol"><ScanLine size={19} /></span>
-          <div><b>Local Screening</b><small>{completedCount} completed · {finished} of {tasks.length} checks resolved</small></div>
-        </div>
-        <SegmentedProgress tasks={tasks} label="Local screening progress" />
-        <b className="live-progress-pct">{pct}%</b>
-        <Status value={run.state} />
-        <button type="button" className="secondary small" onClick={onCancel}>Cancel</button>
-      </div>
-    ) : (
-      <div className={`panel qa-result-banner tone-${run.state === 'complete' ? 'green' : 'amber'}`}>
-        <div className="qa-result-left">
-          <span className={`qa-res-icon tone-${run.state === 'complete' ? 'green' : 'amber'}`} aria-hidden="true">
-            {run.state === 'complete' ? <CircleCheck size={20} /> : <AlertTriangle size={20} />}
-          </span>
-          <div>
-            <b>{run.state === 'complete' ? 'Analysis Completed' : 'Analysis Finished'}</b>
-            <small>{finished} of {tasks.length} checks finished · Processed in {totalSec} seconds</small>
-          </div>
-          <Status value={run.state} />
-        </div>
-        <div className="qa-result-mid">
-          <small>Final Assessment</small>
-          <span className={`qa-pill tone-${resultTone}`}>{resultTitle}</span>
-        </div>
-        <div className="qa-result-right">
-          <small>W4 Score <Info size={12} aria-hidden="true" /></small>
-          <strong>{scorePct != null ? `${scorePct}%` : '—'}</strong>
-        </div>
-      </div>
-    )}
-
-    <div className="qa-grid">
-      <QuickEvidencePanel evidence={evidence} credential={credential} />
-
-      <Viewer key={evidence.id} caseId={caseRecord.id} evidence={evidence} task={active} credential={credential} layer={layer} setLayer={setLayer} />
-
-      <div className="qa-right-col">
-        {isRunning ? <>
-          <section className="panel qa-card">
-            <div className="qa-card-head"><Layers size={16} aria-hidden="true" /><h2>Analysis Pipeline</h2><span className="count">{finished} / {tasks.length}</span></div>
-            <div className="qa-pipe-list">
-              {tasks.map(t => {
-                const isCur = t.state === 'running';
-                return <button key={t.id} type="button" className={`qa-pipe-row${active?.id === t.id ? ' selected' : ''}`} onClick={() => onSelectTask(t)}>
-                  <span className="qa-pipe-dot" aria-hidden="true">
-                    {t.state === 'completed' ? <CircleCheck size={17} className="task-dot-done" />
-                      : isCur ? <LoaderCircle size={17} className="spin task-dot-run" />
-                      : <Circle size={17} className="task-dot-wait" />}
-                  </span>
-                  <div className="qa-pipe-copy">
-                    <b>{techniques[t.check].name}</b>
-                    {isCur && <div className="progress-track qa-pipe-track"><span className="progress-fill fill-blue" style={{ width: '55%' }} /></div>}
-                  </div>
-                  <small>{t.elapsedMs != null ? `${(t.elapsedMs / 1000).toFixed(1)} sec` : displayState(t.state)}</small>
-                </button>;
-              })}
-            </div>
-          </section>
-
-          <section className="panel qa-card">
-            <div className="qa-card-head"><Cpu size={16} aria-hidden="true" /><h2>Models in Use</h2></div>
-            <div className="qa-models-mini">
-              {modelTasks.map(t => <div key={t.id} className="qa-model-mini-row">
-                <div><b>{techniques[t.check].name}</b><small>{techniques[t.check].scope}</small></div>
-                <Status value={t.state} />
-              </div>)}
-            </div>
-          </section>
-        </> : (
-          <section className="panel qa-card qa-result-panel">
-            <div className="qa-card-head"><Layers size={16} aria-hidden="true" /><h2>Analysis Result</h2></div>
-            <div className={`qa-verdict-card tone-${resultTone}`}>
-              <span className={`qa-verdict-icon tone-${resultTone}`} aria-hidden="true">
-                {resultTone === 'rose' ? <Bot size={18} /> : resultTone === 'green' ? <CircleCheck size={18} /> : <AlertTriangle size={18} />}
-              </span>
-              <div>
-                <b>{resultTitle}</b>
-                <p>{synthesis?.observation?.summary || 'Model scores unavailable for this run.'}</p>
-              </div>
-            </div>
-            <div className="qa-score-block">
-              <div className="qa-score-head"><span>W4 Score</span><b>{scorePct != null ? `${scorePct}%` : 'Unavailable'}</b></div>
-              <div className="progress-track"><span className={`progress-fill fill-${resultTone === 'rose' ? 'rose' : resultTone === 'green' ? 'green' : 'amber'}`} style={{ width: `${scorePct ?? 0}%` }} /></div>
-            </div>
-            <div className="qa-checks-subhead"><b>Analysis Checks</b><span>({finished} / {tasks.length})</span></div>
-            <div className="qa-check-list">
-              {tasks.map(t => {
-                const badge = quickTaskBadge(t);
-                return <button key={t.id} type="button" className={`qa-check-row${active?.id === t.id ? ' selected' : ''}`} onClick={() => onSelectTask(t)}>
-                  <span className="qa-check-dot" aria-hidden="true">
-                    {t.state === 'completed' ? <CircleCheck size={16} className="task-dot-done" />
-                      : t.state === 'inconclusive' || t.state === 'unavailable' ? <AlertTriangle size={16} className="task-dot-warn" />
-                      : <CircleX size={16} className="task-dot-bad" />}
-                  </span>
-                  <span className="qa-check-name">{techniques[t.check].name}</span>
-                  <span className={`qa-pill tone-${badge.tone}`}>{badge.label}</span>
-                </button>;
-              })}
-            </div>
-            {active && <div className="qa-active-note">
-              <b>{techniques[active.check].name}</b>
-              <p>{active.observation?.summary || active.reason || techniques[active.check].method}</p>
-            </div>}
-          </section>
-        )}
-      </div>
-    </div>
-
-    <div className="panel qa-bottom-strip">
-      <div className="qa-bottom-title">
-        <span className="qa-bottom-icon" aria-hidden="true"><Activity size={17} /></span>
-        <div><b>{isRunning ? 'Analysis Summary' : 'Evidence Summary'}</b><small>{isRunning ? 'Quick insights from the running analysis.' : 'Key findings from the analysis.'}</small></div>
-      </div>
-      <div className="qa-bottom-metrics">
-        <div className="qa-bm">
-          <span className="qa-bm-icon tone-blue" aria-hidden="true"><ShieldCheck size={15} /></span>
-          <div><small>Integrity</small><b>{inspectTask?.state === 'completed' ? 'Verified' : integrityBadge.label}</b></div>
-        </div>
-        <div className="qa-bm">
-          <span className="qa-bm-icon tone-indigo" aria-hidden="true"><Layers size={15} /></span>
-          <div><small>Credentials</small><b>{credBadge.label}</b></div>
-        </div>
-        <div className="qa-bm">
-          <span className={`qa-bm-icon tone-${resultTone}`} aria-hidden="true"><Activity size={15} /></span>
-          <div><small>Synthesis</small><b>{manipLabel}</b></div>
-        </div>
-      </div>
-      {!isRunning && <button type="button" className="qa-full-report-btn" onClick={() => setFullReport(true)}>View Full Report <ArrowRight size={15} /></button>}
-    </div>
-  </div>;
-}
-
-type EvidenceCategory = 'image' | 'video' | 'document' | 'other';
+type EvidenceCategory = 'image' | 'video' | 'audio' | 'document' | 'other';
 
 function classifyEvidenceKind(item: Evidence): EvidenceCategory {
   const fmt = item.format.toLowerCase();
   const ext = item.name.split('.').pop()?.toLowerCase() || '';
   if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'tif', 'heic', 'avif'].includes(fmt) || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'tif', 'heic', 'avif'].includes(ext)) return 'image';
   if (['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v'].includes(fmt) || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v'].includes(ext)) return 'video';
+  if (item.mediaKind === 'audio' || ['wav', 'mp3', 'flac', 'ogg', 'm4a'].includes(ext)) return 'audio';
   if (['pdf', 'doc', 'docx', 'txt', 'md', 'json', 'csv', 'rtf'].includes(fmt) || ['pdf', 'doc', 'docx', 'txt', 'md', 'json', 'csv', 'rtf'].includes(ext)) return 'document';
   return 'other';
 }
@@ -2359,6 +1399,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
     all: allItems.length,
     image: allItems.filter(e => e.kind === 'image').length,
     video: allItems.filter(e => e.kind === 'video').length,
+    audio: allItems.filter(e => e.kind === 'audio').length,
     document: allItems.filter(e => e.kind === 'document').length,
     other: allItems.filter(e => e.kind === 'other').length,
   };
@@ -2401,6 +1442,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
   const typeBadge = (kind: EvidenceCategory) => {
     if (kind === 'image') return <span className="type-pill type-blue"><Images size={13} aria-hidden="true" /><span>Image</span></span>;
     if (kind === 'video') return <span className="type-pill type-purple"><Video size={13} aria-hidden="true" /><span>Video</span></span>;
+    if (kind === 'audio') return <span className="type-pill type-indigo"><FileAudio size={13} aria-hidden="true" /><span>Audio</span></span>;
     if (kind === 'document') return <span className="type-pill type-amber"><FileText size={13} aria-hidden="true" /><span>Document</span></span>;
     return <span className="type-pill type-slate"><LayoutGrid size={13} aria-hidden="true" /><span>Other</span></span>;
   };
@@ -2412,7 +1454,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
         <div>
           <span className="page-kicker">CASE MATERIAL</span>
           <h1 className="cap-title">Evidence inventory</h1>
-          <p>Search and review images, videos, documents, and other files preserved across your cases.</p>
+          <p>Search images, videos, audio, and documents preserved across your cases.</p>
         </div>
       </div>
     </div>
@@ -2454,6 +1496,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
             ['all', 'All', counts.all, <LayoutGrid key="a" size={14} aria-hidden="true" />],
             ['image', 'Images', counts.image, <Images key="i" size={14} aria-hidden="true" />],
             ['video', 'Videos', counts.video, <Video key="v" size={14} aria-hidden="true" />],
+            ['audio', 'Audio', counts.audio, <FileAudio key="audio" size={14} aria-hidden="true" />],
             ['document', 'Documents', counts.document, <FileText key="d" size={14} aria-hidden="true" />],
             ['other', 'Others', counts.other, <LayoutGrid key="o" size={14} aria-hidden="true" />],
           ] as const).map(([key, label, count, icon]) => (
@@ -2506,7 +1549,13 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
 
       {selectedIds.size > 0 && <div className="ev-selection-bar">
         <span><b>{selectedIds.size}</b> {selectedIds.size === 1 ? 'item' : 'items'} selected</span>
-        <button type="button" className="text-button" onClick={() => setSelectedIds(new Set())}>Clear selection</button>
+        <div className="actions">
+          <button type="button" className="secondary small" onClick={() => {
+            const hashes = filtered.filter(e => selectedIds.has(e.item.id)).map(e => `${e.item.name}: ${e.item.sha256}`).join('\n');
+            if (hashes) void navigator.clipboard.writeText(hashes);
+          }}><Copy size={13} /> Copy SHA-256</button>
+          <button type="button" className="text-button" onClick={() => setSelectedIds(new Set())}>Clear selection</button>
+        </div>
       </div>}
 
       {filtered.length ? (viewMode === 'list' ? (
@@ -2536,7 +1585,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
                       <RunThumbnail caseId={record.id} evidence={item} />
                       <div className="run-cell-text">
                         <b title={item.name}>{item.name}</b>
-                        <small>{item.width} × {item.height} · {dates.format(new Date(item.importedAt))}</small>
+                        <small>{item.width > 0 && item.height > 0 ? `${item.width} × ${item.height} px · ` : item.durationSec != null ? `${Math.round(item.durationSec)}s · ` : item.pageCount != null ? `${item.pageCount}p · ` : ''}{dates.format(new Date(item.importedAt))}</small>
                       </div>
                     </div>
                   </td>
@@ -2569,7 +1618,7 @@ function EvidenceView({ records, search, setSearch, onSelectEvidence }: {
                 <div className="ev-grid-badges">{typeBadge(kind)}<span className={`role-pill role-${item.role}`}>{item.role}</span></div>
               </div>
               <b title={item.name}>{item.name}</b>
-              <small>{item.width} × {item.height} px · {formatSize(item.size)}</small>
+              <small>{item.width > 0 && item.height > 0 ? `${item.width} × ${item.height} px · ` : item.durationSec != null ? `${Math.round(item.durationSec)}s · ` : item.pageCount != null ? `${item.pageCount}p · ` : ''}{formatSize(item.size)}</small>
               <div className="ev-grid-foot">
                 <span className="ev-case-cell"><FolderOpen size={13} aria-hidden="true" /><span>{record.title}</span></span>
                 <code className="ev-hash-code">{short(item.sha256)}…</code>
@@ -2620,57 +1669,78 @@ function CaseMediaIcon({ kind, size = 16 }: { kind: MediaKind; size?: number }) 
   return <FileImage size={size} aria-hidden="true" />;
 }
 
-function resolveCaseStatus(record: CaseRecord, caseRuns: Run[]): CaseStatus {
-  if (record.status) return record.status;
-  if (caseRuns.some(r => r.state === 'running')) return 'active';
-  if (caseRuns.some(r => r.state === 'complete')) return 'completed';
-  return 'active';
-}
-
-function resolveCaseProgress(caseRuns: Run[]) {
-  const latest = caseRuns.find(r => r.mode === 'case') || caseRuns[0];
-  if (!latest || !latest.tasks.length) return { pct: 0, label: 'No analysis run yet', complete: false };
-  const resolved = latest.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
-  const pct = Math.round((resolved / latest.tasks.length) * 100);
-  const complete = latest.state === 'complete';
-  return {
-    pct,
-    label: complete ? 'All checks completed' : `${resolved} of ${latest.tasks.length} checks completed`,
-    complete,
-  };
-}
-
-function CasesView({ records, runs, search, setSearch, busy, onNewCase, onImportCase, onVerifyLegacy, onOpenCase, onUpdateMeta }: {
+function CaseHistoryView({
+  records,
+  runs,
+  lens,
+  setLens,
+  search,
+  setSearch,
+  runFilter,
+  setRunFilter,
+  busy,
+  onNewCase,
+  onImportCase,
+  onVerifyLegacy,
+  onOpenCase,
+  onOpenRun,
+  onCancelRun,
+  onUpdateMeta,
+}: {
   records: CaseRecord[];
   runs: Run[];
+  lens: 'cases' | 'runs';
+  setLens: (next: 'cases' | 'runs') => void;
   search: string;
   setSearch: (v: string) => void;
+  runFilter: string;
+  setRunFilter: (v: string) => void;
   busy: boolean;
   onNewCase: () => void;
   onImportCase: () => void;
   onVerifyLegacy: () => void;
   onOpenCase: (record: CaseRecord) => void;
+  onOpenRun: (record: CaseRecord, item: Run) => void;
+  onCancelRun: (item: Run) => void;
   onUpdateMeta: (caseId: string, patch: CaseMetadataInput) => Promise<void>;
 }) {
-  const [tab, setTab] = useState<'all' | 'active' | 'completed' | 'on_hold' | 'starred' | 'high'>('all');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
-  const [sortBy, setSortBy] = useState<'updated' | 'created' | 'priority' | 'title'>('updated');
+  const [tab, setTab] = useState<CaseTabFilter>('all');
+  const [caseViewMode, setCaseViewMode] = useState<'list' | 'grid'>('list');
+  const [sortBy, setSortBy] = useState<CaseSortBy>('updated');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [filterOpen, setFilterOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | CasePriority>('all');
   const [menuId, setMenuId] = useState<string | null>(null);
+  const [expandedCaseIds, setExpandedCaseIds] = useState<Set<string>>(new Set());
 
-  const enriched = records.map(record => {
-    const caseRuns = runs.filter(r => r.caseId === record.id);
-    const status = resolveCaseStatus(record, caseRuns);
-    const progress = resolveCaseProgress(caseRuns);
-    const priority: CasePriority = record.priority || 'medium';
-    const category = record.category || 'General Forensics';
-    const code = record.code || `KD-CASE-${short(record.id)}`;
-    return { record, caseRuns, status, progress, priority, category, code };
-  });
+  const [timeFilter, setTimeFilter] = useState<RunTimeFilter>('all');
+  const [typeFilter, setTypeFilter] = useState<RunTypeFilter>('all');
+  const [runViewMode, setRunViewMode] = useState<'list' | 'grid'>('list');
+  const [runSortDesc, setRunSortDesc] = useState(true);
+  const [selectedRunIds, setSelectedRunIds] = useState<Set<string>>(new Set());
+  const [menuRunId, setMenuRunId] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!menuRunId) return;
+    const closeMenu = () => setMenuRunId(null);
+    window.addEventListener('click', closeMenu);
+    return () => window.removeEventListener('click', closeMenu);
+  }, [menuRunId]);
+
+  const enriched = enrichCases(records, runs);
   const activeCount = enriched.filter(x => x.status === 'active').length;
   const completedCount = enriched.filter(x => x.status === 'completed').length;
   const onHoldCount = enriched.filter(x => x.status === 'on_hold').length;
@@ -2678,26 +1748,42 @@ function CasesView({ records, runs, search, setSearch, busy, onNewCase, onImport
   const highCount = enriched.filter(x => x.priority === 'high').length;
   const recentMonthCount = enriched.filter(x => Date.now() - new Date(x.record.createdAt).getTime() <= 30 * 86400_000).length;
 
-  const filtered = enriched
-    .filter(({ record, status, priority, category, code }) => {
-      const q = search.trim().toLowerCase();
-      const matchesQ = !q || `${record.title} ${record.id} ${code} ${record.description || ''} ${(record.tags || []).join(' ')}`.toLowerCase().includes(q);
-      const matchesTab = tab === 'all' || (tab === 'starred' ? !!record.starred : tab === 'high' ? priority === 'high' : status === tab);
-      const matchesCat = categoryFilter === 'all' || category === categoryFilter;
-      const matchesPri = priorityFilter === 'all' || priority === priorityFilter;
-      return matchesQ && matchesTab && matchesCat && matchesPri;
-    })
-    .sort((a, b) => {
-      let cmp = 0;
-      if (sortBy === 'updated') cmp = a.record.updatedAt.localeCompare(b.record.updatedAt);
-      else if (sortBy === 'created') cmp = a.record.createdAt.localeCompare(b.record.createdAt);
-      else if (sortBy === 'title') cmp = a.record.title.localeCompare(b.record.title);
-      else {
-        const rank: Record<CasePriority, number> = { high: 3, medium: 2, low: 1 };
-        cmp = rank[a.priority] - rank[b.priority];
-      }
-      return sortDir === 'desc' ? -cmp : cmp;
-    });
+  const filteredCases = filterAndSortCases(enriched, {
+    search,
+    tab,
+    categoryFilter,
+    priorityFilter,
+    sortBy,
+    sortDir,
+  });
+
+  const filteredRuns = filterAndSortRuns(runs, records, {
+    search,
+    runFilter,
+    typeFilter,
+    timeFilter,
+    sortDesc: runSortDesc,
+  });
+  const runCounts = summarizeRunCounts(runs);
+
+  const toggleExpandCase = (caseId: string) => setExpandedCaseIds(prev => {
+    const next = new Set(prev);
+    if (next.has(caseId)) next.delete(caseId);
+    else next.add(caseId);
+    return next;
+  });
+
+  const allRunsSelected = filteredRuns.length > 0 && filteredRuns.every(r => selectedRunIds.has(r.id));
+  const toggleAllRuns = () => {
+    if (allRunsSelected) setSelectedRunIds(new Set());
+    else setSelectedRunIds(new Set(filteredRuns.map(r => r.id)));
+  };
+  const toggleOneRun = (id: string) => setSelectedRunIds(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
 
   const renderPriorityPill = (priority: CasePriority) => (
     <span className={`case-pri pri-${priority}`}>
@@ -2717,13 +1803,48 @@ function CasesView({ records, runs, search, setSearch, busy, onNewCase, onImport
     </span>;
   };
 
+  const renderInlineRunsDrawer = (record: CaseRecord, caseRuns: Run[]) => {
+    const ordered = runsForCase(caseRuns, record.id);
+    return <div className="ch-inline-runs-drawer" onClick={e => e.stopPropagation()}>
+      <div className="ch-inline-runs-head">
+        <span>Analysis runs for {record.code || record.title}</span>
+        <small>{ordered.length} {ordered.length === 1 ? 'run' : 'runs'}</small>
+      </div>
+      <div className="ch-inline-runs-list">
+        {ordered.map(item => {
+          const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
+          const runType = classifyRunType(item, record);
+          const prog = runProgress(item);
+          return <div key={item.id} className="ch-inline-run-item">
+            <div className="ch-inline-run-id">
+              <code>KD-{short(item.id).slice(0, 6)}</code>
+              <span className={`type-pill type-${runType.tone}`}>{runType.icon}<span>{runType.label}</span></span>
+            </div>
+            <span className="checks-cell"><b>{done} / {item.tasks.length}</b> checks</span>
+            <Status value={item.state} />
+            <div className="progress-cell ch-inline-prog">
+              <div className="progress-track"><span className={`progress-fill fill-${prog.tone}`} style={{ width: `${prog.pct}%` }} /></div>
+              <span className="progress-pct">{prog.label}</span>
+            </div>
+            <span className="date-cell"><Calendar size={13} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></span>
+            <div className="row-actions">
+              {item.state === 'running' && <button type="button" className="secondary small" onClick={() => onCancelRun(item)}>Cancel</button>}
+              <button type="button" className="icon ghost" title="Copy Run ID" aria-label={`Copy run ID ${item.id}`} onClick={() => { void navigator.clipboard.writeText(item.id); }}><Copy size={14} /></button>
+              <button type="button" className="open-btn" onClick={() => onOpenRun(record, item)}>Open <ArrowRight size={14} /></button>
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>;
+  };
+
   return <div className="page cases-page" onClick={() => { if (menuId) setMenuId(null); if (filterOpen) setFilterOpen(false); }}>
     <div className="history-hero">
       <div className="hero-title-group">
         <span className="hero-badge" aria-hidden="true"><FolderOpen size={22} /></span>
         <div>
-          <h1>Cases</h1>
-          <p>Create, manage and track forensic investigations from a single workspace.</p>
+          <h1>Case History</h1>
+          <p>Create, manage forensic case dossiers, and inspect every analysis run from one workspace.</p>
         </div>
       </div>
       <div className="actions">
@@ -2739,230 +1860,454 @@ function CasesView({ records, runs, search, setSearch, busy, onNewCase, onImport
       </div>
     </div>
 
-    <div className="cases-kpi-grid">
-      <button type="button" className={`ev-kpi ev-kpi-total${tab === 'all' ? ' active' : ''}`} onClick={() => setTab('all')}>
-        <span className="kpi-icon" aria-hidden="true"><FolderOpen size={19} /></span>
-        <span className="ev-kpi-body"><small>Total Cases</small><span className="ev-kpi-val"><strong>{records.length}</strong><span className="ev-new-pill">+{recentMonthCount} 30d</span></span></span>
-      </button>
-      <button type="button" className={`ev-kpi ev-kpi-videos${tab === 'active' ? ' active' : ''}`} onClick={() => setTab(tab === 'active' ? 'all' : 'active')}>
-        <span className="kpi-icon" aria-hidden="true"><Play size={18} /></span>
-        <span className="ev-kpi-body"><small>Active Cases</small><span className="ev-kpi-val"><strong>{activeCount}</strong></span></span>
-      </button>
-      <button type="button" className={`ev-kpi ev-kpi-images${tab === 'completed' ? ' active' : ''}`} onClick={() => setTab(tab === 'completed' ? 'all' : 'completed')}>
-        <span className="kpi-icon" aria-hidden="true"><CircleCheck size={19} /></span>
-        <span className="ev-kpi-body"><small>Completed</small><span className="ev-kpi-val"><strong>{completedCount}</strong></span></span>
-      </button>
-      <button type="button" className={`ev-kpi ev-kpi-docs${tab === 'on_hold' ? ' active' : ''}`} onClick={() => setTab(tab === 'on_hold' ? 'all' : 'on_hold')}>
-        <span className="kpi-icon" aria-hidden="true"><PauseCircle size={19} /></span>
-        <span className="ev-kpi-body"><small>On Hold</small><span className="ev-kpi-val"><strong>{onHoldCount}</strong></span></span>
-      </button>
-      <button type="button" className={`ev-kpi ev-kpi-high${tab === 'high' ? ' active' : ''}`} onClick={() => setTab(tab === 'high' ? 'all' : 'high')}>
-        <span className="kpi-icon" aria-hidden="true"><Shield size={19} /></span>
-        <span className="ev-kpi-body"><small>High Priority</small><span className="ev-kpi-val"><strong>{highCount}</strong></span></span>
-      </button>
+    <div className="ch-lens-bar">
+      <div className="cases-seg-tabs ch-lens-tabs" role="tablist" aria-label="Case History view lens">
+        <button type="button" role="tab" aria-selected={lens === 'cases'} className={`cases-seg-btn${lens === 'cases' ? ' active' : ''}`} onClick={() => setLens('cases')}>
+          <FolderOpen size={14} aria-hidden="true" />
+          <span>Cases</span>
+          <span className="cases-tab-cnt">{records.length}</span>
+        </button>
+        <button type="button" role="tab" aria-selected={lens === 'runs'} className={`cases-seg-btn${lens === 'runs' ? ' active' : ''}`} onClick={() => setLens('runs')}>
+          <History size={14} aria-hidden="true" />
+          <span>All Runs</span>
+          <span className="cases-tab-cnt">{runs.length}</span>
+        </button>
+      </div>
     </div>
 
-    <div className="cases-toolbar">
-      <div className="cases-tabs-wrap">
-        <div className="cases-seg-tabs" role="tablist" aria-label="Case status filter">
-          {([
-            ['all', 'All Cases', records.length],
-            ['active', 'Active', activeCount],
-            ['completed', 'Completed', completedCount],
-            ['on_hold', 'On Hold', onHoldCount],
-          ] as const).map(([key, label, count]) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} className={`cases-seg-btn${tab === key ? ' active' : ''}`} onClick={() => setTab(key)}>
-              <span>{label}</span>
-              <span className="cases-tab-cnt">{count}</span>
-            </button>
-          ))}
-        </div>
-        <button type="button" className={`cases-star-tab${tab === 'starred' ? ' active' : ''}`} onClick={() => setTab(tab === 'starred' ? 'all' : 'starred')}>
-          <Star size={14} fill={tab === 'starred' ? '#eab308' : 'none'} className={tab === 'starred' ? 'star-lit' : ''} aria-hidden="true" />
-          <span>Starred</span>
-          <span className="cases-tab-cnt">{starredCount}</span>
+    {lens === 'cases' ? <>
+      <div className="cases-kpi-grid">
+        <button type="button" className={`ev-kpi ev-kpi-total${tab === 'all' ? ' active' : ''}`} onClick={() => setTab('all')}>
+          <span className="kpi-icon" aria-hidden="true"><FolderOpen size={19} /></span>
+          <span className="ev-kpi-body"><small>Total Cases</small><span className="ev-kpi-val"><strong>{records.length}</strong><span className="ev-new-pill">+{recentMonthCount} 30d</span></span></span>
+        </button>
+        <button type="button" className={`ev-kpi ev-kpi-videos${tab === 'active' ? ' active' : ''}`} onClick={() => setTab(tab === 'active' ? 'all' : 'active')}>
+          <span className="kpi-icon" aria-hidden="true"><Play size={18} /></span>
+          <span className="ev-kpi-body"><small>Active Cases</small><span className="ev-kpi-val"><strong>{activeCount}</strong></span></span>
+        </button>
+        <button type="button" className={`ev-kpi ev-kpi-images${tab === 'completed' ? ' active' : ''}`} onClick={() => setTab(tab === 'completed' ? 'all' : 'completed')}>
+          <span className="kpi-icon" aria-hidden="true"><CircleCheck size={19} /></span>
+          <span className="ev-kpi-body"><small>Completed</small><span className="ev-kpi-val"><strong>{completedCount}</strong></span></span>
+        </button>
+        <button type="button" className={`ev-kpi ev-kpi-docs${tab === 'on_hold' ? ' active' : ''}`} onClick={() => setTab(tab === 'on_hold' ? 'all' : 'on_hold')}>
+          <span className="kpi-icon" aria-hidden="true"><PauseCircle size={19} /></span>
+          <span className="ev-kpi-body"><small>On Hold</small><span className="ev-kpi-val"><strong>{onHoldCount}</strong></span></span>
+        </button>
+        <button type="button" className={`ev-kpi ev-kpi-high${tab === 'high' ? ' active' : ''}`} onClick={() => setTab(tab === 'high' ? 'all' : 'high')}>
+          <span className="kpi-icon" aria-hidden="true"><Shield size={19} /></span>
+          <span className="ev-kpi-body"><small>High Priority</small><span className="ev-kpi-val"><strong>{highCount}</strong></span></span>
         </button>
       </div>
 
-      <div className="toolbar-controls">
-        <label className="search cases-search">
-          <Search size={15} />
-          <input placeholder="Find a case" aria-label="Find a case" value={search} onChange={event => setSearch(event.target.value)} />
-        </label>
-        <div className="cases-filter-wrap" onClick={e => e.stopPropagation()}>
-          <button type="button" className={`filter-pill${categoryFilter !== 'all' || priorityFilter !== 'all' ? ' filtered' : ''}`} onClick={() => setFilterOpen(o => !o)}>
-            <Filter size={14} aria-hidden="true" />
-            <span>Filters</span>
+      <div className="cases-toolbar">
+        <div className="cases-tabs-wrap">
+          <div className="cases-seg-tabs" role="tablist" aria-label="Case status filter">
+            {([
+              ['all', 'All Cases', records.length],
+              ['active', 'Active', activeCount],
+              ['completed', 'Completed', completedCount],
+              ['on_hold', 'On Hold', onHoldCount],
+            ] as const).map(([key, label, count]) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} className={`cases-seg-btn${tab === key ? ' active' : ''}`} onClick={() => setTab(key)}>
+                <span>{label}</span>
+                <span className="cases-tab-cnt">{count}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className={`cases-star-tab${tab === 'starred' ? ' active' : ''}`} onClick={() => setTab(tab === 'starred' ? 'all' : 'starred')}>
+            <Star size={14} fill={tab === 'starred' ? '#eab308' : 'none'} className={tab === 'starred' ? 'star-lit' : ''} aria-hidden="true" />
+            <span>Starred</span>
+            <span className="cases-tab-cnt">{starredCount}</span>
           </button>
-          {filterOpen && <div className="cases-filter-popover" role="dialog" aria-label="Case attribute filters">
-            <label>
-              <span>Category</span>
-              <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-                <option value="all">All Categories</option>
-                {CASE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Priority</span>
-              <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as 'all' | CasePriority)}>
-                <option value="all">All Priorities</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-            </label>
-            <button type="button" className="text-button" onClick={() => { setCategoryFilter('all'); setPriorityFilter('all'); setFilterOpen(false); }}>Reset filters</button>
-          </div>}
         </div>
-        <label className="filter-pill">
-          <select aria-label="Sort cases" value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}>
-            <option value="updated">Last Updated</option>
-            <option value="created">Date Created</option>
-            <option value="priority">Priority</option>
-            <option value="title">Title</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <button type="button" className="icon secondary sort-dir-btn" aria-label="Toggle sort direction" onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')}>
-          <ArrowUpDown size={15} />
-        </button>
-        <div className="view-toggle" role="group" aria-label="Cases layout view">
-          <button type="button" aria-label="List view" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}><List size={15} /></button>
-          <button type="button" aria-label="Grid view" className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}><LayoutGrid size={15} /></button>
+
+        <div className="toolbar-controls">
+          <label className="search cases-search ch-shared-search">
+            <Search size={15} />
+            <input ref={searchInputRef} placeholder="Find case, ID, or tag..." aria-label="Find a case" value={search} onChange={event => setSearch(event.target.value)} />
+            <kbd>Ctrl + K</kbd>
+          </label>
+          <div className="cases-filter-wrap" onClick={e => e.stopPropagation()}>
+            <button type="button" className={`filter-pill${categoryFilter !== 'all' || priorityFilter !== 'all' ? ' filtered' : ''}`} onClick={() => setFilterOpen(o => !o)}>
+              <Filter size={14} aria-hidden="true" />
+              <span>Filters</span>
+            </button>
+            {filterOpen && <div className="cases-filter-popover" role="dialog" aria-label="Case attribute filters">
+              <label>
+                <span>Category</span>
+                <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+                  <option value="all">All Categories</option>
+                  {CASE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Priority</span>
+                <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as 'all' | CasePriority)}>
+                  <option value="all">All Priorities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <button type="button" className="text-button" onClick={() => { setCategoryFilter('all'); setPriorityFilter('all'); setFilterOpen(false); }}>Reset filters</button>
+            </div>}
+          </div>
+          <label className="filter-pill">
+            <select aria-label="Sort cases" value={sortBy} onChange={e => setSortBy(e.target.value as CaseSortBy)}>
+              <option value="updated">Last Updated</option>
+              <option value="created">Date Created</option>
+              <option value="priority">Priority</option>
+              <option value="title">Title</option>
+            </select>
+            <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
+          </label>
+          <button type="button" className="icon secondary sort-dir-btn" aria-label="Toggle sort direction" onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')}>
+            <ArrowUpDown size={15} />
+          </button>
+          <div className="view-toggle" role="group" aria-label="Cases layout view">
+            <button type="button" aria-label="List view" className={caseViewMode === 'list' ? 'active' : ''} onClick={() => setCaseViewMode('list')}><List size={15} /></button>
+            <button type="button" aria-label="Grid view" className={caseViewMode === 'grid' ? 'active' : ''} onClick={() => setCaseViewMode('grid')}><LayoutGrid size={15} /></button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <section className="panel history-table-card">
-      {filtered.length ? (viewMode === 'list' ? (
-        <div className="table-scroll">
-          <table className="history-table cases-table">
-            <thead>
-              <tr>
-                <th>CASE / ID</th>
-                <th>CATEGORY</th>
-                <th>EVIDENCE</th>
-                <th>PROGRESS</th>
-                <th>PRIORITY</th>
-                <th>LAST UPDATED</th>
-                <th className="col-actions"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(({ record, status, progress, priority, category, code }) => {
-                const thumbEv = record.evidence[0];
-                const mediaCounts = resolveCaseMediaCounts(record.evidence);
-                const mediaBadges = ([
-                  ['image', mediaCounts.image, 'IMG'],
-                  ['video', mediaCounts.video, 'VID'],
-                  ['audio', mediaCounts.audio, 'AUD'],
-                  ['document', mediaCounts.document, 'DOC'],
-                ] as const).filter(([, count]) => count > 0);
-                return <tr key={record.id} onClick={() => onOpenCase(record)}>
-                  <td>
-                    <div className="run-cell cases-title-cell">
-                      <RunThumbnail caseId={record.id} evidence={thumbEv} />
-                      <div className="run-cell-text">
-                        <button type="button" className="case-name cases-row-btn" onClick={e => { e.stopPropagation(); onOpenCase(record); }}>
-                          <b>{record.title}</b>
-                        </button>
-                        <small>{code} · <span className={`case-pill case-pill-${status === 'completed' ? 'green' : status === 'on_hold' ? 'amber' : 'blue'}`}>{status === 'completed' ? 'Completed' : status === 'on_hold' ? 'On Hold' : 'Active'}</span>{record.description ? ` · ${record.description}` : ''}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{renderCategoryPill(category)}</td>
-                  <td>
-                    <span className="cases-ev-counts" title={`${record.evidence.length} preserved items`}>
-                      <FileImage size={14} aria-hidden="true" /><b>{record.evidence.length}</b>
-                      {mediaBadges.map(([kind, count, label]) => (
-                        <span key={kind} className="qa-meta-chip">{count} {label}</span>
-                      ))}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="cases-prog-cell">
-                      <div className="cases-prog-top">
-                        <div className="progress-track"><span className={`progress-fill ${progress.complete ? 'fill-green' : 'fill-blue'}`} style={{ width: `${progress.pct}%` }} /></div>
-                        {progress.complete && <CircleCheck size={14} className="task-dot-done" aria-hidden="true" />}
-                        <b>{progress.pct}%</b>
-                      </div>
-                      <small>{progress.label}</small>
-                    </div>
-                  </td>
-                  <td>{renderPriorityPill(priority)}</td>
-                  <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(record.updatedAt))}</span></td>
-                  <td className="col-actions" onClick={e => e.stopPropagation()}>
-                    <div className="row-actions">
-                      <button type="button" className="icon ghost star-btn" aria-label={record.starred ? `Unstar ${record.title}` : `Star ${record.title}`} onClick={() => void onUpdateMeta(record.id, { starred: !record.starred })}>
-                        <Star size={15} fill={record.starred ? '#eab308' : 'none'} className={record.starred ? 'star-lit' : 'star-idle'} />
-                      </button>
-                      <div className="row-menu-wrap">
-                        <button type="button" className="icon ghost row-more" aria-label={`Actions for ${record.title}`} onClick={() => setMenuId(menuId === record.id ? null : record.id)}>
-                          <EllipsisVertical size={16} />
-                        </button>
-                        {menuId === record.id && <div className="row-menu" role="menu">
-                          <button type="button" onClick={() => { setMenuId(null); onOpenCase(record); }}>Open Case</button>
-                          <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'active' }); }}>Mark Active</button>
-                          <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'completed' }); }}>Mark Completed</button>
-                          <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'on_hold' }); }}>Put On Hold</button>
-                          <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { priority: priority === 'high' ? 'medium' : 'high' }); }}>Set Priority: {priority === 'high' ? 'Medium' : 'High'}</button>
-                        </div>}
-                      </div>
-                    </div>
-                  </td>
-                </tr>;
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="cases-grid">
-          {filtered.map(({ record, status, progress, priority, category, code }) => {
-            const mediaCounts = resolveCaseMediaCounts(record.evidence);
-            const mediaSummary = ([
-              ['IMG', mediaCounts.image],
-              ['VID', mediaCounts.video],
-              ['AUD', mediaCounts.audio],
-              ['DOC', mediaCounts.document],
-            ] as const).filter(([, c]) => c > 0).map(([l, c]) => `${c} ${l}`).join(' · ');
-            return <article key={record.id} className="cases-grid-card" onClick={() => onOpenCase(record)}>
-              <div className="cases-grid-head">
-                <RunThumbnail caseId={record.id} evidence={record.evidence[0]} />
-                <div className="cases-grid-actions" onClick={e => e.stopPropagation()}>
-                  {renderPriorityPill(priority)}
-                  <button type="button" className="icon ghost star-btn" aria-label={`Star ${record.title}`} onClick={() => void onUpdateMeta(record.id, { starred: !record.starred })}>
-                    <Star size={15} fill={record.starred ? '#eab308' : 'none'} className={record.starred ? 'star-lit' : 'star-idle'} />
+      <section className="panel history-table-card">
+        {filteredCases.length ? (caseViewMode === 'list' ? (
+          <div className="table-scroll">
+            <table className="history-table cases-table">
+              <thead>
+                <tr>
+                  <th>CASE / ID</th>
+                  <th>CATEGORY</th>
+                  <th>EVIDENCE</th>
+                  <th>RUNS</th>
+                  <th>PROGRESS</th>
+                  <th>PRIORITY</th>
+                  <th>LAST UPDATED</th>
+                  <th className="col-actions"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCases.map(({ record, caseRuns, status, progress, priority, category, code }) => {
+                  const thumbEv = record.evidence[0];
+                  const mediaCounts = resolveCaseMediaCounts(record.evidence);
+                  const mediaBadges = ([
+                    ['image', mediaCounts.image, 'IMG'],
+                    ['video', mediaCounts.video, 'VID'],
+                    ['audio', mediaCounts.audio, 'AUD'],
+                    ['document', mediaCounts.document, 'DOC'],
+                  ] as const).filter(([, count]) => count > 0);
+                  const isExpanded = expandedCaseIds.has(record.id) && caseRuns.length > 0;
+                  return <Fragment key={record.id}>
+                    <tr onClick={() => onOpenCase(record)}>
+                      <td>
+                        <div className="run-cell cases-title-cell">
+                          <RunThumbnail caseId={record.id} evidence={thumbEv} />
+                          <div className="run-cell-text">
+                            <button type="button" className="case-name cases-row-btn" onClick={e => { e.stopPropagation(); onOpenCase(record); }}>
+                              <b>{record.title}</b>
+                            </button>
+                            <small>{code} · <span className={`case-pill case-pill-${status === 'completed' ? 'green' : status === 'on_hold' ? 'amber' : 'blue'}`}>{status === 'completed' ? 'Completed' : status === 'on_hold' ? 'On Hold' : 'Active'}</span>{record.description ? ` · ${record.description}` : ''}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{renderCategoryPill(category)}</td>
+                      <td>
+                        <span className="cases-ev-counts" title={`${record.evidence.length} preserved items`}>
+                          <FileImage size={14} aria-hidden="true" /><b>{record.evidence.length}</b>
+                          {mediaBadges.map(([kind, count, label]) => (
+                            <span key={kind} className="qa-meta-chip">{count} {label}</span>
+                          ))}
+                        </span>
+                      </td>
+                      <td onClick={e => e.stopPropagation()}>
+                        {caseRuns.length > 0 ? (
+                          <button type="button" className={`ch-runs-toggle${isExpanded ? ' expanded' : ''}`} aria-expanded={isExpanded} aria-label={`${caseRuns.length} ${caseRuns.length === 1 ? 'run' : 'runs'} for ${record.title}`} onClick={() => toggleExpandCase(record.id)}>
+                            <span>{caseRuns.length} {caseRuns.length === 1 ? 'run' : 'runs'}</span>
+                            {isExpanded ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
+                          </button>
+                        ) : (
+                          <span className="ch-runs-empty">0 runs</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="cases-prog-cell">
+                          <div className="cases-prog-top">
+                            <div className="progress-track"><span className={`progress-fill ${progress.complete ? 'fill-green' : 'fill-blue'}`} style={{ width: `${progress.pct}%` }} /></div>
+                            {progress.complete && <CircleCheck size={14} className="task-dot-done" aria-hidden="true" />}
+                            <b>{progress.pct}%</b>
+                          </div>
+                          <small>{progress.label}</small>
+                        </div>
+                      </td>
+                      <td>{renderPriorityPill(priority)}</td>
+                      <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(record.updatedAt))}</span></td>
+                      <td className="col-actions" onClick={e => e.stopPropagation()}>
+                        <div className="row-actions">
+                          <button type="button" className="icon ghost star-btn" aria-label={record.starred ? `Unstar ${record.title}` : `Star ${record.title}`} onClick={() => void onUpdateMeta(record.id, { starred: !record.starred })}>
+                            <Star size={15} fill={record.starred ? '#eab308' : 'none'} className={record.starred ? 'star-lit' : 'star-idle'} />
+                          </button>
+                          <div className="row-menu-wrap">
+                            <button type="button" className="icon ghost row-more" aria-label={`Actions for ${record.title}`} onClick={() => setMenuId(menuId === record.id ? null : record.id)}>
+                              <EllipsisVertical size={16} />
+                            </button>
+                            {menuId === record.id && <div className="row-menu" role="menu">
+                              <button type="button" onClick={() => { setMenuId(null); onOpenCase(record); }}>Open Case</button>
+                              <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'active' }); }}>Mark Active</button>
+                              <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'completed' }); }}>Mark Completed</button>
+                              <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { status: 'on_hold' }); }}>Put On Hold</button>
+                              <button type="button" onClick={() => { setMenuId(null); void onUpdateMeta(record.id, { priority: priority === 'high' ? 'medium' : 'high' }); }}>Set Priority: {priority === 'high' ? 'Medium' : 'High'}</button>
+                            </div>}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr className="ch-inline-runs-row">
+                        <td colSpan={8}>{renderInlineRunsDrawer(record, caseRuns)}</td>
+                      </tr>
+                    )}
+                  </Fragment>;
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="cases-grid">
+            {filteredCases.map(({ record, caseRuns, status, progress, priority, category, code }) => {
+              const mediaCounts = resolveCaseMediaCounts(record.evidence);
+              const mediaSummary = ([
+                ['IMG', mediaCounts.image],
+                ['VID', mediaCounts.video],
+                ['AUD', mediaCounts.audio],
+                ['DOC', mediaCounts.document],
+              ] as const).filter(([, c]) => c > 0).map(([l, c]) => `${c} ${l}`).join(' · ');
+              const isExpanded = expandedCaseIds.has(record.id) && caseRuns.length > 0;
+              return <article key={record.id} className="cases-grid-card" onClick={() => onOpenCase(record)}>
+                <div className="cases-grid-head">
+                  <RunThumbnail caseId={record.id} evidence={record.evidence[0]} />
+                  <div className="cases-grid-actions" onClick={e => e.stopPropagation()}>
+                    {renderPriorityPill(priority)}
+                    <button type="button" className="icon ghost star-btn" aria-label={`Star ${record.title}`} onClick={() => void onUpdateMeta(record.id, { starred: !record.starred })}>
+                      <Star size={15} fill={record.starred ? '#eab308' : 'none'} className={record.starred ? 'star-lit' : 'star-idle'} />
+                    </button>
+                  </div>
+                </div>
+                <div className="cases-grid-body">
+                  <button type="button" className="case-name cases-row-btn" onClick={e => { e.stopPropagation(); onOpenCase(record); }}>
+                    <b>{record.title}</b>
                   </button>
+                  <small>{code} · {status === 'completed' ? 'Completed' : status === 'on_hold' ? 'On Hold' : 'Active'}</small>
+                  {record.description && <p>{record.description}</p>}
                 </div>
-              </div>
-              <div className="cases-grid-body">
-                <b>{record.title}</b>
-                <small>{code} · {status === 'completed' ? 'Completed' : status === 'on_hold' ? 'On Hold' : 'Active'}</small>
-                {record.description && <p>{record.description}</p>}
-              </div>
-              <div className="cases-grid-mid">
-                {renderCategoryPill(category)}
-                <span className="cases-ev-counts"><FileImage size={13} /><b>{record.evidence.length}</b>{mediaSummary ? <small>({mediaSummary})</small> : null}</span>
-              </div>
-              <div className="cases-prog-cell">
-                <div className="cases-prog-top">
-                  <div className="progress-track"><span className={`progress-fill ${progress.complete ? 'fill-green' : 'fill-blue'}`} style={{ width: `${progress.pct}%` }} /></div>
-                  <b>{progress.pct}%</b>
+                <div className="cases-grid-mid">
+                  {renderCategoryPill(category)}
+                  <div className="cases-grid-actions" onClick={e => e.stopPropagation()}>
+                    <span className="cases-ev-counts"><FileImage size={13} /><b>{record.evidence.length}</b>{mediaSummary ? <small>({mediaSummary})</small> : null}</span>
+                    {caseRuns.length > 0 && (
+                      <button type="button" className={`ch-runs-toggle${isExpanded ? ' expanded' : ''}`} aria-expanded={isExpanded} aria-label={`${caseRuns.length} ${caseRuns.length === 1 ? 'run' : 'runs'} for ${record.title}`} onClick={() => toggleExpandCase(record.id)}>
+                        <span>{caseRuns.length} {caseRuns.length === 1 ? 'run' : 'runs'}</span>
+                        {isExpanded ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <small>{progress.label}</small>
+                <div className="cases-prog-cell">
+                  <div className="cases-prog-top">
+                    <div className="progress-track"><span className={`progress-fill ${progress.complete ? 'fill-green' : 'fill-blue'}`} style={{ width: `${progress.pct}%` }} /></div>
+                    <b>{progress.pct}%</b>
+                  </div>
+                  <small>{progress.label}</small>
+                </div>
+                {isExpanded && renderInlineRunsDrawer(record, caseRuns)}
+              </article>;
+            })}
+          </div>
+        )) : (
+          <div className="empty-list">
+            <div className="empty-icon"><FolderOpen size={28} /></div>
+            <h3>{records.length ? 'No matching cases' : 'No cases yet'}</h3>
+            <p>{records.length ? 'Adjust your search terms or status filters.' : 'Create a case to import the images you want to examine.'}</p>
+            {!records.length && <button type="button" className="primary" onClick={onNewCase}><Plus size={16} /> Create a case</button>}
+          </div>
+        )}
+      </section>
+    </> : <>
+      <div className="kpi-grid">
+        <KpiCard title="Total Analyses" value={runCounts.total} tone="blue" icon={<Layers size={20} />} points={buildSparkPoints(runs, () => true)} active={runFilter === 'all'} onClick={() => setRunFilter('all')} />
+        <KpiCard title="Finished" value={runCounts.completed} tone="green" icon={<SquareCheck size={20} />} points={buildSparkPoints(runs, r => r.state === 'complete' || r.state === 'partial')} active={runFilter === 'finished' || runFilter === 'complete'} onClick={() => setRunFilter(runFilter === 'finished' ? 'all' : 'finished')} />
+        <KpiCard title="In Progress" value={runCounts.active} tone="blue" icon={<Clock size={20} />} points={buildSparkPoints(runs, r => r.state === 'running')} active={runFilter === 'running'} onClick={() => setRunFilter(runFilter === 'running' ? 'all' : 'running')} />
+        <KpiCard title="Cancelled" value={runCounts.cancelled} tone="rose" icon={<CircleX size={20} />} points={buildSparkPoints(runs, r => r.state === 'cancelled' || r.state === 'interrupted')} active={runFilter === 'cancelled'} onClick={() => setRunFilter(runFilter === 'cancelled' ? 'all' : 'cancelled')} />
+      </div>
+
+      <div className="history-toolbar">
+        <label className="search history-search">
+          <Search size={16} />
+          <input ref={searchInputRef} aria-label="Find analysis" placeholder="Find an analysis (title, ID, case, or tag)..." value={search} onChange={event => setSearch(event.target.value)} />
+          <kbd>Ctrl + K</kbd>
+        </label>
+        <div className="toolbar-controls">
+          <label className="filter-pill">
+            <Calendar size={15} aria-hidden="true" />
+            <select aria-label="Filter time range" value={timeFilter} onChange={event => setTimeFilter(event.target.value as RunTimeFilter)}>
+              <option value="all">All Time</option>
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+            <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
+          </label>
+          <label className="filter-pill">
+            <Tag size={15} aria-hidden="true" />
+            <select aria-label="Filter analysis type" value={typeFilter} onChange={event => setTypeFilter(event.target.value as RunTypeFilter)}>
+              <option value="all">All Analysis Types</option>
+              <option value="forensic">Forensic Analysis</option>
+              <option value="quick">Quick Screening</option>
+              <option value="compare">Comparison</option>
+              <option value="face">Face Analysis</option>
+            </select>
+            <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
+          </label>
+          <label className="filter-pill">
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <select aria-label="Filter analysis status" value={runFilter} onChange={event => setRunFilter(event.target.value)}>
+              <option value="all">All Statuses</option>
+              <option value="running">Running</option>
+              <option value="finished">Finished (All)</option>
+              <option value="complete">Finished</option>
+              <option value="partial">Limited coverage</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="interrupted">Interrupted</option>
+            </select>
+            <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
+          </label>
+          <div className="view-toggle" role="group" aria-label="View layout">
+            <button type="button" className={runViewMode === 'grid' ? 'active' : ''} aria-label="Grid view" aria-pressed={runViewMode === 'grid'} onClick={() => setRunViewMode('grid')}><LayoutGrid size={16} /></button>
+            <button type="button" className={runViewMode === 'list' ? 'active' : ''} aria-label="List view" aria-pressed={runViewMode === 'list'} onClick={() => setRunViewMode('list')}><List size={16} /></button>
+          </div>
+        </div>
+      </div>
+
+      {selectedRunIds.size > 0 && <div className="selection-bar">
+        <span><b>{selectedRunIds.size}</b> {selectedRunIds.size === 1 ? 'analysis' : 'analyses'} selected</span>
+        <div className="actions">
+          <button type="button" className="secondary small" onClick={() => {
+            const ids = filteredRuns.filter(r => selectedRunIds.has(r.id)).map(r => r.id).join('\n');
+            if (ids) void navigator.clipboard.writeText(ids);
+          }}><Copy size={13} /> Copy Run IDs</button>
+          <button type="button" className="text-button" onClick={() => setSelectedRunIds(new Set())}>Clear selection</button>
+        </div>
+      </div>}
+
+      {runViewMode === 'list' ? (
+        <section className="panel history-table-card">
+          {filteredRuns.length ? <div className="table-scroll">
+            <table className="history-table">
+              <thead>
+                <tr>
+                  <th className="col-check"><input type="checkbox" aria-label="Select all analysis runs" checked={allRunsSelected} onChange={toggleAllRuns} /></th>
+                  <th>ANALYSIS RUN</th>
+                  <th>TYPE</th>
+                  <th>CHECKS</th>
+                  <th>STATUS</th>
+                  <th>PROGRESS</th>
+                  <th>
+                    <button type="button" className="sort-header" onClick={() => setRunSortDesc(v => !v)}>
+                      <span>CREATED AT</span>
+                      {runSortDesc ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
+                    </button>
+                  </th>
+                  <th className="col-actions"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRuns.map(item => {
+                  const record = records.find(entry => entry.id === item.caseId);
+                  const done = item.tasks.filter(task => !['queued', 'running'].includes(task.state)).length;
+                  const primaryEvidence = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
+                  const runType = classifyRunType(item, record);
+                  const progress = runProgress(item);
+                  const isSelected = selectedRunIds.has(item.id);
+                  return <tr key={item.id} className={isSelected ? 'selected-row' : ''}>
+                    <td className="col-check"><input type="checkbox" aria-label={`Select ${record?.title || short(item.caseId)}`} checked={isSelected} onChange={() => toggleOneRun(item.id)} /></td>
+                    <td>
+                      <div className="run-cell">
+                        <RunThumbnail caseId={record?.id} evidence={primaryEvidence} />
+                        <div className="run-cell-text">
+                          <b>{record?.title || short(item.caseId)}</b>
+                          <small>ID: KD-{short(item.id).slice(0, 6)} · {item.mode === 'quick' ? 'Quick' : 'Forensic'}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span className={`type-pill type-${runType.tone}`}>{runType.icon}<span>{runType.label}</span></span></td>
+                    <td className="checks-cell"><b>{done} / {item.tasks.length}</b></td>
+                    <td><Status value={item.state} /></td>
+                    <td>
+                      <div className="progress-cell">
+                        <div className="progress-track"><span className={`progress-fill fill-${progress.tone}`} style={{ width: `${progress.pct}%` }} /></div>
+                        <span className="progress-pct">{progress.label}</span>
+                      </div>
+                    </td>
+                    <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></td>
+                    <td className="col-actions">
+                      <div className="row-actions">
+                        {item.state === 'running' && <button type="button" className="secondary small" onClick={() => onCancelRun(item)}>Cancel</button>}
+                        <button type="button" className="open-btn" disabled={!record} onClick={() => record && onOpenRun(record, item)}>Open <ArrowRight size={14} /></button>
+                        <div className="row-menu-wrap">
+                          <button type="button" className="icon ghost row-more" aria-label="More actions" onClick={event => { event.stopPropagation(); setMenuRunId(menuRunId === item.id ? null : item.id); }}><EllipsisVertical size={16} /></button>
+                          {menuRunId === item.id && <div className="row-menu" role="menu" onClick={event => event.stopPropagation()}>
+                            <button type="button" role="menuitem" disabled={!record} onClick={() => { setMenuRunId(null); if (record) onOpenRun(record, item); }}>Open in Workbench</button>
+                            <button type="button" role="menuitem" onClick={() => { void navigator.clipboard.writeText(item.id); setMenuRunId(null); }}>Copy Run ID</button>
+                            {item.state === 'running' && <button type="button" role="menuitem" onClick={() => { setMenuRunId(null); onCancelRun(item); }}>Cancel Run</button>}
+                          </div>}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
+          </div> : <div className="empty-list"><div className="empty-icon"><History size={28} /></div><h3>No matching analysis runs</h3><p>Adjust your search or filters, or run a new analysis from Quick Analysis or Case History.</p></div>}
+        </section>
+      ) : (
+        <section className="history-grid">
+          {filteredRuns.length ? filteredRuns.map(item => {
+            const record = records.find(entry => entry.id === item.caseId);
+            const done = item.tasks.filter(task => !['queued', 'running'].includes(task.state)).length;
+            const primaryEvidence = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
+            const runType = classifyRunType(item, record);
+            const progress = runProgress(item);
+            return <article key={item.id} className="panel history-card">
+              <div className="history-card-top">
+                <div className="run-cell">
+                  <RunThumbnail caseId={record?.id} evidence={primaryEvidence} />
+                  <div className="run-cell-text">
+                    <b>{record?.title || short(item.caseId)}</b>
+                    <small>ID: KD-{short(item.id).slice(0, 6)} · {item.mode === 'quick' ? 'Quick' : 'Forensic'}</small>
+                  </div>
+                </div>
+                <Status value={item.state} />
+              </div>
+              <div className="history-card-mid">
+                <span className={`type-pill type-${runType.tone}`}>{runType.icon}<span>{runType.label}</span></span>
+                <span className="checks-cell"><b>{done} / {item.tasks.length}</b> checks</span>
+              </div>
+              <div className="progress-cell">
+                <div className="progress-track"><span className={`progress-fill fill-${progress.tone}`} style={{ width: `${progress.pct}%` }} /></div>
+                <span className="progress-pct">{progress.label}</span>
+              </div>
+              <div className="history-card-foot">
+                <span className="date-cell"><Calendar size={13} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></span>
+                <div className="row-actions">
+                  {item.state === 'running' && <button type="button" className="secondary small" onClick={() => onCancelRun(item)}>Cancel</button>}
+                  <button type="button" className="open-btn" disabled={!record} onClick={() => record && onOpenRun(record, item)}>Open <ArrowRight size={14} /></button>
+                </div>
               </div>
             </article>;
-          })}
-        </div>
-      )) : (
-        <div className="empty-list">
-          <div className="empty-icon"><FolderOpen size={28} /></div>
-          <h3>{records.length ? 'No matching cases' : 'No cases yet'}</h3>
-          <p>{records.length ? 'Adjust your search terms or status filters.' : 'Create a case to import the images you want to examine.'}</p>
-          {!records.length && <button type="button" className="primary" onClick={onNewCase}><Plus size={16} /> Create a case</button>}
-        </div>
+          }) : <div className="panel empty-list"><div className="empty-icon"><History size={28} /></div><h3>No matching analysis runs</h3><p>Adjust your search or filters, or run a new analysis from Quick Analysis or Case History.</p></div>}
+        </section>
       )}
-    </section>
+    </>}
   </div>;
 }
 
@@ -3490,11 +2835,10 @@ function CreateCaseView({ nextSeq, busy, onCancel, onSubmitWizard, onOpenCreated
 
 const screenTitles: Record<string, string> = {
   dashboard: 'Dashboard',
-  history: 'Analysis History',
   live: 'Live Analysis',
   integrations: 'Integrations',
   evidence: 'Evidence Inventory',
-  cases: 'Cases',
+  cases: 'Case History',
   'case-reports-list': 'Case Reports',
   'new-case': 'New Case',
   workbench: 'Forensic Workbench',
@@ -3505,14 +2849,11 @@ const screenTitles: Record<string, string> = {
 };
 
 function App() {
-  const [screen, setScreen] = useState<'dashboard' | 'history' | 'live' | 'integrations' | 'evidence' | 'cases' | 'case-reports-list' | 'new-case' | 'workbench' | 'case-report' | 'settings' | 'quick' | 'quick-reports'>('dashboard');
-  const [quickFullReport, setQuickFullReport] = useState(false);
+  const [screen, setScreen] = useState<'dashboard' | 'live' | 'integrations' | 'evidence' | 'cases' | 'case-reports-list' | 'new-case' | 'workbench' | 'case-report' | 'settings' | 'quick' | 'quick-reports'>('dashboard');
+  const [caseHistoryLens, setCaseHistoryLens] = useState<'cases' | 'runs'>('cases');
   const [createdBanner, setCreatedBanner] = useState(false);
-  const [analysisOpen, setAnalysisOpen] = useState(true);
-  const [casesOpen, setCasesOpen] = useState(true);
+  const [reportsOpen, setReportsOpen] = useState(true);
   const [preferredTab, setPreferredTab] = useState<CaseTab>('overview');
-  const [reportMode, setReportMode] = useState<ReportMode>('inspection');
-  const [quickOpen, setQuickOpen] = useState(true);
   const [topPopover, setTopPopover] = useState<'notifications' | 'profile' | null>(null);
   const [records, setRecords] = useState<CaseRecord[]>([]);
   const [caseRecord, setCase] = useState<CaseRecord>();
@@ -3521,14 +2862,14 @@ function App() {
   const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState('');
   const [taskId, setTask] = useState('');
+  const [initialArtifactId, setInitialArtifactId] = useState('');
   const [rows, setRows] = useState<PlanRow[]>([]);
   const [planEvidenceIds, setPlanEvidenceIds] = useState<string[]>([]);
   const [layer, setLayer] = useState('Original');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad?: boolean }>();
-  const [dialog, setDialog] = useState<'new' | 'export' | 'help' | 'legacy'>();
-  const [title, setTitle] = useState('');
+  const [dialog, setDialog] = useState<'export' | 'help' | 'legacy'>();
   const [include, setInclude] = useState(false);
   const [legacy, setLegacy] = useState('');
   const [settings, setSettings] = useState<Settings>();
@@ -3542,7 +2883,12 @@ function App() {
   const [sourceResults, setSourceResults] = useState<SearchResult[]>([]);
   const [manualUrl, setManualUrl] = useState('');
   const [manualNote, setManualNote] = useState('');
+  const [credentialInspection, setCredentialInspection] = useState<{ name: string; result: SidecarCheck['result'] }>();
   const [sidecars, setSidecars] = useState<SidecarCheck[]>([]);
+  const [meetingState, setMeetingState] = useState<MeetingMonitorState>(DEFAULT_MEETING_STATE);
+  const [meetingPortInput, setMeetingPortInput] = useState('47832');
+  const [meetingTokenReveal, setMeetingTokenReveal] = useState<string | null>(null);
+  const prevMeetingPortRef = useRef(47832);
   const selectionRef = useRef({ caseId: '', evidenceId: '' });
   selectionRef.current = { caseId: caseRecord?.id || '', evidenceId };
   const [runFilter, setRunFilter] = useState('all');
@@ -3555,16 +2901,31 @@ function App() {
   const errorMessage = (error: unknown) => setMessage({ text: describeError(error), bad: true });
   const refresh = async () => { const overview = await api.overview(); setRecords(overview.cases); setRuns(overview.runs); };
   const config = async () => {
-    const [next, readiness, keys] = await Promise.all([api.settings(), api.ready(), api.configuredKeys()]);
+    const [next, readiness, keys, meeting] = await Promise.all([api.settings(), api.ready(), api.configuredKeys(), api.meetingState()]);
     setSettings(next); setProfiles(readiness); setConfiguredKeys(keys);
+    setMeetingState(meeting);
+    prevMeetingPortRef.current = meeting.port;
+    setMeetingPortInput(String(meeting.port));
   };
   async function openCase(record: CaseRecord, target: 'workbench' | 'quick' | 'case-report' = 'workbench', preferred?: string, justCreated = false, initialTab: CaseTab = 'overview') {
     setPrepared(undefined); setSourceResults([]); setCreatedBanner(justCreated); setPreferredTab(initialTab);
-    setCase(record); setSelectedCase(record.id); setEvidence(record.evidence.find(item => item.role === 'questioned')?.id || '');
-    setPlanEvidenceIds(record.evidence.filter(item => item.role === 'questioned').map(item => item.id));
-    setReference(''); setLayer('Original'); setTask(''); setRunId(preferred || ''); setScreen(target);
-    if (target === 'case-report') setCasesOpen(true);
+    setCase(record); setSelectedCase(record.id);
+    const questionedItems = record.evidence.filter(item => item.role === 'questioned');
+    const knownRun = (preferred ? runs.find(r => r.id === preferred) : undefined) || runs.find(r => r.caseId === record.id);
+    const runEvidenceId = knownRun?.tasks.find(t => questionedItems.some(q => q.id === t.evidenceId))?.evidenceId;
+    const runRefId = knownRun?.tasks.find(t => t.check === 'compare' && t.referenceId)?.referenceId || knownRun?.imageReferenceId || '';
+    const validRefId = runRefId && record.evidence.some(e => e.id === runRefId && e.role === 'reference') ? runRefId : '';
+    setEvidence(runEvidenceId || questionedItems[0]?.id || record.evidence[0]?.id || '');
+    setPlanEvidenceIds(questionedItems.map(item => item.id));
+    setReference(validRefId); setLayer('Original'); setTask(''); setInitialArtifactId(''); setRunId(preferred || ''); setScreen(target);
     const history = await api.runs(record.id);
+    const activeRun = (preferred ? history.find(r => r.id === preferred) : undefined) || history[0];
+    if (activeRun) {
+      const histEvId = activeRun.tasks.find(t => questionedItems.some(q => q.id === t.evidenceId))?.evidenceId;
+      if (histEvId && !runEvidenceId) setEvidence(histEvId);
+      const histRefId = activeRun.tasks.find(t => t.check === 'compare' && t.referenceId)?.referenceId || activeRun.imageReferenceId || '';
+      if (histRefId && !validRefId && record.evidence.some(e => e.id === histRefId && e.role === 'reference')) setReference(histRefId);
+    }
     setRuns(list => [...list.filter(item => item.caseId !== record.id || item.state !== 'running' || history.some(row => row.id === item.id)), ...history.filter(row => !list.some(item => item.id === row.id))]
       .map(item => history.find(row => row.id === item.id && row.events.length > item.events.length) || item)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
@@ -3583,9 +2944,19 @@ function App() {
     };
     const stopRun = api.onRun(remember);
     const stopHandoff = api.onHandoff(event => { void transfer(event).catch(errorMessage); });
+    const stopMeeting = api.onMeetingState(next => {
+      setMeetingState(next);
+      if (next.port !== prevMeetingPortRef.current) {
+        prevMeetingPortRef.current = next.port;
+        setMeetingPortInput(String(next.port));
+      }
+    });
     void Promise.all([refresh(), config(), api.handoff().then(event => event && transfer(event))]).catch(errorMessage);
-    return () => { stopRun(); stopHandoff(); };
+    return () => { stopRun(); stopHandoff(); stopMeeting(); };
   }, []);
+  useEffect(() => {
+    if (screen !== 'integrations') setMeetingTokenReveal(null);
+  }, [screen]);
   useEffect(() => {
     let live = true;
     setRows([]);
@@ -3600,7 +2971,7 @@ function App() {
     setPrepared(undefined);
     setSourceResults([]);
     setSidecars([]);
-    if (caseRecord && evidenceId && (screen === 'workbench' || screen === 'case-report')) void Promise.all([api.listSearches(caseRecord.id, evidenceId), api.sidecarChecks(caseRecord.id, evidenceId)]).then(([items, checks]) => { if (current) { setSourceResults(items); setSidecars(checks); } }).catch(errorMessage);
+    if (caseRecord && evidenceId && (screen === 'workbench' || screen === 'case-report' || screen === 'quick')) void Promise.all([api.listSearches(caseRecord.id, evidenceId), api.sidecarChecks(caseRecord.id, evidenceId)]).then(([items, checks]) => { if (current) { setSourceResults(items); setSidecars(checks); } }).catch(errorMessage);
     return () => { current = false; };
   }, [caseRecord?.id, evidenceId, screen]);
 
@@ -3608,7 +2979,7 @@ function App() {
     setBusy(true); setMessage(undefined);
     try { await action(); } catch (error) { errorMessage(error); } finally { setBusy(false); }
   }
-  const history = runs.filter(item => item.caseId === caseRecord?.id && (screen !== 'quick' || item.mode === 'quick'));
+  const history = runs.filter(item => item.caseId === caseRecord?.id && (screen !== 'quick' || item.mode === 'quick' || item.id === runId));
   const run = history.find(item => item.id === runId) || history[0];
   const evidence = caseRecord?.evidence.find(item => item.id === evidenceId);
   const question = caseRecord?.evidence.filter(item => item.role === 'questioned') || [];
@@ -3622,20 +2993,28 @@ function App() {
     setLayer(task.observation?.artifacts?.some(a => a.kind === 'overlay') || task.observation?.faces?.length ? 'Overlay'
       : task.observation?.artifacts?.some(a => a.kind === 'map') ? 'Diagnostic map' : 'Original');
   };
-  const running = runs.find(item => item.state === 'running');
+  const runningRuns = runs.filter(item => item.state === 'running');
+  const running = runningRuns[0];
+  const meetingLive = meetingState.status === 'connected' || meetingState.activeTargets.length > 0;
+  const liveActive = runningRuns.length > 0 || meetingLive;
+  const liveTitle = liveActive
+    ? [
+        runningRuns.length > 0 ? `${runningRuns.length} analysis ${runningRuns.length === 1 ? 'run' : 'runs'} active` : '',
+        meetingLive ? `Meeting monitor connected (${meetingState.activeTargets.length} ${meetingState.activeTargets.length === 1 ? 'target' : 'targets'})` : '',
+      ].filter(Boolean).join(' · ')
+    : 'Live Analysis';
   const quickRuns = runs.filter(item => item.mode === 'quick');
   const caseRuns = runs.filter(item => item.mode === 'case');
   const finished = run?.tasks.filter(item => !['queued', 'running'].includes(item.state)).length || 0;
-  const choices = records.filter(record => (record.title + ' ' + record.id).toLowerCase().includes(search.toLowerCase()));
   const visibleRuns = runs.filter(item => {
     if (screen === 'live') return item.state === 'running';
     const name = records.find(entry => entry.id === item.caseId)?.title || '';
     return (runFilter === 'all' || item.state === runFilter) && (name + ' ' + item.id + ' ' + item.mode).toLowerCase().includes(search.toLowerCase());
   });
-  const select = (item: Evidence) => { setEvidence(item.id); setLayer('Original'); setTask(''); };
   const close = () => setDialog(undefined);
   const newCase = () => { setScreen('new-case'); };
-  const goCases = () => { setScreen('cases'); void refresh().catch(errorMessage); };
+  const goCases = () => { setCaseHistoryLens('cases'); setScreen('cases'); void refresh().catch(errorMessage); };
+  const goRunHistory = (nextRunFilter = 'all') => { setRunFilter(nextRunFilter); setCaseHistoryLens('runs'); setScreen('cases'); void refresh().catch(errorMessage); };
   function add(role: Role) {
     if (!caseRecord) return;
     void perform(async () => {
@@ -3656,31 +3035,38 @@ function App() {
 
   return <div className="app"><a className="skip-link" href="#main-content">Skip to content</a>
     <aside className="rail" aria-label="Navigation">
-      <button className="logo-button" aria-label="KalDrishti cases" onClick={goCases}><Emblem /><span className="rail-brand">KalDrishti<small>Digital Forensics Platform</small></span></button>
+      <button className="logo-button" aria-label="KalDrishti cases" onClick={goCases}>
+        <RailEyeMark />
+        <span className="rail-divider" aria-hidden="true" />
+        <span className="rail-brand">KalDrishti<small>Digital Forensics Platform</small></span>
+      </button>
       <nav>
-        <span className="rail-group">WORKSPACE</span>
-        <button className={screen === 'dashboard' ? 'nav active' : 'nav'} onClick={() => { setScreen('dashboard'); void refresh().catch(errorMessage); }}><LayoutDashboard size={19} /><span>Dashboard</span></button>
-        <button type="button" className={screen === 'history' || screen === 'live' ? 'nav nav-parent active-parent' : 'nav nav-parent'} aria-expanded={analysisOpen} onClick={() => setAnalysisOpen(open => !open)}><Activity size={19} /><span>Analysis</span>{analysisOpen ? <ChevronUp size={15} className="nav-chevron" /> : <ChevronDown size={15} className="nav-chevron" />}</button>
-        {analysisOpen && <>
-          <button type="button" className="nav nav-sub" onClick={newCase}><Plus size={17} /><span>New Analysis</span></button>
-          <button className={screen === 'history' ? 'nav nav-sub active' : 'nav nav-sub'} onClick={() => { setScreen('history'); void refresh().catch(errorMessage); }}><History size={18} /><span>History</span></button>
-          <button className={screen === 'live' ? 'nav nav-sub active' : 'nav nav-sub'} onClick={() => { setScreen('live'); void refresh().catch(errorMessage); }}><Radio size={18} /><span className="cap-label">Live analysis</span></button>
-        </>}
-        <button className={screen === 'integrations' ? 'nav active' : 'nav'} onClick={() => { setScreen('integrations'); void config().catch(errorMessage); }}><Plug size={19} /><span>Integrations</span></button>
-        <span className="rail-group">INVESTIGATION</span>
-        <button className={screen === 'evidence' ? 'nav active' : 'nav'} onClick={() => { setScreen('evidence'); void refresh().catch(errorMessage); }}><Database size={19} /><span>Evidence</span></button>
-        <div className={screen === 'cases' || screen === 'case-reports-list' || screen === 'workbench' || screen === 'case-report' || screen === 'new-case' ? 'nav-split active-group' : 'nav-split'}>
-          <button className={screen === 'cases' || screen === 'workbench' || screen === 'new-case' || screen === 'case-report' ? 'nav active' : 'nav'} onClick={goCases} title="Cases"><FolderOpen size={19} /><span>Cases</span></button>
-          <button type="button" className="nav-split-toggle" aria-label="Toggle Cases menu" aria-expanded={casesOpen} onClick={() => setCasesOpen(open => !open)}>{casesOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button>
-        </div>
-        {casesOpen && <button type="button" className={screen === 'case-reports-list' ? 'nav nav-sub active' : 'nav nav-sub'} onClick={() => { setScreen('case-reports-list'); void refresh().catch(errorMessage); }}><ShieldCheck size={17} /><span>Case Reports</span>{caseRuns.length > 0 && <span className="nav-badge">{caseRuns.length}</span>}</button>}
-        <div className={screen === 'quick' || screen === 'quick-reports' ? 'nav-split active-group' : 'nav-split'}>
-          <button className={screen === 'quick' ? 'nav active' : 'nav'} onClick={() => { setScreen('quick'); setCase(undefined); setEvidence(''); setQuickFullReport(false); setQuickOpen(true); }} aria-label="Quick analysis"><Zap size={19} /><span className="cap-label">Quick analysis</span></button>
-          <button type="button" className="nav-split-toggle" aria-label="Toggle Quick Analysis menu" aria-expanded={quickOpen} onClick={() => setQuickOpen(open => !open)}>{quickOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button>
-        </div>
-        {quickOpen && <button type="button" className={screen === 'quick-reports' ? 'nav nav-sub active' : 'nav nav-sub'} onClick={() => { setScreen('quick-reports'); void refresh().catch(errorMessage); }}><FileCheck size={17} /><span>Quick Reports</span>{quickRuns.length > 0 && <span className="nav-badge">{quickRuns.length}</span>}</button>}
+        <div className="rail-group"><span>WORKSPACE</span></div>
+        <button className={screen === 'dashboard' ? 'nav active' : 'nav'} onClick={() => { setScreen('dashboard'); void refresh().catch(errorMessage); }}><LayoutGrid size={17} strokeWidth={1.9} /><span>Dashboard</span></button>
+
+        <div className="rail-group"><span>ANALYSIS</span></div>
+        <button type="button" className={screen === 'new-case' ? 'nav nav-highlight active' : 'nav nav-highlight'} onClick={newCase}><Plus size={17} strokeWidth={1.9} /><span>New Analysis</span></button>
+        <button className={`${screen === 'live' ? 'nav active' : 'nav'}${liveActive ? ' nav-live-active' : ''}`} onClick={() => { setScreen('live'); void refresh().catch(errorMessage); }} aria-label="Live Analysis" title={liveTitle}><Radio size={17} strokeWidth={1.9} /><span>Live Analysis</span>{liveActive && <span className="nav-live-pill" aria-hidden="true"><span className="nav-live-dot" /><span className="nav-live-label">LIVE</span></span>}</button>
+        <button className={screen === 'quick' ? 'nav nav-highlight active' : 'nav nav-highlight'} onClick={() => { setScreen('quick'); setCase(undefined); setEvidence(''); }} aria-label="Quick analysis"><Zap size={17} strokeWidth={1.9} /><span>Quick Analysis</span></button>
+
+        <div className="rail-group"><span>INVESTIGATION</span></div>
+        <button className={screen === 'cases' || screen === 'workbench' || screen === 'case-report' ? 'nav active' : 'nav'} onClick={goCases} title="Case History"><FolderOpen size={17} strokeWidth={1.9} /><span>Case History</span></button>
+        <button className={screen === 'evidence' ? 'nav active' : 'nav'} onClick={() => { setScreen('evidence'); void refresh().catch(errorMessage); }}><Database size={17} strokeWidth={1.9} /><span>Evidence</span></button>
+        <button type="button" className={screen === 'case-reports-list' || screen === 'quick-reports' ? 'nav nav-parent active-parent' : 'nav nav-parent'} aria-expanded={reportsOpen} onClick={() => setReportsOpen(open => !open)}><FileText size={17} strokeWidth={1.9} /><span>Reports</span></button>
+        {reportsOpen && (
+          <div className="nav-tree">
+            <button type="button" className={screen === 'case-reports-list' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('case-reports-list'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Case Reports</span>{caseRuns.length > 0 && <span className="nav-badge">{caseRuns.length}</span>}</button>
+            <button type="button" className={screen === 'quick-reports' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('quick-reports'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Quick Reports</span>{quickRuns.length > 0 && <span className="nav-badge">{quickRuns.length}</span>}</button>
+          </div>
+        )}
+
+        <div className="rail-group"><span>MANAGEMENT</span></div>
+        <button className={screen === 'integrations' ? 'nav active' : 'nav'} onClick={() => { setScreen('integrations'); void config().catch(errorMessage); }}><Plug size={17} strokeWidth={1.9} /><span>Integrations</span></button>
+        <button className={screen === 'settings' ? 'nav active' : 'nav'} onClick={() => { setScreen('settings'); void config().catch(errorMessage); }} title="Settings"><SettingsIcon size={17} strokeWidth={1.9} /><span>Settings</span></button>
       </nav>
-      <div className="rail-end"><button className={screen === 'settings' ? 'nav active' : 'nav'} onClick={() => { setScreen('settings'); void config().catch(errorMessage); }} title="Settings"><Settings2 size={19} /><span>Settings</span></button><button className="nav" title="Help & Support" onClick={() => setDialog('help')}><CircleHelp size={19} /><span>Help &amp; Support</span></button></div>
+      <div className="rail-end">
+        <button className="nav" title="Help & Support" onClick={() => setDialog('help')}><CircleHelp size={17} strokeWidth={1.9} /><span>Help &amp; Support</span></button>
+      </div>
     </aside>
     <main id="main-content" onClick={() => topPopover && setTopPopover(null)}>
       <header className="topbar">
@@ -3689,24 +3075,28 @@ function App() {
           <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
           <span className="top-context">Evidence Workstation</span>
           <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
-          {(screen === 'quick' && quickFullReport) || screen === 'quick-reports' ? <>
-            <button type="button" className="crumb-btn" onClick={() => { setScreen('quick'); setQuickFullReport(false); }}>Quick Analysis</button>
+          {screen === 'quick-reports' ? <>
+            <button type="button" className="crumb-btn" onClick={() => { setScreen('quick'); }}>Quick Analysis</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
-            <strong className="crumb-current">{screen === 'quick-reports' ? 'Quick Reports' : 'Quick Screening Report'}</strong>
+            <strong className="crumb-current">Quick Reports</strong>
+          </> : screen === 'case-report' && run?.mode === 'quick' ? <>
+            <button type="button" className="crumb-btn" onClick={() => { setScreen('quick'); }}>Quick Analysis</button>
+            <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
+            <strong className="crumb-current">Quick Screening Report</strong>
           </> : screen === 'new-case' ? <>
-            <button type="button" className="crumb-btn" onClick={goCases}>Cases</button>
+            <button type="button" className="crumb-btn" onClick={goCases}>Case History</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
             <strong className="crumb-current">New Case</strong>
           </> : screen === 'case-reports-list' ? <>
-            <button type="button" className="crumb-btn" onClick={goCases}>Cases</button>
+            <button type="button" className="crumb-btn" onClick={goCases}>Case History</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
             <strong className="crumb-current">Case Reports</strong>
           </> : screen === 'workbench' && caseRecord ? <>
-            <button type="button" className="crumb-btn" onClick={goCases}>Cases</button>
+            <button type="button" className="crumb-btn" onClick={goCases}>Case History</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
             <strong className="crumb-current">{caseRecord.code || caseRecord.title}</strong>
           </> : screen === 'case-report' && caseRecord ? <>
-            <button type="button" className="crumb-btn" onClick={goCases}>Cases</button>
+            <button type="button" className="crumb-btn" onClick={goCases}>Case History</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
             <button type="button" className="crumb-btn" onClick={() => { setPreferredTab('overview'); setScreen('workbench'); }}>{caseRecord.code || caseRecord.title}</button>
             <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />
@@ -3722,10 +3112,10 @@ function App() {
               {runs.some(r => r.state === 'running') && <span className="bell-dot" aria-hidden="true" />}
             </button>
             {topPopover === 'notifications' && <div className="top-popover" role="dialog" aria-label="Notifications">
-              <div className="top-popover-head"><b>Recent Activity</b><button type="button" className="text-button" onClick={() => { setTopPopover(null); setScreen('history'); }}>View all</button></div>
+              <div className="top-popover-head"><b>Recent Activity</b><button type="button" className="text-button" onClick={() => { setTopPopover(null); goRunHistory(); }}>View all</button></div>
               {runs.length ? runs.slice(0, 4).map(item => {
                 const record = records.find(entry => entry.id === item.caseId);
-                return <button type="button" key={item.id} className="top-popover-row" disabled={!record} onClick={() => { setTopPopover(null); if (record) void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id)); }}>
+                return <button type="button" key={item.id} className="top-popover-row" disabled={!record} onClick={() => { setTopPopover(null); if (record) void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id, false, item.state === 'running' ? 'analysis' : 'findings')); }}>
                   <span><b>{record?.title || short(item.caseId)}</b><small>{dates.format(new Date(item.createdAt))}</small></span>
                   <Status value={item.state} />
                 </button>;
@@ -3753,41 +3143,51 @@ function App() {
         onNewCase={newCase}
         onQuick={() => void perform(launchQuick)}
         onOpenCase={record => void perform(() => openCase(record))}
-        onOpenRun={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id))}
-        onNavigate={target => { setScreen(target); void refresh().catch(errorMessage); }}
-        onExportLatest={(record, item) => void perform(async () => { await openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id); setInclude(false); setDialog('export'); })}
+        onOpenRun={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id, false, item.state === 'running' ? 'analysis' : 'findings'))}
+        onNavigate={target => {
+          if (target === 'runs') { goRunHistory('all'); return; }
+          if (target === 'runs-finished') { goRunHistory('finished'); return; }
+          if (target === 'cases') { goCases(); return; }
+          setScreen(target);
+          void refresh().catch(errorMessage);
+        }}
+        onExportLatest={(record, item) => void perform(async () => { await openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id, false, 'findings'); setInclude(false); setDialog('export'); })}
         onOpenLegacy={() => void perform(async () => { const report = await api.openLegacy(); if (report) { setLegacy(report); setDialog('legacy'); } })}
-      />}
-      {screen === 'history' && <HistoryView
-        runs={runs}
-        records={records}
-        search={search}
-        setSearch={setSearch}
-        runFilter={runFilter}
-        setRunFilter={setRunFilter}
-        onOpen={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id))}
-        onCancel={item => void perform(async () => { await api.cancel(item.caseId, item.id); })}
       />}
       {screen === 'live' && <LiveView
         runs={visibleRuns}
         records={records}
         settings={settings}
-        onOpen={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id))}
+        onOpen={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id, false, item.state === 'running' ? 'analysis' : 'findings'))}
         onCancel={item => void perform(async () => { await api.cancel(item.caseId, item.id); })}
         onQuick={() => void perform(launchQuick)}
         onCases={goCases}
+        onSavedAlert={refresh}
+        onNotify={setMessage}
+        onOpenIntegrations={() => { setScreen('integrations'); void config().catch(errorMessage); }}
       />}
       {screen === 'evidence' && <EvidenceView
         records={records}
         search={search}
         setSearch={setSearch}
-        onSelectEvidence={(record, item) => void perform(async () => { await openCase(record); setEvidence(item.id); if (item.role === 'reference') setReference(item.id); })}
+        onSelectEvidence={(record, item) => void perform(async () => {
+          await openCase(record, 'workbench', undefined, false, 'evidence');
+          if (item.role === 'reference') {
+            setReference(item.id);
+          } else {
+            setEvidence(item.id);
+          }
+        })}
       />}
-      {screen === 'cases' && <CasesView
+      {screen === 'cases' && <CaseHistoryView
         records={records}
         runs={runs}
+        lens={caseHistoryLens}
+        setLens={setCaseHistoryLens}
         search={search}
         setSearch={setSearch}
+        runFilter={runFilter}
+        setRunFilter={setRunFilter}
         busy={busy}
         onNewCase={newCase}
         onVerifyLegacy={() => void perform(async () => { const report = await api.openLegacy(); if (report) { setLegacy(report); setDialog('legacy'); } })}
@@ -3801,6 +3201,8 @@ function App() {
           }
         })}
         onOpenCase={record => void perform(() => openCase(record))}
+        onOpenRun={(record, item) => void perform(() => openCase(record, item.mode === 'quick' ? 'quick' : 'workbench', item.id, false, item.state === 'running' ? 'analysis' : 'findings'))}
+        onCancelRun={item => void perform(async () => { await api.cancel(item.caseId, item.id); })}
         onUpdateMeta={(caseId, patch) => perform(async () => {
           const updated = await api.updateCaseMeta(caseId, patch);
           setRecords(list => list.map(item => item.id === updated.id ? updated : item));
@@ -3856,7 +3258,8 @@ function App() {
         referenceId={referenceId}
         setReferenceId={setReference}
         activeTask={active}
-        setTaskId={setTask}
+        setTaskId={id => { setTask(id); setInitialArtifactId(''); }}
+        initialArtifactId={initialArtifactId}
         layer={layer}
         setLayer={setLayer}
         rows={rows.filter(row => row.evidenceId === evidenceId)}
@@ -3880,30 +3283,25 @@ function App() {
         onDismissCreatedBanner={() => setCreatedBanner(false)}
         onGoCases={goCases}
         onAddEvidence={role => add(role)}
-        onStartRun={evidenceIds => perform(async () => {
-          const next = await api.start(caseRecord.id, referenceId || undefined, evidenceIds);
+        onStartRun={(evidenceIds, options, overrideReferenceId) => perform(async () => {
+          const targetRefId = overrideReferenceId ?? (referenceId || undefined);
+          if (overrideReferenceId && overrideReferenceId !== referenceId) setReference(overrideReferenceId);
+          const next = await api.start(caseRecord.id, targetRefId, evidenceIds, { ...options, previousRunId: run?.mode === 'quick' ? run.id : run?.imageOptions?.previousRunId });
           remember(next);
           setRunId(next.id);
           setTask('');
+          setInitialArtifactId('');
         })}
         onCancelRun={(cId, rId) => perform(async () => { await api.cancel(cId, rId); })}
         onResumeRun={(cId, rId) => perform(async () => { remember(await api.resume(cId, rId)); })}
         onExportDialog={() => { setInclude(false); setDialog('export'); }}
         onOpenFullReport={runItem => {
           setRunId(runItem.id);
-          if (runItem.mode === 'quick') {
-            setQuickFullReport(true);
-            setQuickOpen(true);
-            setScreen('quick');
-          } else {
-            setQuickFullReport(false);
-            setCasesOpen(true);
-            setReportMode('inspection');
-            setScreen('case-report');
-          }
+          setScreen('case-report');
         }}
         onOpenLegacyRun={() => void perform(async () => { const report = await api.openLegacy(); if (report) { setLegacy(report); setDialog('legacy'); } })}
         onReviewTask={(tId, note) => perform(async () => { if (run) remember(await api.review(caseRecord.id, run.id, tId, note)); })}
+        onRunUpdated={remember}
         onAddCaseNote={(text, link) => perform(async () => {
           const updated = await api.addCaseNote(caseRecord.id, text, undefined, link);
           setCase(updated);
@@ -3958,21 +3356,45 @@ function App() {
           profiles={profiles}
           evidenceId={evidenceId}
           setEvidenceId={setEvidence}
-          referenceId={referenceId}
-          setReferenceId={setReference}
           sidecars={sidecars}
           sourceResults={sourceResults}
-          query={query}
-          setQuery={setQuery}
-          prepared={prepared}
-          manualUrl={manualUrl}
-          setManualUrl={setManualUrl}
-          manualNote={manualNote}
-          setManualNote={setManualNote}
           busy={busy}
-          initialMode={reportMode}
-          onBackToFindings={() => { setPreferredTab('findings'); setScreen('workbench'); }}
-          onAddEvidence={role => add(role)}
+          onBackToFindings={() => {
+            if (run?.mode === 'quick') {
+              setScreen('quick');
+            } else {
+              setPreferredTab('findings');
+              setScreen('workbench');
+            }
+          }}
+          onInspectEvidence={(evId, tId, artId) => {
+            const targetEv = caseRecord.evidence.find(item => item.id === evId);
+            if (targetEv?.role === 'reference') {
+              const questionedItem = caseRecord.evidence.find(item => item.role === 'questioned');
+              setReference(evId);
+              if (questionedItem) setEvidence(questionedItem.id);
+              const matchedCompare = run?.tasks.find(t => t.check === 'compare' && t.referenceId === evId && (!questionedItem || t.evidenceId === questionedItem.id));
+              setTask(tId || matchedCompare?.id || '');
+              setInitialArtifactId(artId || '');
+              if (run?.mode === 'quick') {
+                setScreen('quick');
+              } else {
+                setPreferredTab(questionedItem ? 'findings' : 'evidence');
+                setScreen('workbench');
+              }
+              return;
+            }
+            setEvidence(evId);
+            setTask(tId || '');
+            setInitialArtifactId(artId || '');
+            if (run?.mode === 'quick') {
+              setScreen('quick');
+            } else {
+              setPreferredTab('findings');
+              setScreen('workbench');
+            }
+          }}
+          onRunUpdated={remember}
           onSaveMeta={patch => perform(async () => {
             const scopedPatch: CaseMetadataInput = patch.reportDraft && run?.id
               ? {
@@ -3984,7 +3406,6 @@ function App() {
             setCase(updated);
             setRecords(list => list.map(item => item.id === updated.id ? updated : item));
           })}
-          onReviewTask={(tId, note) => perform(async () => { if (run) remember(await api.review(caseRecord.id, run.id, tId, note)); })}
           onAddCaseNote={text => perform(async () => {
             const updated = await api.addCaseNote(caseRecord.id, text);
             setCase(updated);
@@ -3996,65 +3417,93 @@ function App() {
             const check = await api.validateSidecar(caseRecord.id, evidence.id);
             if (check && selectionRef.current.caseId === caseRecord.id && selectionRef.current.evidenceId === evidence.id) setSidecars(items => [check, ...items]);
           })}
-          onPrepareSearch={(kind, options) => perform(async () => {
-            if (!evidence) return;
-            setPrepared(await api.prepareSearch(caseRecord.id, evidence.id, kind, kind === 'image' ? '' : query, options));
-          })}
-          onSubmitSearch={id => perform(async () => {
-            const res = await api.submitSearch(id);
-            setPrepared(undefined);
-            if (selectionRef.current.caseId === caseRecord.id) setSourceResults(items => [res, ...items]);
-          })}
-          onCancelSearch={async id => { void api.cancelSearch(id).catch(errorMessage); setPrepared(undefined); }}
-          onOpenSource={url => perform(() => api.openSource(url))}
-          onAddManualSource={() => perform(async () => {
-            if (!evidence) return;
-            const res = await api.addSource(caseRecord.id, evidence.id, manualUrl, manualNote);
-            setSourceResults(items => [res, ...items]);
-            setManualUrl('');
-            setManualNote('');
-          })}
-          onLinkSource={(sId, url) => perform(async () => {
-            if (!evidence) return;
-            const comparison = run?.tasks.find(task => task.check === 'compare' && task.evidenceId === evidence.id && task.referenceId === referenceId && task.state === 'completed');
-            const updated = await api.linkSource(caseRecord.id, evidence.id, sId, url, referenceId, comparison?.id);
-            setSourceResults(items => items.map(item => item.id === updated.id ? updated : item));
-          })}
           onNotify={(text, bad) => setMessage({ text, bad })}
         />;
       })()}
-      {screen === 'quick' && <QuickAnalysisView
+      {screen === 'quick' && <ExaminationWorkspaceView
+        api={api}
         caseRecord={caseRecord}
         run={run}
         evidence={evidence}
         tasks={tasks}
+        references={references}
+        reference={reference}
+        setReferenceId={setReference}
         active={active}
         credential={credential}
-        layer={layer}
-        setLayer={setLayer}
-        profiles={profiles}
+        sidecars={sidecars}
+        sourceResults={sourceResults}
+        query={query}
+        setQuery={setQuery}
+        prepared={prepared}
+        manualUrl={manualUrl}
+        setManualUrl={setManualUrl}
+        manualNote={manualNote}
+        setManualNote={setManualNote}
         busy={busy}
         running={!!running}
-        fullReport={quickFullReport}
-        setFullReport={setQuickFullReport}
         quickRuns={quickRuns}
         records={records}
-        onChooseFile={() => void perform(async () => { setQuickFullReport(false); await launchQuick(); })}
+        initialArtifactId={initialArtifactId}
+        onChooseFile={() => void perform(async () => { await launchQuick(); })}
         onRerun={() => void perform(async () => {
-          if (caseRecord && run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted', 'unavailable'].includes(t.state))) {
+          if (caseRecord && run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted'].includes(t.state))) {
             remember(await api.resume(caseRecord.id, run.id));
           } else {
             await launchQuick();
           }
         })}
         onCancel={() => { if (caseRecord && run) void perform(async () => { await api.cancel(caseRecord.id, run.id); }); }}
-        onOpenCase={() => { if (caseRecord && run) void perform(() => openCase(caseRecord, 'workbench', run.id)); }}
+        onOpenCase={() => { if (caseRecord && run) void perform(() => openCase(caseRecord, 'workbench', run.id, false, evidence && (evidence.mediaKind === 'audio' || evidence.mediaKind === 'image' || /^(jpe?g|png|webp)$/i.test(evidence.format)) ? 'findings' : 'overview')); }}
+        onOpenReport={(record, item) => {
+          void perform(() => openCase(record, 'case-report', item.id));
+        }}
         onExport={() => { setInclude(false); setDialog('export'); }}
-        onSelectTask={chooseFinding}
-        onNote={async (id, note) => { if (caseRecord && run) await perform(async () => { remember(await api.review(caseRecord.id, run.id, id, note)); }); }}
-        onOpenQuickResult={(record, item) => void perform(async () => { setQuickFullReport(false); await openCase(record, 'quick', item.id); })}
-        onViewQuickReport={(record, item) => void perform(async () => { setQuickFullReport(true); await openCase(record, 'quick', item.id); })}
+        onSelectTask={task => { chooseFinding(task); setInitialArtifactId(''); }}
+        onRunUpdated={remember}
+        onAddReference={() => add('reference')}
+        onAnalyzeWithReference={refId => void perform(async () => {
+          if (!caseRecord || !evidence) return;
+          const targetRefId = refId || referenceId || undefined;
+          if (targetRefId && targetRefId !== referenceId) setReference(targetRefId);
+          const next = await api.start(caseRecord.id, targetRefId, [evidence.id], { previousRunId: run?.id });
+          remember(next);
+          setRunId(next.id);
+          setTask('');
+          setInitialArtifactId('');
+        })}
+        onValidateSidecar={() => perform(async () => {
+          if (!caseRecord || !evidence) return;
+          const check = await api.validateSidecar(caseRecord.id, evidence.id);
+          if (check && selectionRef.current.caseId === caseRecord.id && selectionRef.current.evidenceId === evidence.id) setSidecars(items => [check, ...items]);
+        })}
+        onPrepareSearch={(kind, options) => perform(async () => {
+          if (!caseRecord || !evidence) return;
+          setPrepared(await api.prepareSearch(caseRecord.id, evidence.id, kind, kind === 'image' ? '' : query, options));
+        })}
+        onSubmitSearch={id => perform(async () => {
+          const res = await api.submitSearch(id);
+          setPrepared(undefined);
+          if (selectionRef.current.caseId === caseRecord?.id) setSourceResults(items => [res, ...items]);
+        })}
+        onCancelSearch={async id => { void api.cancelSearch(id).catch(errorMessage); setPrepared(undefined); }}
+        onOpenSource={url => perform(() => api.openSource(url))}
+        onAddManualSource={() => perform(async () => {
+          if (!caseRecord || !evidence) return;
+          const res = await api.addSource(caseRecord.id, evidence.id, manualUrl, manualNote);
+          setSourceResults(items => [res, ...items]);
+          setManualUrl('');
+          setManualNote('');
+        })}
+        onLinkSource={(sId, url) => perform(async () => {
+          if (!caseRecord || !evidence) return;
+          const comparison = run?.tasks.find(task => task.check === 'compare' && task.evidenceId === evidence.id && task.referenceId === referenceId && task.state === 'completed');
+          const updated = await api.linkSource(caseRecord.id, evidence.id, sId, url, referenceId, comparison?.id);
+          setSourceResults(items => items.map(item => item.id === updated.id ? updated : item));
+        })}
+        onOpenQuickResult={(record, item) => void perform(async () => { await openCase(record, 'quick', item.id); })}
         onViewAllReports={() => { setScreen('quick-reports'); void refresh().catch(errorMessage); }}
+        onNotify={setMessage}
       />}
       {screen === 'case-reports-list' && <CaseReportsView
         runs={caseRuns}
@@ -4063,16 +3512,16 @@ function App() {
         running={!!running}
         onNewCase={newCase}
         onOpenFindings={(record, item) => void perform(() => openCase(record, 'workbench', item.id, false, 'findings'))}
-        onViewReport={(record, item, nextMode) => { setReportMode(nextMode); void perform(() => openCase(record, 'case-report', item.id)); }}
+        onViewReport={(record, item) => { void perform(() => openCase(record, 'case-report', item.id)); }}
       />}
       {screen === 'quick-reports' && <QuickReportsView
         runs={runs}
         records={records}
         busy={busy}
         running={!!running}
-        onNewQuick={() => void perform(async () => { setQuickFullReport(false); await launchQuick(); })}
-        onOpenResult={(record, item) => void perform(async () => { setQuickFullReport(false); await openCase(record, 'quick', item.id); })}
-        onViewReport={(record, item) => void perform(async () => { setQuickFullReport(true); await openCase(record, 'quick', item.id); })}
+        onNewQuick={() => void perform(async () => { await launchQuick(); })}
+        onOpenResult={(record, item) => void perform(async () => { await openCase(record, 'quick', item.id); })}
+        onViewReport={(record, item) => { void perform(() => openCase(record, 'case-report', item.id)); }}
       />}
       {(screen === 'settings' || screen === 'integrations') && <div className="page secondary-page">
         <div className="page-heading"><div><h1>{screen === 'integrations' ? 'Integrations' : 'Settings'}</h1><p>Manage local runtimes and model availability.</p></div></div>
@@ -4081,24 +3530,263 @@ function App() {
           <div className="setting-row"><div><b>Prefer GPU</b><p>Use CUDA when this model and runtime support it.</p></div><input type="checkbox" aria-label="Prefer GPU" disabled={busy || !!running} checked={!!settings?.useGpu} onChange={event => { const checked = event.target.checked; void perform(async () => setSettings(await api.setGpu(checked))); }} /></div>
           <div className="setting-row"><div><b>Workspace storage</b><p>{settings?.storage}</p></div></div>
         </section>
-        <section className="panel settings-card"><h2>Model library</h2><p>{profiles.filter(p => p.available).length} of {profiles.length} checkpoint profiles present. Quick runs Smaug + SwinV2. Forensic Analysis runs the full applicable pipeline.</p><div className="setting-row"><div><b>Manifest</b><p>{settings?.packPath || 'No library configured'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('pack'); await config(); })}>Choose manifest</button></div>
+        <section className="panel settings-card"><h2>Model library</h2><p>{profiles.filter(p => p.available).length} of {profiles.length} local analysis profiles present. Quick screening uses Smaug + SwinV2 for images and Pella v2 for speech. Forensic Analysis runs the applicable checks.</p><div className="setting-row"><div><b>Manifest</b><p>{settings?.packPath || 'No library configured'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('pack'); await config(); })}>Choose manifest</button></div>
           <div className="model-inventory">{profiles.map(profile => <div className="setting-row" key={profile.check}><div><b>{profile.name}</b><p>{techniques[profile.check].scope} · {techniques[profile.check].method}</p>{profile.reason && <p>{profile.reason}</p>}</div><span className={'status ' + (profile.available ? 'status-completed' : 'status-unavailable')}><i />{profile.available ? 'Files present' : 'Unavailable'}</span></div>)}</div>
           <h3>Combined techniques</h3><div className="setting-row"><div><b>W4 · Smaug + SwinV2</b><p>Quick and forensic. Weighted synthetic-image screening using both model outputs.</p></div></div>
           <div className="setting-row"><div><b>W1 · Forensic / semantic cross-check</b><p>Forensic. Combines SwinV2, Detectra, Community Forensics and dima806 ViT.</p></div></div>
           <div className="setting-row"><div><b>Physical and robustness diagnostics</b><p>Forensic. SwinV2 JPEG-75 sensitivity, local residual, 2D spectrum and JPEG recompression maps.</p></div></div>
         </section>
-        {screen === 'integrations' && <><section className="panel settings-card"><h2>Content Credentials</h2><div className="setting-row"><div><b>Trust anchors</b><p>{settings?.trustAnchors || 'SDK default trust policy'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('trust'); await config(); })}>Choose PEM file</button></div><p>Validation is offline. A trust list determines which signers are recognized.</p></section><section className="panel settings-card"><h2>Online search providers</h2><p>Provider keys are stored using Windows secure storage and never leave the main process.</p><div className="setting-row"><label>Provider <select value={provider} onChange={event => setProvider(event.target.value as SearchProvider)}><option value="serper">Serper · Web &amp; News (Primary){configuredKeys.serper ? ' · Configured' : ''}</option><option value="brave">Brave Search · Web{configuredKeys.brave ? ' · Configured' : ''}</option><option value="google">Google Cloud Vision · Image{configuredKeys.google ? ' · Configured' : ''}</option></select></label><input type="password" aria-label="Provider API key" placeholder="API key" value={providerKey} onChange={event => setProviderKey(event.target.value)} /><button className="secondary small" disabled={!providerKey || busy} onClick={() => void perform(async () => { await api.saveKey(provider, providerKey); setProviderKey(''); await config(); setMessage({ text: 'Provider key saved securely.' }); })}>Save key</button></div><p>Configured: Serper ({configuredKeys.serper ? 'Saved' : 'Not set'}) · Brave ({configuredKeys.brave ? 'Saved' : 'Not set'}) · Google Vision ({configuredKeys.google ? 'Saved' : 'Not set'}). Requests are sent only after you review and submit them in a case.</p></section></>}
+        {screen === 'integrations' && <><section className="panel settings-card"><h2>Content Credentials</h2><div className="setting-row"><div><b>Trust anchors</b><p>{settings?.trustAnchors || 'Official C2PA and separately labeled legacy trust lists'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('trust'); await config(); })}>Choose PEM file</button></div><p>Inspect original media or pair it with a local .c2pa sidecar. Offline verification reports the file binding, signer trust, and attribution separately.</p>
+          <div className="actions">
+            <button type="button" className="primary small" disabled={busy} onClick={() => void perform(async () => {
+              const result = await api.inspectCredentialsFile(false);
+              if (result) setCredentialInspection(result);
+            })}>Inspect file credentials</button>
+            <button type="button" className="secondary small" disabled={busy} onClick={() => void perform(async () => {
+              const result = await api.inspectCredentialsFile(true);
+              if (result) setCredentialInspection(result);
+            })}>Inspect file with sidecar</button>
+          </div>
+          {credentialInspection && <section className="credential-details" aria-label="File credential result">
+            <h3>{credentialInspection.name}</h3><p>{credentialInspection.result.summary}</p>
+            <CredentialDetails value={credentialInspection.result} />
+          </section>}
+        </section><section className="panel settings-card"><h2>Online search providers</h2><p>Provider keys are stored using Windows secure storage and never leave the main process.</p><div className="setting-row"><label>Provider <select value={provider} onChange={event => setProvider(event.target.value as SearchProvider)}><option value="serper">Serper · Web &amp; News (Primary){configuredKeys.serper ? ' · Configured' : ''}</option><option value="brave">Brave Search · Web{configuredKeys.brave ? ' · Configured' : ''}</option><option value="google">Google Cloud Vision · Image{configuredKeys.google ? ' · Configured' : ''}</option></select></label><input type="password" aria-label="Provider API key" placeholder="API key" value={providerKey} onChange={event => setProviderKey(event.target.value)} /><button className="secondary small" disabled={!providerKey || busy} onClick={() => void perform(async () => { await api.saveKey(provider, providerKey); setProviderKey(''); await config(); setMessage({ text: 'Provider key saved securely.' }); })}>Save key</button></div><p>Configured: Serper ({configuredKeys.serper ? 'Saved' : 'Not set'}) · Brave ({configuredKeys.brave ? 'Saved' : 'Not set'}) · Google Vision ({configuredKeys.google ? 'Saved' : 'Not set'}). Requests are sent only after you review and submit them in a case.</p></section>
+        {(() => {
+          const parsedPort = Number(meetingPortInput);
+          const portValid = Number.isInteger(parsedPort) && parsedPort >= 1024 && parsedPort <= 65535;
+          const bridgeEnabled = Boolean(meetingState.config?.enabled ?? meetingState.status !== 'stopped');
+          const sensitivityValue: MeetingSensitivity = meetingState.config?.sensitivity || meetingState.sensitivity || 'balanced';
+          const defaultCaseValue = meetingState.config?.defaultCaseId || '';
+          const badgeLabel = formatMeetingBridgeBadge(meetingState);
+          return <section className="panel settings-card" aria-label="Browser Meeting Monitor">
+            <div className="meeting-settings-head">
+              <h2>Browser Meeting Monitor</h2>
+              <span className={`meeting-bridge-badge status-${meetingState.status}`}>{badgeLabel}</span>
+            </div>
+            <p>Connect the local Chromium browser extension over loopback WebSocket (<code>127.0.0.1</code>) for real-time meeting video triage without background recording.</p>
+
+            <div className="setting-row">
+              <div>
+                <b>Enable local bridge</b>
+                <p>Disabled by default. Binds only to 127.0.0.1 using bearer-token authentication.</p>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Enable Browser Meeting Monitor"
+                disabled={busy}
+                checked={bridgeEnabled}
+                onChange={event => {
+                  const enabled = event.target.checked;
+                  if (enabled && !portValid) {
+                    setMessage({ text: 'Meeting bridge port must be an integer between 1024 and 65535.', bad: true });
+                    return;
+                  }
+                  void perform(async () => {
+                    const res = await api.setMeetingBridge(enabled, enabled ? parsedPort : undefined);
+                    setMeetingState(res.state);
+                    setMeetingPortInput(String(res.state.port));
+                    setMeetingTokenReveal(enabled && res.token ? res.token : null);
+                  });
+                }}
+              />
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Loopback port (1024–65535)</b>
+                <p>Default port 47832. Changing the port restarts the active bridge if running.</p>
+              </div>
+              <div className="meeting-port-controls">
+                <input
+                  type="number"
+                  min={1024}
+                  max={65535}
+                  step={1}
+                  aria-label="Meeting bridge port"
+                  value={meetingPortInput}
+                  disabled={busy}
+                  onChange={event => setMeetingPortInput(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="secondary small"
+                  disabled={busy || !portValid || parsedPort === meetingState.port}
+                  onClick={() => void perform(async () => {
+                    await api.setMeetingConfig({ port: parsedPort });
+                    const next = await api.meetingState();
+                    setMeetingState(next);
+                    setMeetingPortInput(String(next.port));
+                    setMessage({ text: `Meeting bridge port set to ${next.port}.` });
+                  })}
+                >Apply port</button>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Active monitored targets</b>
+                <p>{meetingState.activeTargets.length > 0 ? meetingState.activeTargets.map(t => `${t.participantLabel} (${meetingPlatformLabel(t.platform)})`).join(' · ') : 'No browser video tiles connected.'}</p>
+              </div>
+              <span className="count">{meetingState.activeTargets.length} / 3</span>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Triage sensitivity</b>
+                <p>Adjusts alert thresholds and smoothing windows for live meeting frames.</p>
+              </div>
+              <select
+                aria-label="Meeting triage sensitivity"
+                disabled={busy}
+                value={sensitivityValue}
+                onChange={event => {
+                  const nextSensitivity = event.target.value as MeetingSensitivity;
+                  void perform(async () => {
+                    await api.setMeetingConfig({ sensitivity: nextSensitivity });
+                    setMeetingState(await api.meetingState());
+                  });
+                }}
+              >
+                <option value="conservative">Conservative</option>
+                <option value="balanced">Balanced</option>
+                <option value="strict">Strict</option>
+              </select>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Default case (optional)</b>
+                <p>Pre-selects a destination case when saving meeting alert frames.</p>
+              </div>
+              <select
+                aria-label="Default case for saved meeting alerts"
+                disabled={busy}
+                value={defaultCaseValue}
+                onChange={event => {
+                  const nextCaseId = event.target.value;
+                  void perform(async () => {
+                    await api.setMeetingConfig({ defaultCaseId: nextCaseId || '' });
+                    setMeetingState(await api.meetingState());
+                  });
+                }}
+              >
+                <option value="">Select per alert (none)</option>
+                {records.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Execution provider</b>
+                <p>Active worker provider: <code>{meetingState.status === 'stopped' ? 'Stopped' : meetingState.provider || 'Stopped'}</code></p>
+                {meetingState.degraded && (
+                  <p className="meeting-degraded-text">Degraded mode active: GPU execution provider unavailable; running on CPU fallback.</p>
+                )}
+                {meetingState.note && <p className="meeting-note-text">{meetingState.note}</p>}
+              </div>
+              <span className={`qa-pill tone-${meetingState.degraded ? 'amber' : meetingState.status === 'stopped' ? 'slate' : 'green'}`}>
+                {meetingState.status === 'stopped' ? 'Stopped' : meetingState.degraded ? 'CPU Fallback' : meetingState.provider || 'Stopped'}
+              </span>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <b>Extension pairing token</b>
+                <p>{meetingState.hasToken ? 'An encrypted pairing token is stored in Windows secure storage.' : 'No pairing token configured yet.'}</p>
+              </div>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="primary small"
+                  disabled={busy}
+                  onClick={() => void perform(async () => {
+                    const res = await api.rotateMeetingToken();
+                    setMeetingState(res.state);
+                    setMeetingTokenReveal(res.token);
+                  })}
+                >Generate / Rotate Token</button>
+                <button
+                  type="button"
+                  className="secondary small"
+                  disabled={busy || (!meetingState.hasToken && meetingState.status === 'stopped')}
+                  onClick={() => void perform(async () => {
+                    const next = await api.revokeMeetingBridge();
+                    setMeetingTokenReveal(null);
+                    setMeetingState(next);
+                    setMessage({ text: 'Extension pairing revoked and bridge stopped.' });
+                  })}
+                >Revoke Extension</button>
+              </div>
+            </div>
+
+            {meetingTokenReveal && (
+              <div className="meeting-token-banner" role="status" aria-label="One-time pairing token">
+                <div>
+                  <b>One-time pairing token</b>
+                  <p>Copy this token into the browser extension now. It will be cleared from view once copied or dismissed.</p>
+                  <code>{meetingTokenReveal}</code>
+                </div>
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="primary small"
+                    onClick={() => void (async () => {
+                      if (!navigator.clipboard?.writeText) {
+                        setMessage({ text: 'Clipboard unavailable; copy the pairing token manually from the banner.', bad: true });
+                        return;
+                      }
+                      try {
+                        await navigator.clipboard.writeText(meetingTokenReveal);
+                        setMeetingTokenReveal(null);
+                        setMessage({ text: 'Pairing token copied to clipboard.' });
+                      } catch {
+                        setMessage({ text: 'Could not write to clipboard; copy the pairing token manually from the banner.', bad: true });
+                      }
+                    })()}
+                  ><Copy size={14} aria-hidden="true" /> Copy token</button>
+                  <button
+                    type="button"
+                    className="secondary small"
+                    onClick={() => setMeetingTokenReveal(null)}
+                  >Dismiss</button>
+                </div>
+              </div>
+            )}
+          </section>;
+        })()}
+        </>}
       </div>}
     </main>
-    {dialog === 'new' && <Dialog title="New case" close={close}><form onSubmit={event => { event.preventDefault(); void perform(async () => { const next = await api.create(title); close(); await openCase(next); await refresh(); }); }}>
-      <label htmlFor="case-title">Case title</label><input autoFocus id="case-title" value={title} onChange={event => setTitle(event.target.value)} maxLength={140} placeholder="e.g. Source photo review" required />
-      <footer><button type="button" className="secondary" onClick={close}>Cancel</button><button className="primary" disabled={busy || !title.trim()} type="submit">Create case <ArrowRight size={16} /></button></footer>
-    </form></Dialog>}
     {dialog === 'export' && caseRecord && run && <Dialog title="Export report" close={close}><p>The package contains an HTML report, structured JSON and a SHA-256 manifest.</p><label className="check-label"><input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)} /> Include evidence images, visualizations, case title and examiner notes</label>
       <footer><button className="secondary" onClick={close}>Cancel</button><button className="primary" disabled={busy} onClick={() => void perform(async () => { const folder = await api.exportRun(caseRecord.id, run.id, include); if (folder) { close(); setMessage({ text: 'Verified report saved to ' + folder }); } })}>Choose export folder <ArrowRight size={16} /></button></footer></Dialog>}
-    {dialog === 'help' && <Dialog title="About this workspace" close={close}><p>Use Quick analysis to screen one image. Open a case to add evidence, select a reference, inspect individual findings, and export a verified package.</p><p>An integrity match confirms that copies have identical bytes. Model scores and visualizations are investigation aids. Review each check’s coverage and limits.</p><footer><button className="primary" onClick={close}>Done</button></footer></Dialog>}
+    {dialog === 'help' && <Dialog title="About this workspace" close={close}><p>Use Quick analysis to screen an image or speech recording. Open a case to add evidence, select a reference, inspect individual findings, and export a verified package.</p><p>An integrity match confirms that copies have identical bytes. Model scores and visualizations are investigation aids. Review each check’s coverage and limits.</p><footer><button className="primary" onClick={close}>Done</button></footer></Dialog>}
     {dialog === 'legacy' && <Dialog title="Verified report package" close={close}><p className="verified"><BadgeCheck size={18} /> Files match the package manifest.</p><pre className="legacy-json">{legacy}</pre><footer><button className="primary" onClick={close}>Done</button></footer></Dialog>}
   </div>;
 }
 
-createRoot(document.getElementById('root')!).render(api ? <App /> : <div className="startup-error"><h1>Open KalDrishti Desktop</h1><p>The local workspace is available inside the installed application.</p></div>);
+function AppWithIntro() {
+  const [showIntro, setShowIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    if (!showIntro) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowIntro(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const fallback = window.setTimeout(() => setShowIntro(false), 15000);
+    return () => { window.removeEventListener('keydown', onKeyDown); window.clearTimeout(fallback); };
+  }, [showIntro]);
+
+  return <>
+    <App />
+    {showIntro && <div className="opening-intro" role="dialog" aria-label="KalDrishti opening intro" aria-modal="true">
+      <video autoPlay muted playsInline onEnded={() => setShowIntro(false)} onError={() => setShowIntro(false)}>
+        <source src="./brand/opening-intro.webm" type="video/webm" />
+      </video>
+      <button type="button" className="opening-intro-skip" onClick={() => setShowIntro(false)} autoFocus>Skip intro <span>Esc</span></button>
+    </div>}
+  </>;
+}
+
+createRoot(document.getElementById('root')!).render(api ? <AppWithIntro /> : <div className="startup-error"><h1>Open KalDrishti Desktop</h1><p>The local workspace is available inside the installed application.</p></div>);
+

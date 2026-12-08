@@ -1,0 +1,433 @@
+/* Quick Results, Shared Case Findings, Desktop Navigation & History Layout Fixes */
+
+.ew-page {
+  max-width: 1540px;
+  display: grid;
+  gap: 16px;
+}
+
+.ew-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ew-hero .hero-title-group {
+  min-width: 0;
+}
+
+.ew-hero p {
+  overflow-wrap: anywhere;
+}
+
+.ew-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Assessment Banner */
+.ew-assessment-banner,
+.cw-assessment-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid #d5e1eb;
+  background: #ffffff;
+}
+
+.ew-assessment-banner.tone-slate,
+.cw-assessment-banner.tone-slate {
+  background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);
+  border-color: #cbd5e1;
+}
+
+.ew-assessment-banner.tone-blue,
+.cw-assessment-banner.tone-blue {
+  background: linear-gradient(90deg, #eff6ff 0%, #f8fbff 100%);
+  border-color: #bfdbfe;
+}
+
+.ew-assessment-banner.tone-amber,
+.cw-assessment-banner.tone-amber {
+  background: linear-gradient(90deg, #fffbeb 0%, #fefce8 100%);
+  border-color: #fde68a;
+}
+
+.ew-assessment-banner.tone-rose,
+.cw-assessment-banner.tone-rose {
+  background: linear-gradient(90deg, #fef2f2 0%, #fff5f5 100%);
+  border-color: #fecaca;
+}
+
+.ew-assessment-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ew-assessment-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #edf2f7;
+  color: #33495f;
+}
+
+.ew-assessment-icon.tone-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ew-assessment-icon.tone-amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ew-assessment-icon.tone-rose {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ew-assessment-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.ew-assessment-copy small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #52677c;
+}
+
+.ew-assessment-copy strong {
+  font-size: 16px;
+  font-weight: 740;
+  color: #0f2942;
+}
+
+.ew-assessment-banner.tone-amber .ew-assessment-copy strong,
+.cw-assessment-banner.tone-amber .ew-assessment-copy strong {
+  color: #92400e;
+}
+
+.ew-assessment-banner.tone-rose .ew-assessment-copy strong,
+.cw-assessment-banner.tone-rose .ew-assessment-copy strong {
+  color: #b91c1c;
+}
+
+.ew-assessment-copy p {
+  font-size: 13px;
+  color: #475c72;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ew-assessment-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ew-stat-chip {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2eaf3;
+}
+
+.ew-stat-chip small {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #5c7084;
+  text-transform: uppercase;
+}
+
+.ew-stat-chip b {
+  font-size: 13.5px;
+  color: #0f2942;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reference Pairing Bar */
+.ew-ref-bar,
+.cw-ref-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.ew-ref-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ew-ref-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: #274059;
+}
+
+.ew-ref-controls select {
+  border: 1px solid #ccdbe7;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: #0f2942;
+  max-width: min(320px, 70vw);
+}
+
+/* Shared 2-Column Examination Grid */
+.ew-grid,
+.cw-findings-shared-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ew-main-col,
+.ew-side-col {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Preserved File / C2PA Sidecar / Source Consent Panel */
+.ew-tools-panel {
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.ew-tools-panel > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #173552;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ew-tools-body {
+  display: grid;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2eaf3;
+}
+
+.ew-tools-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ew-subcard {
+  border: 1px solid #e2eaf3;
+  border-radius: 11px;
+  padding: 12px 14px;
+  background: #fafcff;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ew-subcard h3 {
+  font-size: 13.5px;
+  color: #0f2942;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ew-media-stage {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.ew-media-stage video {
+  width: 100%;
+  max-height: 460px;
+  border-radius: 10px;
+  background: #0f172a;
+}
+
+/* Indeterminate Progress Indicator (replaces fake 55% bar) */
+.ew-progress-indeterminate {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #dbeafe;
+}
+
+.ew-progress-indeterminate > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 36%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb);
+  animation: ewIndeterminate 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes ewIndeterminate {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(190%);
+  }
+}
+
+/* Semantic Color & Filter Alignment Fixes across Desktop Views */
+.nav-badge {
+  margin-left: auto;
+  background: #e5effc;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fill-slate {
+  background: #64748b;
+}
+
+.fill-rose {
+  background: #dc2626;
+}
+
+.image-finding-icon.tone-slate {
+  background: #edf2f7;
+  color: #475569;
+}
+
+.image-finding-icon.tone-rose {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.image-finding-icon.tone-blue {
+  background: #e7f0ff;
+  color: #2563eb;
+}
+
+.type-slate {
+  background: #edf2f7;
+  color: #475569;
+}
+
+.type-amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.type-green {
+  background: #e2f7eb;
+  color: #15803d;
+}
+
+.history-table-card .table-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.ew-storage-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ew-storage-summary strong {
+  font-size: 20px;
+  color: #0f2942;
+  font-variant-numeric: tabular-nums;
+}
+
+.ew-storage-summary small {
+  font-size: 12px;
+  color: #52677c;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .ew-grid,
+  .cw-findings-shared-grid,
+  .ew-tools-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .ew-assessment-banner,
+  .cw-assessment-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ew-assessment-meta {
+    justify-content: flex-start;
+  }
+
+  .ew-stat-chip {
+    text-align: left;
+  }
+
+  .history-toolbar .toolbar-controls {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .ew-hero-actions {
+    width: 100%;
+  }
+
+  .ew-ref-controls select {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-progress-indeterminate > span {
+    animation: none;
+    width: 100%;
+    opacity: 0.65;
+  }
+}
