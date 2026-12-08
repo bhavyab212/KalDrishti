@@ -3,5 +3,5 @@
     "target": "ES2022", "module": "Node16", "moduleResolution": "Node16", "rootDir": "src",
     "outDir": "dist-main", "strict": true, "skipLibCheck": true
   },
-  "include": ["src/main.ts", "src/store.ts", "src/preload.ts", "src/contracts.ts", "src/worker-client.ts", "src/source-service.ts"]
+  "include": ["src/main.ts", "src/store.ts", "src/preload.ts", "src/contracts.ts", "src/worker-client.ts", "src/source-service.ts", "src/meeting-bridge.ts", "src/meeting-token.ts", "src/meeting-ui-helpers.ts", "src/case-history-helpers.ts"]
 }

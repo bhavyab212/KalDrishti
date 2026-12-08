@@ -8,13 +8,16 @@
     "stamp:dev": "node scripts/brand-electron.mjs",
     "prestart": "npm run stamp:dev",
     "build": "node scripts/brand-electron.mjs && tsc -p tsconfig.main.json && tsc --noEmit && vite build",
+    "build:extension": "node vite.extension.config.mjs",
     "start": "electron .",
-    "test": "npm run build && node --test tests/workspace.mjs tests/c2pa.mjs tests/source-service.mjs",
+    "test": "npm run build && npm run build:extension && node --test tests/image-routing.mjs tests/examination.mjs tests/workspace.mjs tests/c2pa.mjs tests/source-service.mjs tests/meeting-store.mjs tests/meeting-triage.mjs tests/meeting-bridge.mjs tests/meeting-ipc.mjs tests/meeting-ui.mjs tests/case-history.mjs tests/extension-adapters.mjs tests/meeting-e2e.mjs",
+    "test:meeting": "npm run build && npm run build:extension && node --test tests/meeting-store.mjs tests/meeting-triage.mjs tests/meeting-bridge.mjs tests/meeting-ipc.mjs tests/meeting-ui.mjs tests/extension-adapters.mjs tests/meeting-e2e.mjs",
     "test:desktop": "npm run build && node tests/desktop.mjs",
     "package:win": "npm run build && electron-builder --win nsis"
   },
   "dependencies": {
     "@contentauth/c2pa-node": "0.12.2",
+    "exifreader": "4.57.0",
     "lucide-react": "^0.475.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
