@@ -3,7 +3,7 @@ import { inflateSync } from 'node:zlib';
 export { GENERATOR_PROFILE_COVERAGE } from './contracts.js';
 
 const profiles = [
-  ['OpenAI GPT Image / ChatGPT', /\b(?:gpt[- _]?image(?:[- ][\d.]+)?|chatgpt(?: images?)?)\b/i],
+  ['OpenAI GPT Image / ChatGPT', /\b(?:gpt[- _]?image(?:[- ][\d.]+)?|gpt[- _]?4o|chatgpt(?: images?)?)\b/i],
   ['OpenAI DALL·E', /\bdall[- ·._]?e\b/i],
   ['Adobe Firefly', /\b(?:adobe\s+)?firefly\b/i],
   ['Google Gemini Image / Nano Banana', /\b(?:nano[- ]banana|gemini(?:[- ]\d+(?:\.\d+)?(?:[- ](?:pro|flash))?)?[- ]image)\b/i],
@@ -15,7 +15,7 @@ const profiles = [
   ['Black Forest Labs FLUX', /(?:^|[^a-z0-9])flux(?:[-_. ]?[12](?:[-_. ]?(?:dev|schnell|pro|klein|kontext|fill))?|[-_. ](?:dev|schnell|pro|klein|kontext|fill))(?=$|[^a-z0-9])/i],
 ] as const;
 
-export type GeneratorSignal = { profile: string; source: 'manifest action' | 'manifest tool' | 'PNG metadata'; level: 'trusted action claim' | 'signed untrusted action claim' | 'unverified clue' };
+export type GeneratorSignal = { profile: string; source: 'manifest action' | 'manifest tool' | 'PNG metadata' | 'Unsigned metadata'; level: 'trusted action claim' | 'signed untrusted action claim' | 'unverified clue' };
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -32,9 +32,13 @@ function match(value: string, source: GeneratorSignal['source'], level: Generato
   return profiles.filter(([, pattern]) => pattern.test(value)).map(([profile]) => ({ profile, source, level }));
 }
 
+export function metadataGeneratorSignals(software: string[]) {
+  return software.flatMap(value => match(value.replace(/_/g, ' '), 'Unsigned metadata', 'unverified clue'));
+}
+
 export function manifestGeneratorSignals(manifest: unknown, state: string, success: string[]) {
   const active = record(manifest);
-  const signature = record(active.signature_info);
+  const signature = record(active.signature_info ?? active.signatureInfo);
   const digitalSourceTypes = new Set<string>();
   const actionTypes = new Set<string>();
   const signals: GeneratorSignal[] = [];
@@ -63,7 +67,7 @@ export function manifestGeneratorSignals(manifest: unknown, state: string, succe
     signals.push(...match(name(tool), 'manifest tool', 'unverified clue'));
   }
   return {
-    signer: name(signature.common_name) || undefined,
+    signer: name(signature.common_name ?? signature.commonName) || undefined,
     issuer: name(signature.issuer) || undefined,
     signedAt: name(signature.time) || undefined,
     actionTypes: [...actionTypes],

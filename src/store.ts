@@ -1,3 +1,8 @@
+import { selectImageChecks, imageFocusOptions, imageFindingsHtml } from './image-routing.js';
+import { assessImage, imageAssessmentHtml, redactImageAssessment } from './examination.js';
+import { reviewImage } from './image-scene.js';
+import { readGpuMemory, fitsGpuPair, imageValidation } from './image-gpu.js';
+import type { ImageRunOptions, ImageRoute } from './contracts.js';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, open, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -5,12 +10,16 @@ import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import type {
   Artifact, BatchImportFailedItem, BatchImportResult, BatchImportSavedItem,
-  CaseMetadataInput, CaseNote, CaseRecord, Check, Evidence, KeyFrameInfo,
-  MediaKind, PackageImportResult, PlanRow, Role, Run, SearchResult, Settings, SidecarCheck, Task
+  CaseMetadataInput, CaseNote, CaseRecord, Check, Evidence, FindingReview, KeyFrameInfo,
+  MediaKind, MeetingAlertCategory, MeetingAlertPayload, MeetingAlertSeverity,
+  MeetingBridgeConfig, MeetingPlatform, MeetingSensitivity,
+  NormalizedBox, PackageImportResult, PlanRow, Role, Run,
+  SaveFindingReviewInput, SavedMeetingAlertRecord, SearchResult, Settings, SidecarCheck, Task
 } from './contracts.js';
 import { checkLabels } from './contracts.js';
-import { combineSynthesis, comparedFaces, evaluateCheckCompatibility, forensicChecks, models, quickChecks, techniques } from './analysis-catalog.js';
+import { checksForMedia, combineSynthesis, comparedFaces, evaluateCheckCompatibility, models, quickChecks, techniques } from './analysis-catalog.js';
 import { profileStatuses, sha256, WorkerClient, type WorkerReply } from './worker-client.js';
+import { credentialRows } from './credential-attribution.js';
 import { validateCredentials } from './c2pa-service.js';
 
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
@@ -22,6 +31,26 @@ const readId = (value: string) => {
 const retryable = ['failed', 'unavailable', 'cancelled', 'interrupted'];
 const maximumFileBytes = 250 * 1024 * 1024;
 const maximumImageBytes = 60 * 1024 * 1024;
+const defaultMeetingPort = 47832;
+const maxMeetingFrameBytes = 512 * 1024;
+const defaultMeetingCaveat = 'Triage indicator on compressed meeting stream — verify before acting.';
+const meetingSensitivities = new Set<MeetingSensitivity>(['conservative', 'balanced', 'strict']);
+const meetingPlatforms = new Set<MeetingPlatform>(['google_meet', 'zoom_web', 'generic']);
+const meetingAlertSeverities = new Set<MeetingAlertSeverity>(['attention', 'high']);
+const meetingAlertCategories = new Set<MeetingAlertCategory>(['face_swap', 'person_swap', 'multiple_faces', 'replay_loop', 'off_screen_gaze']);
+function normalizeMeetingPort(port: unknown, fallback = defaultMeetingPort): number {
+  if (typeof port !== 'number' || !Number.isFinite(port)) return fallback;
+  return Math.min(65535, Math.max(1024, Math.trunc(port)));
+}
+const clamp01 = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
+function normalizeNormalizedBox(box: NormalizedBox | undefined): NormalizedBox {
+  return {
+    x: clamp01(box?.x),
+    y: clamp01(box?.y),
+    w: clamp01(box?.w),
+    h: clamp01(box?.h),
+  };
+}
 const mimeByExt: Record<string, string> = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
   mp4: 'video/mp4', mov: 'video/quicktime', avi: 'video/x-msvideo', mkv: 'video/x-matroska', webm: 'video/webm',
@@ -175,47 +204,55 @@ export class Workspace {
   private migrate() {
     const versionRow = this.db.prepare('PRAGMA user_version').get() as { user_version?: number } | undefined;
     const version = versionRow?.user_version ?? 0;
-    if (version >= 2) return;
+    if (version >= 3) return;
     this.db.exec('BEGIN IMMEDIATE;');
     try {
-      const allRuns = this.db.prepare('SELECT data FROM runs').all().map(r => JSON.parse(r.data as string) as Run)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      const updateCase = this.db.prepare('UPDATE cases SET data=? WHERE id=?');
-      for (const row of this.db.prepare('SELECT id, data FROM cases').all()) {
-        const record = JSON.parse(row.data as string) as CaseRecord;
-        let changed = false;
-        if (!record.code?.trim()) {
-          record.code = `KD-CASE-${record.id.slice(0, 8).toUpperCase()}`;
-          changed = true;
-        }
-        if (!record.priority) { record.priority = 'medium'; changed = true; }
-        if (!record.category) { record.category = 'General Forensics'; changed = true; }
-        if (!record.team?.length) { record.team = [{ name: 'KalDrishti Examiner', role: 'Owner' }]; changed = true; }
-        if (!Array.isArray(record.notes)) { record.notes = []; changed = true; }
-        if (!record.status) { record.status = 'active'; changed = true; }
-        if (!record.reportDraftsByRun || typeof record.reportDraftsByRun !== 'object') {
-          record.reportDraftsByRun = {};
-          changed = true;
-        }
-        if (record.reportDraft && Object.keys(record.reportDraftsByRun).length === 0) {
-          const caseRuns = allRuns.filter(r => r.caseId === record.id);
-          const targetRun = caseRuns.find(r => r.mode === 'case') || caseRuns[0];
-          if (targetRun) {
-            record.reportDraftsByRun[targetRun.id] = record.reportDraft;
+      if (version < 2) {
+        const allRuns = this.db.prepare('SELECT data FROM runs').all().map(r => JSON.parse(r.data as string) as Run)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const updateCase = this.db.prepare('UPDATE cases SET data=? WHERE id=?');
+        for (const row of this.db.prepare('SELECT id, data FROM cases').all()) {
+          const record = JSON.parse(row.data as string) as CaseRecord;
+          let changed = false;
+          if (!record.code?.trim()) {
+            record.code = `KD-CASE-${record.id.slice(0, 8).toUpperCase()}`;
             changed = true;
           }
-        }
-        for (const ev of record.evidence || []) {
-          if (!ev.mediaKind) {
-            ev.mediaKind = inferMediaKind(path.extname(ev.name).toLowerCase());
+          if (!record.priority) { record.priority = 'medium'; changed = true; }
+          if (!record.category) { record.category = 'General Forensics'; changed = true; }
+          if (!record.team?.length) { record.team = [{ name: 'KalDrishti Examiner', role: 'Owner' }]; changed = true; }
+          if (!Array.isArray(record.notes)) { record.notes = []; changed = true; }
+          if (!record.status) { record.status = 'active'; changed = true; }
+          if (!record.reportDraftsByRun || typeof record.reportDraftsByRun !== 'object') {
+            record.reportDraftsByRun = {};
             changed = true;
           }
-        }
-        if (changed) {
-          updateCase.run(JSON.stringify(record), record.id);
+          if (record.reportDraft && Object.keys(record.reportDraftsByRun).length === 0) {
+            const caseRuns = allRuns.filter(r => r.caseId === record.id);
+            const targetRun = caseRuns.find(r => r.mode === 'case') || caseRuns[0];
+            if (targetRun) {
+              record.reportDraftsByRun[targetRun.id] = record.reportDraft;
+              changed = true;
+            }
+          }
+          for (const ev of record.evidence || []) {
+            if (!ev.mediaKind) {
+              ev.mediaKind = inferMediaKind(path.extname(ev.name).toLowerCase());
+              changed = true;
+            }
+          }
+          if (changed) {
+            updateCase.run(JSON.stringify(record), record.id);
+          }
         }
       }
-      this.db.exec('PRAGMA user_version = 2; COMMIT;');
+      if (version < 3) {
+        this.db.exec(
+          'CREATE TABLE IF NOT EXISTS meeting_triage_alerts(id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id), evidence_id TEXT NOT NULL, data TEXT NOT NULL);' +
+          'CREATE TABLE IF NOT EXISTS meeting_config(id INTEGER PRIMARY KEY CHECK (id=1), data TEXT NOT NULL);'
+        );
+      }
+      this.db.exec('PRAGMA user_version = 3; COMMIT;');
     } catch (error) {
       try { this.db.exec('ROLLBACK;'); } catch {}
       throw error;
@@ -242,6 +279,148 @@ export class Workspace {
     return next;
   }
 
+  meetingConfig(): MeetingBridgeConfig {
+    const row = this.db.prepare('SELECT data FROM meeting_config WHERE id=1').get();
+    const saved = JSON.parse((row?.data as string) || '{}') as Partial<MeetingBridgeConfig>;
+    const sensitivity: MeetingSensitivity = meetingSensitivities.has(saved.sensitivity as MeetingSensitivity)
+      ? (saved.sensitivity as MeetingSensitivity)
+      : 'balanced';
+    const config: MeetingBridgeConfig = {
+      enabled: typeof saved.enabled === 'boolean' ? saved.enabled : false,
+      port: normalizeMeetingPort(saved.port, defaultMeetingPort),
+      sensitivity,
+    };
+    if (typeof saved.defaultCaseId === 'string' && uuid.test(saved.defaultCaseId)) {
+      config.defaultCaseId = saved.defaultCaseId;
+    }
+    return config;
+  }
+
+  saveMeetingConfig(patch: Partial<MeetingBridgeConfig>): MeetingBridgeConfig {
+    const current = this.meetingConfig();
+    const nextSensitivity: MeetingSensitivity = patch.sensitivity && meetingSensitivities.has(patch.sensitivity)
+      ? patch.sensitivity
+      : current.sensitivity;
+    const next: MeetingBridgeConfig = {
+      enabled: typeof patch.enabled === 'boolean' ? patch.enabled : current.enabled,
+      port: patch.port !== undefined ? normalizeMeetingPort(patch.port, current.port) : current.port,
+      sensitivity: nextSensitivity,
+    };
+    if ('defaultCaseId' in patch) {
+      if (patch.defaultCaseId) {
+        next.defaultCaseId = readId(patch.defaultCaseId);
+      }
+    } else if (current.defaultCaseId) {
+      next.defaultCaseId = current.defaultCaseId;
+    }
+    this.db.prepare('INSERT OR REPLACE INTO meeting_config VALUES (1, ?)').run(JSON.stringify(next));
+    return next;
+  }
+
+  async saveMeetingAlert(caseId: string, alert: MeetingAlertPayload): Promise<{ evidence: Evidence; record: SavedMeetingAlertRecord }> {
+    readId(caseId);
+    this.getCase(caseId);
+    if (!alert || typeof alert !== 'object') {
+      throw new Error('Meeting alert payload is required.');
+    }
+    if (!meetingPlatforms.has(alert.platform)) {
+      throw new Error('Invalid meeting platform.');
+    }
+    if (!meetingAlertSeverities.has(alert.severity)) {
+      throw new Error('Invalid meeting alert severity.');
+    }
+    if (!meetingAlertCategories.has(alert.category)) {
+      throw new Error('Invalid meeting alert category.');
+    }
+    if (alert.caveat !== undefined && typeof alert.caveat !== 'string') {
+      throw new Error('Invalid meeting alert caveat.');
+    }
+    const caveat = typeof alert.caveat === 'string' && alert.caveat.trim()
+      ? alert.caveat.trim()
+      : defaultMeetingCaveat;
+    if (typeof alert.frameJpegBase64 !== 'string') {
+      throw new Error('Meeting alert frame must be a valid JPEG.');
+    }
+    const rawBase64 = alert.frameJpegBase64.replace(/\s+/g, '');
+    if (!rawBase64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(rawBase64)) {
+      throw new Error('Meeting alert frame must be a valid JPEG.');
+    }
+    const bytes = Buffer.from(rawBase64, 'base64');
+    if (bytes.length === 0) {
+      throw new Error('Meeting alert frame must be a valid JPEG.');
+    }
+    if (bytes.length > maxMeetingFrameBytes) {
+      throw new Error('Meeting alert frame exceeds the 512 KB limit.');
+    }
+    if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+      throw new Error('Meeting alert frame must be a valid JPEG.');
+    }
+
+    const frameSha256 = createHash('sha256').update(bytes).digest('hex');
+    const stagingDir = path.join(this.storage, '.staging-meeting-frames', randomUUID());
+    const safeSlug = String(alert.participantLabel || alert.targetId || 'frame')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 32) || 'frame';
+    const stamp = Number.isFinite(alert.timestampMs) ? Math.trunc(alert.timestampMs) : Date.now();
+    const tempFile = path.join(stagingDir, `meeting-${safeSlug}-${stamp}.jpg`);
+
+    await mkdir(stagingDir, { recursive: true });
+    try {
+      await writeFile(tempFile, bytes);
+      const updatedCase = await this.add(caseId, tempFile, 'questioned');
+      const evidence =
+        updatedCase.evidence.find(item => item.sha256 === frameSha256 && item.role === 'questioned')
+        || updatedCase.evidence.find(item => item.sha256 === frameSha256);
+      if (!evidence) {
+        throw new Error('Saved meeting alert evidence could not be located.');
+      }
+      const record: SavedMeetingAlertRecord = {
+        id: randomUUID(),
+        caseId,
+        evidenceId: evidence.id,
+        savedAt: now(),
+        alertId: String(alert.alertId || randomUUID()),
+        sessionId: String(alert.sessionId || ''),
+        targetId: String(alert.targetId || ''),
+        participantLabel: String(alert.participantLabel || 'Unknown participant'),
+        platform: alert.platform,
+        timestampMs: stamp,
+        severity: alert.severity,
+        category: alert.category,
+        reason: String(alert.reason || ''),
+        caveat,
+        regionBox: normalizeNormalizedBox(alert.regionBox),
+        modelVersions: alert.modelVersions && typeof alert.modelVersions === 'object' ? { ...alert.modelVersions } : {},
+        sensitivity: meetingSensitivities.has(alert.sensitivity) ? alert.sensitivity : 'balanced',
+      };
+      this.db.prepare('INSERT INTO meeting_triage_alerts VALUES (?, ?, ?, ?)').run(
+        record.id,
+        caseId,
+        evidence.id,
+        JSON.stringify(record),
+      );
+      return { evidence, record };
+    } finally {
+      await rm(stagingDir, { recursive: true, force: true });
+    }
+  }
+
+  listMeetingAlerts(caseId: string, evidenceId?: string): SavedMeetingAlertRecord[] {
+    this.getCase(caseId);
+    if (evidenceId !== undefined) {
+      return this.db
+        .prepare('SELECT data FROM meeting_triage_alerts WHERE case_id=? AND evidence_id=? ORDER BY rowid DESC')
+        .all(caseId, readId(evidenceId))
+        .map(row => JSON.parse(row.data as string) as SavedMeetingAlertRecord);
+    }
+    return this.db
+      .prepare('SELECT data FROM meeting_triage_alerts WHERE case_id=? ORDER BY rowid DESC')
+      .all(caseId)
+      .map(row => JSON.parse(row.data as string) as SavedMeetingAlertRecord);
+  }
+
   cases(): CaseRecord[] {
     return this.db.prepare('SELECT data FROM cases').all().map(row => JSON.parse(row.data as string) as CaseRecord)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -263,6 +442,9 @@ export class Workspace {
   secret(provider: string): Buffer | undefined {
     const row = this.db.prepare('SELECT encrypted FROM integration_secrets WHERE provider=?').get(provider);
     return row ? Buffer.from(row.encrypted as Uint8Array) : undefined;
+  }
+  deleteSecret(provider: string) {
+    this.db.prepare('DELETE FROM integration_secrets WHERE provider=?').run(provider);
   }
   async evidenceBytes(caseId: string, evidenceId: string): Promise<Buffer> {
     const evidence = this.getCase(caseId).evidence.find(item => item.id === evidenceId);
@@ -297,6 +479,13 @@ export class Workspace {
     if (!this.getCase(caseId).evidence.some(item => item.id === evidenceId)) throw new Error('Evidence could not be found.');
     return this.db.prepare('SELECT data FROM sidecar_checks WHERE case_id=? AND evidence_id=? ORDER BY rowid DESC').all(caseId, evidenceId).map(row => JSON.parse(row.data as string));
   }
+  async inspectEvidenceCredentials(caseId: string, evidenceId: string) {
+    const evidence = this.getCase(caseId).evidence.find(item => item.id === evidenceId);
+    if (!evidence) throw new Error('Evidence could not be found.');
+    const original = await this.checkedEvidence(caseId, evidence);
+    const trust = this.settings().trustAnchors;
+    return validateCredentials(original, evidence.original.mime, undefined, trust ? await readFile(trust, 'utf8') : undefined);
+  }
   async validateSidecar(caseId: string, evidenceId: string, source: string): Promise<SidecarCheck> {
     const evidence = this.getCase(caseId).evidence.find(item => item.id === evidenceId);
     if (!evidence) throw new Error('Evidence could not be found.');
@@ -317,7 +506,7 @@ export class Workspace {
       const trust = this.settings().trustAnchors;
       const trustPem = trust ? await readFile(trust, 'utf8') : undefined;
       const result = await validateCredentials(await this.checkedEvidence(caseId, evidence), evidence.original.mime, copy, trustPem);
-      const trustPolicy = trustPem ? createHash('sha256').update(trustPem).digest('hex') : 'SDK default';
+      const trustPolicy = result.trustPolicy;
       const check = { id, at: now(), sidecarSha256, assetSha256: evidence.sha256, trustPolicy, result };
       this.db.prepare('INSERT INTO sidecar_checks VALUES (?, ?, ?, ?)').run(id, caseId, evidenceId, JSON.stringify(check));
       return check;
@@ -590,29 +779,47 @@ export class Workspace {
     const profiles = profileStatuses(this.settings());
     const chosen = new Set(evidenceIds?.length ? evidenceIds : []);
     const candidates = record.evidence.filter(e => e.role === 'questioned' && (!chosen.size || chosen.has(e.id)));
-    return candidates.flatMap(e => (mode === 'quick' ? quickChecks : forensicChecks).map(check => {
+    return candidates.flatMap(e => {
       const kind = e.mediaKind || inferMediaKind(path.extname(e.name).toLowerCase());
-      const compat = evaluateCheckCompatibility(check, kind, refKind, !!refItem, refItem?.id === e.id, profiles);
-      return {
-        check,
-        methodId: check,
-        evidenceId: e.id,
-        evidenceName: e.name,
-        mediaKind: kind,
-        readiness: compat.readiness,
-        status: compat.status,
-        reason: compat.reason,
-        ...(check === 'compare' && refItem ? { referenceId: refItem.id } : {}),
-      };
-    }));
+      const checks: Check[] = kind === 'image'
+        ? ['inspect', 'credentials', 'scene', 'screen', 'swin', 'synthesis', ...(mode === 'case' ? ['detectra' as const, 'commfor' as const, 'dima' as const, 'physical' as const, 'tamper' as const, 'generative' as const, 'mvss' as const, 'faces' as const, 'sbi' as const] : []),
+          ...(mode === 'case' || (refItem && refKind === 'image') ? ['compare' as const] : [])]
+        : checksForMedia(kind, mode);
+      return checks.map(check => {
+        const compat = evaluateCheckCompatibility(check, kind, refKind, !!refItem, refItem?.id === e.id, profiles);
+        return {
+          check,
+          methodId: check,
+          evidenceId: e.id,
+          evidenceName: e.name,
+          mediaKind: kind,
+          readiness: compat.readiness,
+          status: compat.status,
+          reason: compat.reason,
+          ...(check === 'compare' && refItem ? { referenceId: refItem.id } : {}),
+        };
+      });
+    });
   }
 
-  start(caseId: string, referenceId?: string, mode: Run['mode'] = 'case', evidenceIds?: string[]): Run {
+  start(caseId: string, referenceId?: string, mode: Run['mode'] = 'case', evidenceIds?: string[], imageOptions?: ImageRunOptions): Run {
     if (this.active) throw new Error('An analysis is already running.');
     const plan = this.plan(caseId, referenceId, mode, evidenceIds);
     if (!plan.length) throw new Error('Add a questioned evidence item first.');
-    const run: Run = { id: randomUUID(), caseId, mode, createdAt: now(), observedEtaSec: null, state: 'running', tasks: [], events: [], reviews: [] };
+    const run: Run = { id: randomUUID(), caseId, mode, createdAt: now(), observedEtaSec: null, state: 'running', tasks: [], events: [], reviews: [], findingReviews: [] };
+    if (plan.some(row => row.check === 'scene')) {
+      const focus = imageOptions?.focus && Object.hasOwn(imageFocusOptions, imageOptions.focus) ? imageOptions.focus : 'automatic';
+      const caption = typeof imageOptions?.caption === 'string' ? imageOptions.caption.trim().slice(0, 600) : undefined;
+      const previousRunId = typeof imageOptions?.previousRunId === 'string'
+        && this.runs(caseId).some(item => item.id === imageOptions.previousRunId && item.mode === 'quick') ? imageOptions.previousRunId : undefined;
+      run.imageOptions = { focus, caption, previousRunId };
+      run.imagePlanVersion = 1;
+      run.imageRoutes = {};
+      run.imageReferenceId = referenceId;
+      run.sceneReleased = imageValidation(this.settings(), this.workerScript).scene;
+    }
     for (const row of plan) {
+      if (row.mediaKind === 'image' && ['compare', 'tamper', 'generative', 'mvss', 'faces', 'sbi'].includes(row.check)) continue;
       const task: Task = { id: randomUUID(), check: row.check, evidenceId: row.evidenceId, state: 'queued', attempts: 0, reason: row.reason, referenceId: row.check === 'compare' ? referenceId : undefined };
       run.tasks.push(task);
       this.event(run, task, row.readiness === 'ready' ? 'queued' : row.readiness);
@@ -714,11 +921,11 @@ export class Workspace {
     try {
       const record = this.getCase(run.caseId);
       const worker = new WorkerClient(this.workerScript, this.settings());
-      for (const task of run.tasks.filter(t => t.state === 'queued')) {
+      const executeTask = async (task: Task, useGpu?: boolean) => {
         if (signal.aborted) {
           task.reason = 'Cancelled.';
           this.event(run, task, 'cancelled');
-          continue;
+          return;
         }
         this.event(run, task, 'running');
         task.attempts += 1;
@@ -735,19 +942,20 @@ export class Workspace {
           await mkdir(dir, { recursive: true });
           const trust = this.settings().trustAnchors;
           const trustPem = task.check === 'credentials' && trust ? await readFile(trust, 'utf8') : undefined;
-          const result: WorkerReply = task.check === 'credentials'
+          const imageKind = (evidence.mediaKind || inferMediaKind(path.extname(evidence.name).toLowerCase())) === 'image';
+          const routedImage = imageKind && !!run.imagePlanVersion;
+          const result: WorkerReply = task.check === 'scene'
+            ? await this.reviewScene(run, evidence, record, useGpu ?? this.settings().useGpu, signal)
+            : task.check === 'credentials'
             ? await validateCredentials(original, evidence.original.mime, undefined, trustPem).then(value => ({
               state: ['read_error', 'remote_unavailable', 'unsupported'].includes(value.state) ? 'inconclusive' as const : 'completed' as const, summary: value.summary,
-              detail: 'Offline validation. Remote manifests and online revocation checks are disabled. ' +
-                (('signer' in value.provenance && value.provenance.signer) ? 'Signer: ' + value.provenance.signer + '. ' : '') +
-                (value.provenance.digitalSourceTypes.length ? 'Digital source types: ' + value.provenance.digitalSourceTypes.join(', ') + '. ' : '') +
-                (value.generatorSummary ? 'Generator signals: ' + value.generatorSummary + '. ' : '') +
-                (value.success?.length ? 'Successful checks: ' + value.success.join(', ') + '. ' : '') +
-                (value.failure?.length ? 'Validation issues: ' + value.failure.join(', ') + '.' : ''),
-              metadata: { ...value, validator: '@contentauth/c2pa-node 0.12.2', trustPolicy: trustPem ? createHash('sha256').update(trustPem).digest('hex') : 'SDK default' },
+              detail: value.limitations.join(' '),
+              metadata: { ...value, validator: '@contentauth/c2pa-node 0.12.2' },
             }))
-            : task.check === 'synthesis' ? combineSynthesis(run.tasks.filter(t => t.evidenceId === task.evidenceId), run.mode === 'case')
-            : await worker.run(task.check, original, dir, referencePath, signal, run.mode === 'case', evidence.mediaKind);
+            : task.check === 'synthesis' ? combineSynthesis(run.tasks.filter(t => t.evidenceId === task.evidenceId), run.mode === 'case' && (!routedImage || ['detectra', 'commfor', 'dima'].every(check =>
+              run.tasks.some(t => t.evidenceId === task.evidenceId && t.check === check))))
+            : await worker.run(task.check, original, dir, referencePath, signal, run.mode === 'case', evidence.mediaKind,
+              { useGpu, imageRouting: routedImage });
           signal.throwIfAborted();
           const { files, state, width, height, format, ...observation } = result;
           const elapsedMs = Date.now() - started;
@@ -776,7 +984,9 @@ export class Workspace {
         }
         this.updateObservedEta(run);
         this.saveRun(run);
-      }
+      };
+      if (run.imagePlanVersion) await this.runRoutedImages(run, record, signal, executeTask);
+      for (const task of run.tasks.filter(task => task.state === 'queued')) await executeTask(task);
       run.state = signal.aborted ? 'cancelled' : run.tasks.every(t => ['completed', 'inconclusive', 'inapplicable'].includes(t.state)) ? 'complete' : 'partial';
       run.completedAt = now();
       run.observedEtaSec = null;
@@ -785,6 +995,116 @@ export class Workspace {
       this.saveRun(run);
     } finally {
       if (this.active?.id === run.id) this.active = undefined;
+    }
+  }
+
+  private async reviewScene(run: Run, evidence: Evidence, record: CaseRecord, useGpu: boolean, signal: AbortSignal): Promise<WorkerReply> {
+    if (!evidence.preview) return { state: 'unavailable', summary: 'Scene review unavailable. The oriented preview is missing.' };
+    const directory = this.directory(record.id, 'evidence', readId(evidence.id));
+    const preview = containedFile(directory, evidence.preview.name);
+    if (await sha256(preview) !== evidence.preview.sha256) throw new Error('The scene review image failed its hash check.');
+    return reviewImage(await readFile(preview), run.imageOptions?.caption || '', useGpu, signal);
+  }
+
+  private async runRoutedImages(run: Run, record: CaseRecord, signal: AbortSignal,
+    execute: (task: Task, useGpu?: boolean) => Promise<void>) {
+    const settings = this.settings();
+    const profiles = profileStatuses(settings);
+    const gates = imageValidation(settings, this.workerScript);
+    const isOom = (task: Task) => task.state === 'failed' && /out of memory|cuda.*alloc/i.test(task.reason || '');
+    const retryMemoryFailure = (task: Task, nextDevice: 'GPU' | 'CPU') => {
+      task.memoryRetries = [...(task.memoryRetries || []), { attempt: task.attempts,
+        reason: task.reason || 'GPU memory allocation failed.', nextDevice }];
+      delete task.reason;
+      delete task.observation;
+      this.event(run, task, 'queued');
+      this.saveRun(run);
+    };
+    const runBatch = async (tasks: Task[], evidence: Evidence, cpu: Task[] = []) => {
+      const queue = tasks.filter(task => task.state === 'queued');
+      let light = cpu.find(task => task.state === 'queued');
+      while (queue.length && !signal.aborted) {
+        const memory = settings.useGpu && queue.length > 1 ? await readGpuMemory(signal) : undefined;
+        if (signal.aborted) break;
+        let admitted: { first: Task; second: Task; estimatedMiB: number } | undefined;
+        if (memory) {
+          for (const first of queue) {
+            for (const second of queue.slice(queue.indexOf(first) + 1)) {
+              const limits = gates.pair(memory.uuid, first.check, second.check, evidence.width, evidence.height, run.mode);
+              if (!limits || !fitsGpuPair(memory, limits[0], limits[1])) continue;
+              admitted = { first, second, estimatedMiB: limits[0] + limits[1] };
+              break;
+            }
+            if (admitted) break;
+          }
+        }
+        const batch = admitted ? [admitted.first, admitted.second] : [queue[0]];
+        for (const task of batch) queue.splice(queue.indexOf(task), 1);
+        if (admitted && memory) {
+          const booking = { gpu: memory.uuid, freeMiB: memory.freeMiB, estimatedMiB: admitted.estimatedMiB };
+          admitted.first.gpuBatch = { ...booking, peer: admitted.second.id };
+          admitted.second.gpuBatch = { ...booking, peer: admitted.first.id };
+        }
+        await Promise.allSettled([...batch.map(task => execute(task)), ...(light ? [execute(light, false)] : [])]).then(results => {
+          const error = results.find(result => result.status === 'rejected');
+          if (error) throw error.reason;
+        });
+        light = undefined;
+        // Wait for the peer's worker to exit before retrying a memory failure.
+        for (const task of batch) {
+          if (!settings.useGpu || signal.aborted || !isOom(task)) continue;
+          if (admitted) { retryMemoryFailure(task, 'GPU'); await execute(task, true); }
+          if (!signal.aborted && isOom(task)) { retryMemoryFailure(task, 'CPU'); await execute(task, false); }
+        }
+      }
+      if (light && !signal.aborted) await execute(light, false);
+    };
+
+    for (const evidence of record.evidence) {
+      if (signal.aborted) break;
+      const tasks = run.tasks.filter(task => task.evidenceId === evidence.id);
+      if (!tasks.some(task => task.check === 'scene')) continue;
+      const inspect = tasks.find(task => task.check === 'inspect')!;
+      if (inspect.state === 'queued') await execute(inspect, false);
+      if (signal.aborted) break;
+      if (inspect.state !== 'completed') {
+        for (const task of tasks.filter(task => task.state === 'queued')) {
+          task.reason = 'Preserved image verification did not complete.';
+          this.event(run, task, 'failed');
+        }
+        this.saveRun(run);
+        continue;
+      }
+
+      await runBatch(tasks.filter(task => ['scene', 'screen', 'swin'].includes(task.check)), evidence,
+        tasks.filter(task => task.check === 'credentials'));
+      if (signal.aborted) break;
+      const route = run.imageRoutes?.[evidence.id];
+      if (!route) {
+        const ref = record.evidence.find(item => item.id === run.imageReferenceId && item.role === 'reference');
+        const refKind = ref && (ref.mediaKind || inferMediaKind(path.extname(ref.name).toLowerCase()));
+        const hasReference = refKind === 'image';
+        const compatible = (check: Check) => evaluateCheckCompatibility(check, 'image', refKind, hasReference, false, profiles);
+        const choices = selectImageChecks(run.mode, run.imageOptions?.focus || 'automatic', hasReference, tasks,
+          check => compatible(check).readiness === 'ready', gates.routes);
+        const selected: ImageRoute = { version: 1, inputSha256: evidence.sha256, focus: run.imageOptions?.focus || 'automatic',
+          referenceId: hasReference ? ref?.id : undefined, choices };
+        run.imageRoutes = { ...run.imageRoutes, [evidence.id]: selected };
+        for (const choice of choices.filter(item => item.selected)) {
+          const task: Task = { id: randomUUID(), evidenceId: evidence.id, check: choice.check, attempts: 0, state: 'queued',
+            referenceId: choice.check === 'compare' ? selected.referenceId : undefined };
+          run.tasks.push(task);
+          this.event(run, task, 'queued');
+        }
+        this.saveRun(run);
+      }
+      const pending = run.tasks.filter(task => task.evidenceId === evidence.id && task.state === 'queued');
+      const cpu = pending.filter(task => ['compare', 'physical'].includes(task.check));
+      await runBatch(pending.filter(task => !['synthesis', 'compare', 'physical'].includes(task.check)), evidence, cpu);
+      if (signal.aborted) break;
+      for (const task of cpu.filter(task => task.state === 'queued')) await execute(task, false);
+      const synthesis = pending.find(task => task.check === 'synthesis');
+      if (synthesis?.state === 'queued') await execute(synthesis, false);
     }
   }
 
@@ -833,6 +1153,141 @@ export class Workspace {
     return run;
   }
 
+  saveFindingReview(caseId: string, runId: string, input: SaveFindingReviewInput): Run {
+    if (!input || typeof input !== 'object') {
+      throw new Error('Provide a finding review payload.');
+    }
+    const record = this.getCase(caseId);
+    const run = this.getRun(caseId, runId);
+    if (run.state === 'running') {
+      throw new Error('Wait for the current run to finish before reviewing findings.');
+    }
+    if (!['confirm', 'reject', 'inconclusive', 'needs_examination'].includes(input.decision)) {
+      throw new Error('Select a valid finding review decision.');
+    }
+    const rationale = typeof input.rationale === 'string' ? input.rationale.trim() : '';
+    if (!rationale || rationale.length > 2000) {
+      throw new Error('Enter a review rationale up to 2,000 characters.');
+    }
+    const evidenceId = readId(typeof input.evidenceId === 'string' ? input.evidenceId : '');
+    const evidence = record.evidence.find(item => item.id === evidenceId);
+    if (!evidence || !run.tasks.some(task => task.evidenceId === evidenceId)) {
+      throw new Error('Select evidence evaluated in this run.');
+    }
+    const findingId = typeof input.findingId === 'string' ? input.findingId.trim() : '';
+    if (!findingId || findingId.length > 200) {
+      throw new Error('Select a valid finding to review.');
+    }
+
+    const references = record.evidence.filter(item => item.role === 'reference');
+    const sources = this.listSearches(caseId, evidenceId);
+    const sidecars = this.sidecarChecks(caseId, evidenceId);
+    const assessment = assessImage({ evidence, run, references, sources, sidecars });
+    const finding = assessment.findings.find(item => item.id === findingId);
+    if (!finding) {
+      throw new Error('Finding could not be found for this evidence run.');
+    }
+
+    const taskId = typeof input.taskId === 'string' ? input.taskId.trim() : undefined;
+    const artifactId = typeof input.artifactId === 'string' ? input.artifactId.trim() : undefined;
+    const regionId = typeof input.regionId === 'string' ? input.regionId.trim() : undefined;
+    const referenceId = typeof input.referenceId === 'string' ? input.referenceId.trim() : undefined;
+    const sidecarId = typeof input.sidecarId === 'string' ? input.sidecarId.trim() : undefined;
+    const sourceUrl = typeof input.sourceUrl === 'string' ? input.sourceUrl.trim() : undefined;
+
+    if (!taskId && !artifactId && !regionId && !referenceId && !sidecarId && !sourceUrl) {
+      throw new Error('Provide operation-specific evidence (task, artifact, region, reference, sidecar, or source) for the finding review.');
+    }
+
+    const evidenceTasks = run.tasks.filter(task => task.evidenceId === evidenceId);
+    let targetTask: Task | undefined;
+    if (finding.taskId) {
+      if (taskId !== finding.taskId) {
+        throw new Error('Task-backed findings require the matching taskId as operation-specific evidence.');
+      }
+      targetTask = evidenceTasks.find(task => task.id === taskId);
+      if (!targetTask || targetTask.state === 'queued' || targetTask.state === 'running') {
+        throw new Error('Referenced task is missing or not yet resolved.');
+      }
+    } else if (taskId) {
+      targetTask = evidenceTasks.find(task => task.id === taskId);
+      if (!targetTask) {
+        throw new Error('Referenced task does not belong to this evidence in this run.');
+      }
+    }
+
+    if (artifactId) {
+      const taskHasArtifact = targetTask
+        ? Boolean(targetTask.observation?.artifacts?.some(item => item.id === artifactId))
+        : evidenceTasks.some(task => task.observation?.artifacts?.some(item => item.id === artifactId));
+      const evidenceHasArtifact = evidence.preview.id === artifactId || evidence.original.id === artifactId;
+      if (!taskHasArtifact && !evidenceHasArtifact) {
+        throw new Error('Referenced artifact does not belong to the reviewed operation.');
+      }
+    }
+
+    const faceRegions = comparedFaces(evidenceTasks);
+    if (finding.regionId) {
+      if (regionId !== finding.regionId || !faceRegions.some(face => face.id === regionId)) {
+        throw new Error('Face region findings require the matching regionId as operation-specific evidence.');
+      }
+    } else if (regionId && !faceRegions.some(face => face.id === regionId)) {
+      throw new Error('Referenced face region could not be found in this run.');
+    }
+
+    if (finding.scope === 'comparison') {
+      if (!finding.taskId || !finding.referenceId) {
+        throw new Error('Execute reference comparison before reviewing comparison findings.');
+      }
+      if (referenceId !== finding.referenceId || !references.some(item => item.id === referenceId)) {
+        throw new Error('Comparison findings require the matching referenceId as operation-specific evidence.');
+      }
+    } else if (referenceId && !references.some(item => item.id === referenceId)) {
+      throw new Error('Referenced item is not a reference in this case.');
+    }
+
+    if (finding.id.startsWith('provenance:sidecar:')) {
+      const expectedSidecarId = finding.id.slice('provenance:sidecar:'.length);
+      if (sidecarId !== expectedSidecarId || !sidecars.some(item => item.id === sidecarId)) {
+        throw new Error('Sidecar findings require the matching sidecarId as operation-specific evidence.');
+      }
+    } else if (sidecarId && !sidecars.some(item => item.id === sidecarId)) {
+      throw new Error('Referenced C2PA sidecar could not be found for this evidence.');
+    }
+
+    if (finding.scope === 'source') {
+      if (!sourceUrl || !sources.some(search => search.candidates.some(candidate => candidate.url === sourceUrl))) {
+        throw new Error('Source findings require a matching recorded sourceUrl as operation-specific evidence.');
+      }
+    } else if (sourceUrl && !sources.some(search => search.candidates.some(candidate => candidate.url === sourceUrl))) {
+      throw new Error('Referenced source URL could not be found for this evidence.');
+    }
+
+    const review: FindingReview = {
+      id: randomUUID(),
+      evidenceId,
+      findingId: finding.id,
+      decision: input.decision,
+      rationale,
+      ...(taskId ? { taskId } : {}),
+      ...(artifactId ? { artifactId } : {}),
+      ...(regionId ? { regionId } : {}),
+      ...(referenceId ? { referenceId } : {}),
+      ...(sidecarId ? { sidecarId } : {}),
+      ...(sourceUrl ? { sourceUrl } : {}),
+      ...(typeof input.reviewer === 'string' && input.reviewer.trim()
+        ? { reviewer: input.reviewer.trim().slice(0, 120) }
+        : {}),
+      at: now(),
+    };
+    run.findingReviews = [
+      ...(run.findingReviews || []).filter(item => !(item.evidenceId === evidenceId && item.findingId === finding.id)),
+      review,
+    ];
+    this.saveRun(run);
+    return run;
+  }
+
   async exportRun(caseId: string, runId: string, destination: string, includeOriginals: boolean) {
     const run = this.getRun(caseId, runId);
     if (run.state === 'running') throw new Error('Wait for the current run before exporting.');
@@ -851,7 +1306,9 @@ export class Workspace {
         included.push({ path: name, sha256: entry.artifact.sha256, size: entry.artifact.size });
       }
       const safeRun: Run = {
-        ...run, reviews: includeOriginals ? run.reviews : [],
+        ...run,
+        reviews: includeOriginals ? run.reviews : [],
+        findingReviews: includeOriginals ? (run.findingReviews || []) : [],
         tasks: run.tasks.map(t => ({ ...t, observation: t.observation && { ...t.observation, artifacts: includeOriginals ? t.observation.artifacts : [],
           metadata: !includeOriginals && t.check === 'credentials' ? { ...t.observation.metadata, manifest: undefined } : t.observation.metadata } })),
       };
@@ -900,7 +1357,14 @@ export class Workspace {
         updatedAt: record.updatedAt,
       } : undefined;
       const sources = used.flatMap(e => this.listSearches(caseId, e.id).map(search => ({
-        evidenceId: e.id, search: includeOriginals ? search : { ...search, query: undefined },
+        evidenceId: e.id, search: includeOriginals ? search : {
+          ...search, query: undefined,
+          candidates: search.candidates.map(c => ({
+            title: c.title, url: c.url,
+            ...(c.referenceId ? { referenceId: c.referenceId } : {}),
+            ...(c.comparisonTaskId ? { comparisonTaskId: c.comparisonTaskId } : {}),
+          })),
+        },
       })));
       const sidecars = used.flatMap(e => this.sidecarChecks(caseId, e.id).map(check => ({ evidenceId: e.id, check: includeOriginals ? check : {
         ...check, result: { ...check.result, manifest: undefined },
@@ -912,7 +1376,24 @@ export class Workspace {
         if (await sha256(path.join(temporary, name)) !== check.sidecarSha256) throw new Error('A sidecar failed verification.');
         included.push({ path: name, sha256: check.sidecarSha256, size: (await stat(path.join(temporary, name))).size });
       }
-      await writeFile(path.join(temporary, 'report.json'), JSON.stringify({ schema: 1, title, ...(caseMeta ? { caseMeta } : {}), evidence, run: safeRun, sources, sidecars }, null, 2), 'utf8');
+      const referenceEvidence = evidence.filter(item => item.role === 'reference') as Evidence[];
+      const assessments = Object.fromEntries(
+        evidence
+          .filter(e => e.role === 'questioned' && (e.mediaKind || inferMediaKind(path.extname(e.name || e.original?.name || '').toLowerCase())) === 'image')
+          .map(e => {
+            const evSources = sources.filter(s => s.evidenceId === e.id).map(s => s.search);
+            const evSidecars = sidecars.filter(s => s.evidenceId === e.id).map(s => s.check) as SidecarCheck[];
+            const assessment = assessImage({
+              evidence: e as Evidence,
+              run: safeRun,
+              references: referenceEvidence,
+              sources: evSources,
+              sidecars: evSidecars,
+            });
+            return [e.id, includeOriginals ? assessment : redactImageAssessment(assessment)];
+          }),
+      );
+      await writeFile(path.join(temporary, 'report.json'), JSON.stringify({ schema: 1, title, ...(caseMeta ? { caseMeta } : {}), evidence, run: safeRun, sources, sidecars, assessments }, null, 2), 'utf8');
       const cards = safeRun.tasks.map(t => {
         const item = evidence.find(e => e.id === t.evidenceId);
         const ref = evidence.find(e => e.id === t.referenceId);
@@ -923,7 +1404,17 @@ export class Workspace {
           const caption = a.kind === 'map' ? a.name : t.check === 'compare' ? 'Measured difference visualization' : 'Model localization response';
           return '<figure><img alt="' + safeText(caption) + '" src="' + safeText(a.id + '-' + a.name) + '"><figcaption>' + safeText(caption) + '</figcaption></figure>';
         }).join('') + '</div>' : '';
-        const modelScore = observation?.score == null ? '' : '<p><strong>' + observation.score.toFixed(3) + '</strong> · ' + safeText(observation.semantics || 'Model score') + '</p>';
+        const modelScore = observation?.score == null ? '' : '<p><strong>' + (observation.audioFindings ? observation.score.toPrecision(4) : observation.score.toFixed(3)) + '</strong> · ' + safeText(observation.semantics || 'Model score') + '</p>';
+        const audioRows = observation?.audioFindings?.map(finding => {
+          const start = finding.startSec.toFixed(2);
+          const time = finding.startSec === finding.endSec ? start : start + '–' + finding.endSec.toFixed(2);
+          return '<li>' + safeText(time + ' s · ' + finding.label + (finding.score == null ? '' : ' · ' + finding.score.toPrecision(4))) + '</li>';
+        }).join('') || '';
+        const threshold = observation?.metadata?.threshold;
+        const audioDetails = Array.isArray(observation?.audioFindings)
+          ? (typeof threshold === 'number' ? '<p>Method cutoff ' + threshold + '</p>' : '') + (audioRows ? '<ul>' + audioRows + '</ul>' : '') : '';
+        const credentialDetails = t.check === 'credentials' ? credentialRows(observation?.metadata)
+          .map(([label, value]) => '<li><b>' + safeText(label) + '</b> · ' + safeText(value) + '</li>').join('') : '';
         const faces = observation?.faces?.map(f => '<li>' + safeText(f.id + (f.score == null ? '' : ' · model score ' + f.score.toFixed(3))) + '</li>').join('') || '';
         const profile = observation?.metadata?.profile;
         const method = '<p class="method">Method · ' + safeText(typeof profile === 'string' ? profile : techniques[t.check].name) + '</p>';
@@ -937,7 +1428,7 @@ export class Workspace {
           safeText(observation?.summary || t.reason || '') + '</p>' + method + elapsed + device + modelScore +
           (observation?.detail ? '<p>' + safeText(observation.detail) + '</p>' : '') +
           (observation?.coverage ? '<p>Coverage · ' + safeText(observation.coverage) + '</p>' : '') +
-          (faces ? '<ul>' + faces + '</ul>' : '') + blends + imageTag + (links ? '<p>' + links + '</p>' : '') + '</section>';
+          (faces ? '<ul>' + faces + '</ul>' : '') + (credentialDetails ? '<ul>' + credentialDetails + '</ul>' : '') + audioDetails + blends + imageTag + (links ? '<p>' + links + '</p>' : '') + '</section>';
       }).join('');
       const evidenceRows = evidence.map(e => '<tr><td>' + safeText(e.name || e.id) + '</td><td>' + safeText(e.role) + '</td><td>' + safeText(e.format + ' · ' + e.width + ' × ' + e.height) + '</td><td><code>' + e.sha256 + '</code></td></tr>').join('');
       const sourceRows = sources.map(({evidenceId, search}) => '<section><h2>Source search · ' + safeText(search.provider) + '</h2><p>' + safeText(search.at + ' · evidence ' + evidenceId) + '</p>' +
@@ -945,8 +1436,22 @@ export class Workspace {
         search.candidates.map(candidate => '<li>' + safeText(candidate.title + ' · ' + candidate.url) + '</li>').join('') + '</ul></section>').join('');
       const sidecarRows = sidecars.map(({evidenceId, check}) => '<section><h2>C2PA sidecar</h2><p>' +
         safeText(evidenceId + ' · ' + check.result.summary) + '</p><p>Sidecar SHA-256 <code>' + check.sidecarSha256 +
-        '</code></p><p>Offline validation. Revocation and remote manifests may be unavailable.</p></section>').join('');
-      const notes = safeRun.reviews.map(note => '<li>' + safeText(note.at + ' · ' + note.note) + '</li>').join('');
+        '</code></p><ul>' + credentialRows(check.result).map(([label, value]) =>
+          '<li><b>' + safeText(label) + '</b> · ' + safeText(value) + '</li>').join('') + '</ul></section>').join('');
+      const findingNotes = (safeRun.findingReviews || []).map(fr =>
+        '<li>' + safeText(fr.at + ' · ' + fr.findingId + ' (' + fr.decision + ') · ' + fr.rationale + (fr.reviewer ? ' · ' + fr.reviewer : '')) + '</li>',
+      ).join('');
+      const notes = [
+        ...safeRun.reviews.map(note => '<li>' + safeText(note.at + ' · ' + note.note) + '</li>'),
+        ...(findingNotes ? [findingNotes] : []),
+      ].join('');
+      const activeDraft = caseMeta?.reportDraftsByRun?.[run.id] || caseMeta?.reportDraft;
+      const dispositionHtml = activeDraft
+        ? '<section><h2>Examiner disposition</h2><p><strong>Status:</strong> ' + safeText(activeDraft.status) + ' · <strong>Disposition:</strong> ' + safeText(activeDraft.disposition) + '</p>' +
+          (activeDraft.dispositionNote ? '<p>' + safeText(activeDraft.dispositionNote) + '</p>' : '') +
+          (activeDraft.executiveSummary ? '<p><strong>Executive summary:</strong> ' + safeText(activeDraft.executiveSummary) + '</p>' : '') +
+          '</section>'
+        : '';
       const overviewCards = evidence.filter(e => e.role === 'questioned').map((e, index) => {
         const tasks = safeRun.tasks.filter(task => task.evidenceId === e.id);
         const combined = tasks.find(task => task.check === 'synthesis')?.observation;
@@ -984,8 +1489,11 @@ export class Workspace {
         const facesReported = tasks.some(task => task.check === 'faces' || task.check === 'sbi');
         const methodLinks = tasks.map(task => '<a href="#task-' + task.id + '">' + safeText(techniques[task.check].name + ' · ' + task.state) + '</a>').join('');
         return '<article id="evidence-' + e.id + '" class="examination"><p class="exhibit-no">Evidence ' + (index + 1) + '</p><h3>' +
-          safeText(e.name || e.id) + '</h3><p class="summary">' + safeText(combined?.summary || 'No combined synthesis assessment recorded.') + '</p>' +
-          (combined?.score == null ? '' : '<p><b>W4 ' + combined.score.toFixed(3) + '</b> / 1.000 · screening cutoff 0.500</p>') +
+          safeText(e.name || e.id) + '</h3>' +
+          ((e.mediaKind || inferMediaKind(path.extname(e.name || e.original?.name || '').toLowerCase())) === 'image'
+            ? imageFindingsHtml(tasks, run.imageRoutes?.[e.id], run.sceneReleased, safeText) +
+              (assessments[e.id] ? imageAssessmentHtml(assessments[e.id], safeText, { includeReviews: includeOriginals }) : '')
+            : '<p class="summary">' + safeText(combined?.summary || 'Review claim-specific findings below.') + '</p>') +
           '<p class="scope">' + safeText(available + ' of ' + tasks.length + ' checks completed. ' + (integrity?.observation?.summary || 'Integrity check pending or unavailable.')) +
           '</p><p class="scope">' + safeText(provenance?.observation?.summary || 'No provenance finding recorded.') + '</p>' +
           (exhibits ? '<div class="exhibit-grid">' + exhibits + '</div>' : '<p class="scope">Media was excluded from this export.</p>') +
@@ -1007,6 +1515,7 @@ export class Workspace {
         '<style>body{font:15px/1.55 system-ui;color:#172e40;margin:0;background:#edf2f4}main{max-width:1100px;margin:auto;padding:32px 25px}header{background:#172f42;color:#fff;padding:27px 30px;border-radius:8px}header p{color:#d5e4e6}header h1{font-size:30px;margin:15px 0 4px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#8fd4c9}.meta{display:flex;flex-wrap:wrap;gap:12px 30px;font-size:13px}.summary{border-left:3px solid #08746d;background:#e5f2ef;padding:12px 16px;margin:20px 0;color:#274a4d}.inventory{overflow:auto;background:white;border:1px solid #d6e1e6;border-radius:8px;padding:15px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:9px;border-bottom:1px solid #e1e9ed;vertical-align:top}th{color:#526a78}section{background:white;border:1px solid #d6e1e6;border-radius:8px;padding:16px 19px;margin:12px 0;break-inside:avoid}h2{font-size:18px;margin:0 0 8px}h3{font-size:16px;margin:24px 0 10px}.scope,.method,figcaption{font-size:13px;color:#526a78}code{font-size:11px;overflow-wrap:anywhere}figure{margin:12px 0}img{max-width:100%;max-height:440px;border-radius:5px}a{color:#194caa}.examination{padding:18px;margin:12px 0;background:#f8faff;border:1px solid #d1dff2;border-left:4px solid #2258bd;border-radius:8px}.exhibit-no{color:#315a91;font-size:12px;font-weight:700;margin:0 0 5px}.exhibit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px}.exhibit-grid figure{margin:0;border:1px solid #dce5ed;padding:8px;background:#fff;border-radius:6px}.exhibit-grid img{width:100%;height:220px;object-fit:contain;background:#edf2fa}.readout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:18px}.score-row{display:flex;gap:8px;justify-content:space-between;align-items:center;border-bottom:1px solid #e1e9ed;padding:5px 0}.score-row a{flex:1}.score-row meter{width:60px}.report-nav{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.readout-grid h4{margin:14px 0 4px}.examination h3{margin:0}.check-links{display:flex;flex-wrap:wrap;gap:7px 15px;font-size:13px}.visuals{display:flex;align-items:start;gap:10px;flex-wrap:wrap}.visuals figure{max-width:min(100%,360px)}details{margin:8px 0}summary{cursor:pointer;font-weight:650}@media print{body{background:white}main{padding:0}header{color:#172e40;background:white;border-bottom:2px solid #08746d}header p,.eyebrow{color:#526a78}}</style></head><body><main><header><div class="eyebrow">KalDrishti · evidence workstation</div><h1>' + safeText(title) +
         '</h1><div class="meta"><span>Image investigation</span><span>Run ' + safeText(run.id) + '</span><span>' + safeText(run.createdAt) + '</span><span>' + safeText(run.state) + '</span></div></header><div class="summary">Model scores are screening signals. Review each finding, its coverage, and its limitations alongside the evidence.</div>' + '<nav class="report-nav" aria-label="Evidence navigation">' + evidenceNav + '</nav>' + overviewCards + '<div class="inventory"><h2>Evidence inventory</h2><table><thead><tr><th>Evidence</th><th>Role</th><th>Format</th><th>SHA-256</th></tr></thead><tbody>' +
         evidenceRows + '</tbody></table></div><h3>Analysis findings</h3>' + cards + sidecarRows + sourceRows + '<section><details><summary>Evidence lifecycle / audit trail</summary><ol>' + auditRows + '</ol></details></section>' +
+        (dispositionHtml ? dispositionHtml : '') +
         (notes ? '<h3>Examiner notes</h3><ul>' + notes + '</ul>' : '') + '<p><a href="report.json">Structured report</a> · <a href="manifest.json">Integrity manifest</a></p></main></body></html>';
       await writeFile(path.join(temporary, 'index.html'), reportHtml, 'utf8');
       for (const file of ['index.html', 'report.json']) included.push({ path: file, sha256: await sha256(path.join(temporary, file)), size: (await stat(path.join(temporary, file))).size });
@@ -1207,6 +1716,13 @@ export class Workspace {
       if (task.attempts !== undefined && (typeof task.attempts !== 'number' || !Number.isInteger(task.attempts) || task.attempts < 0 || task.attempts > 1000)) {
         throw new Error('Invalid task attempt count in package.');
       }
+      const audioFindings = task.observation?.audioFindings;
+      if (audioFindings !== undefined && (!Array.isArray(audioFindings) || audioFindings.length > 300 ||
+        audioFindings.some(finding => !finding || !Number.isFinite(finding.startSec) || !Number.isFinite(finding.endSec) ||
+          finding.startSec < 0 || finding.endSec < finding.startSec || typeof finding.label !== 'string' ||
+          finding.label.length > 500 || (finding.score !== undefined && !Number.isFinite(finding.score))))) {
+        throw new Error('Invalid audio findings in package.');
+      }
       const artifacts = task.observation?.artifacts ?? [];
       if (!Array.isArray(artifacts)) {
         throw new Error('The report package structure is unsupported.');
@@ -1237,6 +1753,41 @@ export class Workspace {
     for (const item of parsed.sources || []) {
       if (!item?.search || typeof item.search !== 'object') throw new Error('The report package structure is unsupported.');
       readId(item.evidenceId);
+    }
+    if (run.findingReviews !== undefined) {
+      if (!Array.isArray(run.findingReviews) || run.findingReviews.length > 1000) {
+        throw new Error('Invalid finding reviews in package.');
+      }
+      for (const rev of run.findingReviews) {
+        if (!rev || typeof rev !== 'object') throw new Error('Invalid finding reviews in package.');
+        readId(rev.id);
+        readId(rev.evidenceId);
+        if (typeof rev.findingId !== 'string' || !rev.findingId.trim() || rev.findingId.length > 200) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (!['confirm', 'reject', 'inconclusive', 'needs_examination'].includes(rev.decision)) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (typeof rev.rationale !== 'string' || !rev.rationale.trim() || rev.rationale.length > 2000) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (rev.taskId !== undefined) readId(rev.taskId);
+        if (rev.artifactId !== undefined) readId(rev.artifactId);
+        if (rev.referenceId !== undefined) readId(rev.referenceId);
+        if (rev.sidecarId !== undefined) readId(rev.sidecarId);
+        if (rev.regionId !== undefined && (typeof rev.regionId !== 'string' || rev.regionId.length > 200)) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (rev.sourceUrl !== undefined && (typeof rev.sourceUrl !== 'string' || rev.sourceUrl.length > 2048)) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (rev.reviewer !== undefined && (typeof rev.reviewer !== 'string' || rev.reviewer.length > 120)) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+        if (typeof rev.at !== 'string' || !rev.at.trim()) {
+          throw new Error('Invalid finding reviews in package.');
+        }
+      }
     }
 
     const createdDirs: string[] = [];
@@ -1405,3 +1956,5 @@ export class Workspace {
     }
   }
 }
+
+

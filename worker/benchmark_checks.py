@@ -107,6 +107,72 @@ def mvss(root, image, output, device, save_overlay):
                 files=files, metadata={"profile": "MVSS-Net CASIA", "evaluatedSize": list(sample.size), "padToStride": 32})
 
 
+def physical_measurements(sample):
+    """Bounded version of the custom benchmark's physical feature extractor."""
+    import cv2
+    import numpy as np
+    from scipy.ndimage import uniform_filter
+
+    rgb = np.asarray(sample.convert("RGB"), dtype=np.uint8)
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float64)
+    height, width = gray.shape
+
+    # Adaptive Wiener residual and variability across full 16 px blocks.
+    mean = uniform_filter(gray, size=3)
+    variance = np.maximum(0.0, uniform_filter(gray ** 2, size=3) - mean ** 2)
+    noise_variance = float(np.percentile(variance, 10))
+    estimate = mean + np.maximum(0, variance - noise_variance) / (variance + 1e-6) * (gray - mean)
+    residual = gray - estimate
+    residual_variance = float(np.var(residual) + 1e-8)
+    rows, columns = height // 16, width // 16
+    blocks = residual[:rows * 16, :columns * 16].reshape(rows, 16, columns, 16)
+    block_variances = np.var(blocks, axis=(1, 3))
+
+    # Spectral energy and color-plane periodicity.
+    spectrum_power = np.abs(np.fft.fftshift(np.fft.fft2(gray))) ** 2
+    ys, xs = np.ogrid[:height, :width]
+    cy, cx = height // 2, width // 2
+    radial = (xs - cx) ** 2 + (ys - cy) ** 2
+    high = radial > (0.75 * min(cy, cx)) ** 2
+    rgb_float = rgb.astype(np.float64)
+    color_difference = rgb_float[:, :, 0] - 2 * rgb_float[:, :, 1] + rgb_float[:, :, 2]
+    color_spectrum = np.abs(np.fft.fftshift(np.fft.fft2(color_difference)))
+
+    # Re-encode every input format using the custom benchmark's Q90 settings.
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    encoded, payload = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    decoded = cv2.imdecode(payload, cv2.IMREAD_COLOR) if encoded else None
+    if decoded is None:
+        raise ValueError("The Q90 working copy could not be decoded.")
+    jpeg_difference = np.abs(bgr.astype(np.float32) - decoded.astype(np.float32))
+    transitions = np.abs(np.diff(gray, axis=0))
+    boundaries = transitions[7::8]
+    interior_mean = (transitions.sum() - boundaries.sum()) / (transitions.size - boundaries.size + 1e-6)
+
+    # Symmetric horizontal gray-level co-occurrence distribution at distance 1.
+    stride = 2 if max(height, width) > 400 else 1
+    texture = gray[::stride, ::stride].astype(np.int32)
+    pair_indices = 256 * texture[:, :-1] + texture[:, 1:]
+    counts = np.bincount(pair_indices.ravel(), minlength=65536).reshape(256, 256)
+    counts = counts + counts.T
+    distribution = counts / counts.sum()
+    distance = np.arange(256)
+    squared_distance = (distance[:, None] - distance[None, :]) ** 2
+
+    return {
+        "noise_var_est": noise_variance,
+        "kurtosis": float(np.mean(residual ** 4) / residual_variance ** 2),
+        "noise_cv": float(block_variances.std() / (block_variances.mean() + 1e-6)),
+        "hf_energy_ratio": float(spectrum_power[high].sum() / (spectrum_power.sum() + 1e-8)),
+        "ela_mean": float(jpeg_difference.mean()),
+        "ela_max": float(jpeg_difference.max()),
+        "bac_h": float(boundaries.mean() / (interior_mean + 1e-6)),
+        "glcm_homo": float(np.sum(distribution / (1 + squared_distance))),
+        "glcm_energy": float(np.linalg.norm(distribution)),
+        "cfa_energy": float(color_spectrum.std() / (color_spectrum.mean() + 1e-6)),
+    }
+
+
 def physical(image, output, geometry):
     import numpy as np
     import cv2
@@ -132,10 +198,16 @@ def physical(image, output, geometry):
         scaled = np.uint8(np.clip(values / ceiling, 0, 1) * 255)
         Image.fromarray(scaled).save(output / (name + ".png"))
         files.append({"file": name + ".png", "kind": "map"})
+    try:
+        measurements = {"physicalMeasurements": physical_measurements(sample),
+                        "measurementVersion": "custom-image-features-v1-bounded"}
+    except (ImportError, ValueError):
+        measurements = {"physicalMeasurementStatus": "Numeric image measurements unavailable in this runtime."}
     return dict(state="completed", summary="Physical diagnostics generated for visual review.",
                 detail="The residual highlights fine detail and texture. Bright spectrum points show periodic structure. JPEG differences show response to a new encoding. Ordinary image content and prior processing can produce all three.",
                 coverage="Full oriented view, capped at 1280 px. Recompression map applies to JPEG inputs.",
                 metadata={"profile": "Local residual, 2D FFT and JPEG diagnostics", "evaluatedSize": list(sample.size),
                           "residualWindowPx": 5, "fftWindow": "2D Hann",
-                          "displayClipPercentile": 99, "jpegQuality": 90 if "jpeg-recompression" in maps else None},
+                          "displayClipPercentile": 99, "jpegQuality": 90 if "jpeg-recompression" in maps else None,
+                          **measurements},
                 files=files)

@@ -2,13 +2,14 @@ import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import type { Check, CoverageStats, FrameScore, ProfileStatus, ScreeningBlend, Settings } from './contracts.js';
+import type { AudioFinding, Check, CoverageStats, FrameScore, ProfileStatus, ScreeningBlend, Settings } from './contracts.js';
 
 export interface WorkerReply {
   state: 'completed' | 'unavailable' | 'inconclusive' | 'failed';
   summary: string; detail?: string; score?: number; semantics?: string; coverage?: string;
   coverageStats?: CoverageStats;
   frameScores?: FrameScore[];
+  audioFindings?: AudioFinding[];
   methodVersion?: string; checkpointSha256?: string; device?: string; precision?: string;
   peakVramMb?: number; peakRamMb?: number; timingMs?: number;
   status?: string; reason?: string;
@@ -62,8 +63,9 @@ export const profileStatuses = (settings: Settings): ProfileStatus[] => {
 
 export class WorkerClient {
   constructor(private readonly script: string, private readonly settings: Settings) {}
-  async run(check: Check, input: string, output: string, reference?: string, signal?: AbortSignal, forensic = false, mediaKind?: string): Promise<WorkerReply> {
-    const profile = readProfiles(this.settings.packPath)[check];
+  async run(check: Check, input: string, output: string, reference?: string, signal?: AbortSignal, forensic = false, mediaKind?: string, execution?: { useGpu?: boolean; imageRouting?: boolean }): Promise<WorkerReply> {
+    const profileId = check === 'compare' && mediaKind === 'audio' ? 'audioEdits' : check;
+    const profile = readProfiles(this.settings.packPath)[profileId];
     if (check in models && !profile) return { state: 'unavailable', summary: 'Model profile is unavailable.' };
     if (profile) {
       const root = realpathSync(profile.root);
@@ -78,7 +80,7 @@ export class WorkerClient {
           if (entry.isSymbolicLink()) throw new Error('Model libraries must contain regular files.');
           if (entry.isDirectory()) { stack.push(file); continue; }
           const relative = path.relative(root, file).split(path.sep).join('/');
-          if (/\.(py|pyc|pyd|dll|json|yaml|yml|safetensors|pt|pth|bin|ckpt|tar|onnx)$/i.test(entry.name) && !listed.has(relative)) {
+          if (/\.(py|pyc|pyd|dll|json|yaml|yml|safetensors|pt|pth|bin|ckpt|tar|onnx|model)$/i.test(entry.name) && !listed.has(relative)) {
             throw new Error('Model library contains an unverified executable, config, or checkpoint.');
           }
         }
@@ -94,7 +96,22 @@ export class WorkerClient {
     }
     const executable = profile?.runtime || this.settings.python;
     const prefix = executable === 'py' ? ['-3'] : [];
-    const payload = { schema: 1, check, input, output, reference, profile, forensic, useGpu: this.settings.useGpu, mediaKind };
+    const payload = { schema: 1, check, input, output, reference, profile, forensic, useGpu: execution?.useGpu ?? this.settings.useGpu, imageRouting: execution?.imageRouting, mediaKind };
+    signal?.throwIfAborted();
+    const reply = await this.invoke(executable, prefix, payload, signal);
+    if (this.settings.useGpu && (profileId?.startsWith('audio') ?? false) && reply.state === 'failed' &&
+      /cuda.*out of memory|OutOfMemoryError.*CUDA/i.test(reply.summary)) {
+      const retried = await this.invoke(executable, prefix, { ...payload, useGpu: false }, signal);
+      if (retried.state === 'completed' || retried.state === 'inconclusive') {
+        retried.metadata = { ...retried.metadata, cpuFallback: 'CUDA out of memory' };
+        retried.detail = [retried.detail, 'Retried on CPU after CUDA ran out of memory.'].filter(Boolean).join(' ');
+      }
+      return retried;
+    }
+    return reply;
+  }
+
+  private async invoke(executable: string, prefix: string[], payload: object, signal?: AbortSignal): Promise<WorkerReply> {
     signal?.throwIfAborted();
     return await new Promise<WorkerReply>((resolve, reject) => {
       const child: ChildProcessWithoutNullStreams = spawn(executable, [...prefix, '-s', '-B', '-u', this.script], {

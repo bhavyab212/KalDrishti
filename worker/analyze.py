@@ -95,10 +95,62 @@ def save_preview(image, destination):
 
 def inspect(data, image, geometry):
     save_preview(image, Path(data["output"]) / "preview.jpg")
+    metadata = {"geometry": geometry}
+    if data.get("imageRouting"):
+        try:
+            faces, detector = face_proposals(image)
+            metadata.update(eligibleFaces=sum(min(box[2], box[3]) >= 32 for box in faces), faceProposalMethod=detector)
+        except (ImportError, OSError, RuntimeError, ValueError):
+            metadata["faceProposalUnavailable"] = True
     return result("completed", "Image decoded and case copy verified.",
                   detail="The stored copy matched the selected file at acquisition.",
                   width=image.width, height=image.height, format=geometry["format"],
-                  metadata={"geometry": geometry}, files=[{"file": "preview.jpg", "kind": "preview"}])
+                  metadata=metadata, files=[{"file": "preview.jpg", "kind": "preview"}])
+
+
+def _file_sha256(file_path):
+    if not file_path:
+        return None
+    target_path = Path(file_path)
+    if not target_path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with target_path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _save_compare_artifacts(output, image, target, warped, valid, adjusted):
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    output.mkdir(parents=True, exist_ok=True)
+    np.save(output / "difference.npy", adjusted, allow_pickle=False)
+    cv2.imwrite(str(output / "coverage.png"), valid.astype(np.uint8) * 255)
+    Image.fromarray(target, mode="RGB").save(output / "aligned-questioned.png")
+    ref_rgba = np.dstack([warped, valid.astype(np.uint8) * 255])
+    Image.fromarray(ref_rgba, mode="RGBA").save(output / "aligned-reference.png")
+
+    stops = [0.0, 0.3, 0.6, 1.0]
+    field = np.stack([
+        np.interp(adjusted, stops, channel)
+        for channel in ([16, 133, 230, 255], [14, 28, 72, 237], [44, 111, 29, 120])
+    ], axis=-1)
+    diff_alpha = np.where(valid, np.clip(adjusted * 255.0 * 0.9, 28, 235), 0).astype(np.uint8)
+    diff_rgba = np.dstack([np.clip(field, 0, 255).astype(np.uint8), diff_alpha])
+    Image.fromarray(diff_rgba, mode="RGBA").save(output / "difference-map.png")
+
+    files = [
+        {"file": "difference.npy", "kind": "map"},
+        {"file": "coverage.png", "kind": "map"},
+        {"file": "aligned-questioned.png", "kind": "map"},
+        {"file": "aligned-reference.png", "kind": "map"},
+        {"file": "difference-map.png", "kind": "map"},
+    ]
+    files += overlay(output, image, adjusted, "difference", valid)
+    return files
 
 
 def compare(data, image, geometry):
@@ -114,9 +166,41 @@ def compare(data, image, geometry):
     to_array = lambda frame, factor: cv2.resize(np.asarray(frame), (max(1, round(frame.width * factor)), max(1, round(frame.height * factor))), interpolation=cv2.INTER_AREA)
     target = to_array(image, scale)
     source = to_array(reference, ref_scale)
+    output = Path(data["output"])
+    q_sha = _file_sha256(data.get("input"))
+    r_sha = _file_sha256(data.get("reference"))
     if target.shape == source.shape and np.array_equal(target, source):
+        height, width = target.shape[:2]
+        valid = np.ones((height, width), dtype=bool)
+        adjusted = np.zeros((height, width), dtype=np.float32)
+        files = _save_compare_artifacts(output, image, target, source, valid, adjusted)
+        registered = {
+            "version": 1,
+            "alignment": "identity",
+            "alignedGrid": [width, height],
+            "referenceGrid": [width, height],
+            "overlapRatio": 1.0,
+            "meanDifference": 0.0,
+            "maxDifference": 0.0,
+            "questionedArtifact": "aligned-questioned.png",
+            "referenceArtifact": "aligned-reference.png",
+            "coverageArtifact": "coverage.png",
+            "differenceMapArtifact": "difference-map.png",
+            "overlayArtifact": "difference-overlay.jpg",
+            "differenceArrayArtifact": "difference.npy",
+            "transform": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+            "inliers": None,
+            "candidateMatches": None,
+            "spread": 1.0,
+            "colorOffset": [0.0, 0.0, 0.0],
+            **({"questionedSha256": q_sha} if q_sha else {}),
+            **({"referenceSha256": r_sha} if r_sha else {}),
+        }
         return result("completed", "The decoded reference and questioned image match on the comparison grid.",
-                      coverage="Full comparison grid", metadata={"geometry": geometry, "alignment": "identity", "comparisonGrid": list(target.shape[:2][::-1])})
+                      coverage="Full comparison grid", files=files,
+                      metadata={"geometry": geometry, "alignment": "identity", "comparisonGrid": [width, height],
+                                "alignedGrid": [width, height], "referenceGrid": [width, height],
+                                "registeredComparison": registered})
     gray = lambda frame: cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY)
     detector = cv2.SIFT_create(nfeatures=2000)
     src_pts, src_desc = detector.detectAndCompute(gray(source), None)
@@ -144,20 +228,40 @@ def compare(data, image, geometry):
     if valid.mean() < .45:
         return result("inconclusive", "Aligned overlap was too small for this comparison.")
     height, width = target.shape[:2]
+    ref_height, ref_width = source.shape[:2]
     offset = np.median((target.astype(np.float32) - warped)[valid], axis=0)
     adjusted = (np.abs(target.astype(np.float32) - warped.astype(np.float32) - offset).mean(axis=2) / 255).astype(np.float32)
     adjusted[~valid] = 0
-    output = Path(data["output"])
-    np.save(output / "difference.npy", adjusted, allow_pickle=False)
-    cv2.imwrite(str(output / "coverage.png"), valid.astype(np.uint8) * 255)
-    files = [{"file": "difference.npy", "kind": "map"}, {"file": "coverage.png", "kind": "map"}]
-    files += overlay(output, image, adjusted, "difference", valid)
+    files = _save_compare_artifacts(output, image, target, warped, valid, adjusted)
+    registered = {
+        "version": 1,
+        "alignment": "affine-sift",
+        "alignedGrid": [width, height],
+        "referenceGrid": [ref_width, ref_height],
+        "overlapRatio": round(float(valid.mean()), 6),
+        "meanDifference": round(float(adjusted[valid].mean()), 6) if valid.any() else 0.0,
+        "maxDifference": round(float(adjusted[valid].max()), 6) if valid.any() else 0.0,
+        "questionedArtifact": "aligned-questioned.png",
+        "referenceArtifact": "aligned-reference.png",
+        "coverageArtifact": "coverage.png",
+        "differenceMapArtifact": "difference-map.png",
+        "overlayArtifact": "difference-overlay.jpg",
+        "differenceArrayArtifact": "difference.npy",
+        "transform": transform.tolist(),
+        "inliers": support,
+        "candidateMatches": len(good),
+        "spread": round(float(spread), 6),
+        "colorOffset": [round(float(c), 4) for c in offset.tolist()],
+        **({"questionedSha256": q_sha} if q_sha else {}),
+        **({"referenceSha256": r_sha} if r_sha else {}),
+    }
     return result("completed", "Measured differences within the registered reference overlap.",
                   detail="A median color offset was estimated and removed. Differences may still include resampling, compression, perspective or actual content changes.",
                   coverage=f"{valid.mean():.0%} of the comparison grid",
-                  files=files, metadata={"geometry": geometry, "alignedGrid": [width, height],
-                  "referenceGrid": list(source.shape[:2][::-1]), "referenceToTarget": transform.tolist(),
-                  "inliers": support, "candidateMatches": len(good), "colorOffset": offset.tolist()})
+                  files=files, metadata={"geometry": geometry, "alignment": "affine-sift", "alignedGrid": [width, height],
+                  "referenceGrid": [ref_width, ref_height], "referenceToTarget": transform.tolist(),
+                  "inliers": support, "candidateMatches": len(good), "colorOffset": offset.tolist(),
+                  "registeredComparison": registered})
 
 
 def overlay(output, image, values, prefix, valid=None):
@@ -480,6 +584,10 @@ def main(data):
     output = Path(data["output"])
     media_kind = classify_media(input_path, data.get("mediaKind"))
 
+    from audio_adapters import AUDIO_CHECKS, run_audio
+    if (check in AUDIO_CHECKS and media_kind in {"audio", "video"}) or (check == "compare" and media_kind == "audio" and data.get("reference")):
+        return run_audio(data, media_kind)
+
     if media_kind == "audio":
         if check == "inspect":
             return inspect_audio(input_path, output)
@@ -500,9 +608,12 @@ def main(data):
         if check == "physical":
             return analyze_video_physical(input_path, output, overlay)
         if check == "compare":
-            frames, geometry = extract_video_frames(input_path, max_frames=3)
-            mid_img = frames[len(frames) // 2]["image"]
-            return compare(data, mid_img, geometry)
+            if not data.get("reference"):
+                return result("unavailable", "No examiner reference selected.")
+            from media_forensics import compare_video
+            return compare_video(input_path, data["reference"], output, overlay, compare, read_image)
+        if check == "aasist":
+            return result("unavailable", "AASIST speech verification is held pending AAC codec calibration.")
         profile = data.get("profile")
         if not profile:
             return result("unavailable", "The local model profile is unavailable.")
@@ -510,29 +621,41 @@ def main(data):
         torch.set_num_threads(min(4, torch.get_num_threads()))
         device = "cuda:0" if data.get("useGpu") and torch.cuda.is_available() else "cpu"
         root = Path(profile["root"])
-        frames, geometry = extract_video_frames(input_path, max_frames=5)
-        from benchmark_checks import classify, mvss
-
-        def eval_frame(img, out_dir):
-            if check == "screen":
-                return smaug(root, img, device)
-            if check == "tamper":
-                return trufor(root, img, out_dir, device)
-            if check == "generative":
-                return dinolizer(root, img, out_dir, device)
-            if check in {"faces", "sbi"}:
-                return face_screen(check, root, img, out_dir, device)
-            if check == "mvss":
-                return mvss(root, img, out_dir, device, overlay)
-            return classify(check, root, img, device, data.get("forensic", False))
-
         started = time.perf_counter()
         if device.startswith("cuda"):
             try:
-                torch.cuda.reset_peak_memory_stats(device)
+                torch.cuda.init()
+                torch.cuda.reset_peak_memory_stats(0)
             except Exception:
                 pass
-        reply = _run_on_video_keyframes(check, data, root, output, device, frames, eval_frame)
+        if check in {"mars", "ftcn", "syncnet"}:
+            from video_adapters import run_ftcn, run_mars, run_syncnet
+            geometry = {}
+            if check == "mars":
+                reply = run_mars(root, input_path, device)
+            elif check == "ftcn":
+                reply = run_ftcn(root, input_path, output, device, face_proposals)
+            else:
+                reply = run_syncnet(root, input_path, output, device, face_proposals)
+            geometry = reply.get("metadata", {}).get("geometry", {})
+        else:
+            frames, geometry = extract_video_frames(input_path, max_frames=5)
+            from benchmark_checks import classify, mvss
+
+            def eval_frame(img, out_dir):
+                if check == "screen":
+                    return smaug(root, img, device)
+                if check == "tamper":
+                    return trufor(root, img, out_dir, device)
+                if check == "generative":
+                    return dinolizer(root, img, out_dir, device)
+                if check in {"faces", "sbi"}:
+                    return face_screen(check, root, img, out_dir, device)
+                if check == "mvss":
+                    return mvss(root, img, out_dir, device, overlay)
+                return classify(check, root, img, device, data.get("forensic", False))
+
+            reply = _run_on_video_keyframes(check, data, root, output, device, frames, eval_frame)
         digests = json.dumps(profile["files"], sort_keys=True).encode()
         inventory_sha = hashlib.sha256(digests).hexdigest()
         precision = "bf16" if (check == "screen" and device.startswith("cuda")) else "fp32"
@@ -595,7 +718,7 @@ def main(data):
     try:
         reply = adapters[check]()
     except torch.cuda.OutOfMemoryError:
-        if device == "cpu":
+        if device == "cpu" or data.get("imageRouting"):
             raise
         fallback = True
     if fallback:

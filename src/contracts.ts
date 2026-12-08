@@ -12,7 +12,8 @@ export const GENERATOR_PROFILE_COVERAGE = [
   { profile: 'Black Forest Labs FLUX', supportedFields: 'C2PA actions/claim_generator & PNG parameters Model / ComfyUI unet', scopeNote: 'Prompt prose is ignored; only structured model/checkpoint fields count.' },
 ] as const;
 export type MediaKind = 'image' | 'video' | 'audio' | 'document';
-export type Check = 'inspect' | 'screen' | 'generative' | 'tamper' | 'faces' | 'compare' | 'credentials' | 'swin' | 'detectra' | 'commfor' | 'dima' | 'mvss' | 'physical' | 'synthesis' | 'sbi';
+export type AudioCheck = 'audioSpeech' | 'audioPartial' | 'audioEdits' | 'audioMusic' | 'audioSinging' | 'audioSound';
+export type Check = AudioCheck | 'scene' | 'inspect' | 'screen' | 'generative' | 'tamper' | 'faces' | 'compare' | 'credentials' | 'swin' | 'detectra' | 'commfor' | 'dima' | 'mvss' | 'physical' | 'synthesis' | 'sbi' | 'mars' | 'ftcn' | 'syncnet' | 'aasist';
 export type TaskState = 'queued' | 'running' | 'completed' | 'unavailable' | 'inapplicable' | 'inconclusive' | 'failed' | 'cancelled' | 'interrupted';
 export interface Artifact {
   id: string; name: string; mime: string; sha256: string; size: number; kind: 'original' | 'preview' | 'overlay' | 'map';
@@ -24,6 +25,7 @@ export interface FrameScore {
   score: number | null; status: 'scored' | 'inconclusive' | 'no_face' | 'no_audio' | 'failed'; reason?: string;
   index?: number; state?: TaskState;
 }
+export interface AudioFinding { startSec: number; endSec: number; label: string; score?: number }
 export interface CoverageStats { examinedRatio?: number; sampledFrames?: number; totalFrames?: number }
 export interface KeyFrameInfo { index: number; timeSec: number; label?: string; pts?: number; artifact: Artifact }
 export interface TemporalSegment { index: number; label: string; startSec?: number; endSec?: number; score: number; status: 'clear' | 'caution' | 'flagged' }
@@ -78,15 +80,89 @@ export interface Observation {
   summary: string; detail?: string; score?: number; semantics?: string; coverage?: string;
   coverageStats?: CoverageStats;
   frameScores?: FrameScore[];
+  audioFindings?: AudioFinding[];
   methodVersion?: string; checkpointSha256?: string; device?: string; precision?: string;
   peakVramMb?: number; peakRamMb?: number; timingMs?: number;
   status?: TaskState | string; reason?: string; attempt?: number;
   blends?: ScreeningBlend[]; faces?: Face[]; artifacts?: Artifact[]; metadata?: Record<string, unknown>;
 }
-export interface Task { id: string; evidenceId: string; referenceId?: string; check: Check; state: TaskState; attempts: number; observation?: Observation; reason?: string; elapsedMs?: number }
+export interface Task { id: string; evidenceId: string; referenceId?: string; check: Check; state: TaskState; attempts: number; memoryRetries?: Array<{ attempt: number; reason: string; nextDevice: 'GPU' | 'CPU' }>; gpuBatch?: { gpu: string; freeMiB: number; estimatedMiB: number; peer: string }; observation?: Observation; reason?: string; elapsedMs?: number }
 export interface RunEvent { sequence: number; taskId: string; evidenceId: string; at: string; state: TaskState }
 export interface Review { id: string; taskId: string; at: string; note: string }
-export interface Run { id: string; caseId: string; mode: 'quick' | 'case'; createdAt: string; completedAt?: string; observedEtaSec?: number | null; state: 'running' | 'complete' | 'partial' | 'cancelled' | 'interrupted'; tasks: Task[]; events: RunEvent[]; reviews: Review[] }
+export type EvidenceAssessmentOutcome = 'flagged' | 'clear' | 'inconclusive' | 'running';
+export type ImageFindingScope =
+  | 'integrity'
+  | 'provenance'
+  | 'synthesis'
+  | 'localization'
+  | 'face'
+  | 'scene'
+  | 'comparison'
+  | 'source'
+  | 'physical';
+export type ImageFindingStatus = 'flagged' | 'clear' | 'inconclusive' | 'unavailable' | 'info';
+export type FindingReviewDecision = 'confirm' | 'reject' | 'inconclusive' | 'needs_examination';
+export interface FindingReview {
+  id: string;
+  evidenceId: string;
+  findingId: string;
+  decision: FindingReviewDecision;
+  rationale: string;
+  taskId?: string;
+  artifactId?: string;
+  regionId?: string;
+  referenceId?: string;
+  sourceUrl?: string;
+  sidecarId?: string;
+  reviewer?: string;
+  at: string;
+}
+export interface SaveFindingReviewInput {
+  evidenceId: string;
+  findingId: string;
+  decision: FindingReviewDecision;
+  rationale: string;
+  taskId?: string;
+  artifactId?: string;
+  regionId?: string;
+  referenceId?: string;
+  sourceUrl?: string;
+  sidecarId?: string;
+  reviewer?: string;
+}
+export interface ImageAssessmentFinding {
+  id: string;
+  scope: ImageFindingScope;
+  status: ImageFindingStatus;
+  title: string;
+  summary: string;
+  limitation?: string;
+  taskId?: string;
+  artifactId?: string;
+  regionId?: string;
+  referenceId?: string;
+  review?: FindingReview;
+}
+export interface ImageAssessment {
+  title: string;
+  summary: string;
+  outcome: EvidenceAssessmentOutcome;
+  findings: ImageAssessmentFinding[];
+}
+export interface AssessImageInput {
+  evidence: Evidence;
+  run: Run;
+  references?: Evidence[];
+  sources?: SearchResult[];
+  sidecars?: SidecarCheck[];
+}
+export type ImageFocus = 'automatic' | 'synthesis' | 'edits' | 'face' | 'source';
+export interface ImageRunOptions { focus?: ImageFocus; caption?: string; previousRunId?: string }
+export interface ImageRoute {
+  version: 1; inputSha256: string; focus: ImageFocus; referenceId?: string;
+  choices: Array<{ check: Check; selected: boolean; reason: string }>;
+}
+export interface Run { id: string; caseId: string; mode: 'quick' | 'case'; createdAt: string; completedAt?: string; observedEtaSec?: number | null; state: 'running' | 'complete' | 'partial' | 'cancelled' | 'interrupted'; tasks: Task[]; events: RunEvent[]; reviews: Review[]; findingReviews?: FindingReview[]; imageOptions?: ImageRunOptions; imageRoutes?: Record<string, ImageRoute>; imagePlanVersion?: 1; imageReferenceId?: string; sceneReleased?: boolean }
 export interface PlanRow {
   check: Check; evidenceId: string; readiness: 'ready' | 'unavailable' | 'inapplicable'; reason?: string;
   evidenceName?: string; mediaKind?: MediaKind; methodId?: Check; status?: 'ready' | 'inapplicable' | 'unavailable' | 'blocked'; referenceId?: string;
@@ -128,6 +204,36 @@ export interface PreparedSearch {
   destination: string; payload: string; sha256: string; caseId: string; evidenceId: string; note?: string;
 }
 export interface SidecarCheck { id: string; at: string; sidecarSha256: string; assetSha256: string; trustPolicy: string; result: Awaited<ReturnType<typeof import('./c2pa-service.js').validateCredentials>> }
+export type MeetingPlatform = 'google_meet' | 'zoom_web' | 'generic';
+export type MeetingAlertCategory = 'face_swap' | 'person_swap' | 'multiple_faces' | 'replay_loop' | 'off_screen_gaze';
+export type MeetingAlertSeverity = 'attention' | 'high';
+export type MeetingSensitivity = 'conservative' | 'balanced' | 'strict';
+export interface NormalizedBox { x: number; y: number; w: number; h: number }
+export interface MeetingBridgeConfig { enabled: boolean; port: number; sensitivity: MeetingSensitivity; defaultCaseId?: string }
+export interface MeetingTargetSummary {
+  sessionId: string; targetId: string; participantLabel: string; platform: MeetingPlatform;
+  status: 'monitoring' | 'attention' | 'high' | 'unavailable'; note?: string;
+}
+export interface MeetingAlertPayload {
+  alertId: string; sessionId: string; targetId: string; participantLabel: string; platform: MeetingPlatform;
+  timestampMs: number; severity: MeetingAlertSeverity; category: MeetingAlertCategory;
+  reason: string; caveat: string; frameJpegBase64: string; regionBox: NormalizedBox;
+  modelVersions: Record<string, string>; sensitivity: MeetingSensitivity;
+}
+export interface MeetingMonitorState {
+  status: 'stopped' | 'listening' | 'connected'; port: number; hasToken: boolean; provider: string;
+  degraded: boolean; sensitivity: MeetingSensitivity; activeTargets: MeetingTargetSummary[];
+  recentAlerts: MeetingAlertPayload[];
+  config?: MeetingBridgeConfig;
+  note?: string;
+}
+export interface SavedMeetingAlertRecord {
+  id: string; caseId: string; evidenceId: string; savedAt: string;
+  alertId: string; sessionId: string; targetId: string; participantLabel: string; platform: MeetingPlatform;
+  timestampMs: number; severity: MeetingAlertSeverity; category: MeetingAlertCategory;
+  reason: string; caveat: string; regionBox: NormalizedBox;
+  modelVersions: Record<string, string>; sensitivity: MeetingSensitivity;
+}
 export interface WorkspaceAPI {
   overview(): Promise<Overview>;
   history(): Promise<Run[]>;
@@ -140,6 +246,8 @@ export interface WorkspaceAPI {
   addSource(caseId: string, evidenceId: string, url: string, note: string): Promise<SearchResult>;
   openSource(url: string): Promise<void>;
   linkSource(caseId: string, evidenceId: string, searchId: string, url: string, referenceId: string, comparisonTaskId?: string): Promise<SearchResult>;
+  inspectEvidenceCredentials(caseId: string, evidenceId: string): Promise<SidecarCheck['result']>;
+  inspectCredentialsFile(withSidecar: boolean): Promise<{ name: string; result: SidecarCheck['result'] } | null>;
   validateSidecar(caseId: string, evidenceId: string): Promise<SidecarCheck | null>;
   sidecarChecks(caseId: string, evidenceId: string): Promise<SidecarCheck[]>;
   cases(): Promise<CaseRecord[]>;
@@ -152,12 +260,13 @@ export interface WorkspaceAPI {
   importCasePackage(): Promise<PackageImportResult | null>;
   runs(caseId: string): Promise<Run[]>;
   plan(caseId: string, referenceId?: string, evidenceIds?: string[]): Promise<PlanRow[]>;
-  start(caseId: string, referenceId?: string, evidenceIds?: string[]): Promise<Run>;
+  start(caseId: string, referenceId?: string, evidenceIds?: string[], imageOptions?: ImageRunOptions): Promise<Run>;
   quick(): Promise<{ caseRecord: CaseRecord; run: Run } | null>;
   cancel(caseId: string, runId: string): Promise<Run>;
   resume(caseId: string, runId: string): Promise<Run>;
   preview(caseId: string, artifactId: string): Promise<string>;
   review(caseId: string, runId: string, taskId: string, note: string): Promise<Run>;
+  saveFindingReview(caseId: string, runId: string, input: SaveFindingReviewInput): Promise<Run>;
   exportRun(caseId: string, runId: string, includeOriginals: boolean): Promise<string | null>;
   exportPdf(caseId: string, suggestedFilename: string, htmlDocument: string): Promise<string | null>;
   openLegacy(): Promise<string | null>;
@@ -169,12 +278,28 @@ export interface WorkspaceAPI {
   metrics(): Promise<SystemMetrics>;
   onRun(listener: (run: Run) => void): () => void;
   onHandoff(listener: (event: { caseId: string; runId?: string; mode: 'case' | 'quick' | 'pick-quick' }) => void): () => void;
+  meetingState(): Promise<MeetingMonitorState>;
+  setMeetingBridge(enabled: boolean, port?: number): Promise<{ state: MeetingMonitorState; token?: string }>;
+  rotateMeetingToken(): Promise<{ state: MeetingMonitorState; token: string }>;
+  revokeMeetingBridge(): Promise<MeetingMonitorState>;
+  setMeetingConfig(patch: Partial<MeetingBridgeConfig>): Promise<MeetingBridgeConfig>;
+  saveMeetingAlert(caseId: string, alert: MeetingAlertPayload): Promise<{ evidence: Evidence; record: SavedMeetingAlertRecord }>;
+  meetingAlerts(caseId: string, evidenceId?: string): Promise<SavedMeetingAlertRecord[]>;
+  dismissMeetingAlert(alertId: string): Promise<MeetingMonitorState>;
+  onMeetingState(listener: (state: MeetingMonitorState) => void): () => void;
+  onMeetingAlert(listener: (alert: MeetingAlertPayload) => void): () => void;
 }
 export const checkLabels: Record<Check, string> = {
-  inspect: 'File integrity and image inspection', screen: 'Whole-image synthesis',
-  generative: 'Generative edit regions', tamper: 'General tamper regions', faces: 'Face manipulation',
+  scene: 'Local scene review',
+  inspect: 'File integrity and media inspection', screen: 'Whole-image / keyframe synthesis (Smaug)',
+  generative: 'Generative edit regions', tamper: 'General tamper regions', faces: 'Face manipulation (DFD-HR)',
   compare: 'Reference comparison', credentials: 'Content Credentials',
   swin: 'Whole-image screening · SwinV2', detectra: 'Whole-image screening · Detectra',
   commfor: 'Whole-image screening · Community Forensics', dima: 'Whole-image screening · dima806 ViT',
-  sbi: 'Face manipulation · SBI', mvss: 'Local manipulation · MVSS-Net', physical: 'Physical image diagnostics', synthesis: 'Combined synthesis assessment',
+  sbi: 'Face manipulation · SBI', mvss: 'Local manipulation · MVSS-Net', physical: 'Physical & continuity diagnostics', synthesis: 'Combined synthesis assessment',
+  mars: 'Native video synthesis · MARS (R01)', ftcn: 'Video temporal face · FTCN (R04b)',
+  syncnet: 'Audio-visual sync lead · SyncNet (R12)', aasist: 'Synthetic speech · AASIST (Held)',
+  audioSpeech: 'Synthetic speech · Pella v2', audioPartial: 'Partial speech replacement · PartialSpoof A3',
+  audioEdits: 'Recording edit leads · A4', audioMusic: 'Synthetic music · Fakeprint',
+  audioSinging: 'Synthetic singing · CtrSVDD', audioSound: 'Synthetic environmental sound · EnvSDD',
 };
