@@ -22,6 +22,11 @@ test('validates a signed fixture and reports its untrusted signer separately', a
   assert.ok(result.success.includes('claimSignature.validated'));
   assert.ok(result.success.includes('assertion.dataHash.match'));
   assert.ok(result.failure.includes('signingCredential.untrusted'));
+  assert.deepEqual(result.provenance.authors, ['John Doe']);
+  assert.equal(result.provenance.signer, 'C2PA Signer');
+  assert.equal(result.provenance.issuer, 'C2PA Test Signing Cert');
+  assert.ok(result.provenance.tools.some(tool => tool.startsWith('c2pa-rs')));
+  assert.match(result.trustPolicySha256, /^[a-f0-9]{64}$/);
 });
 
 test('malformed sidecar cannot be accepted as trusted', async () => {
@@ -107,6 +112,48 @@ test('separates typed C2PA state, signature, binding, trust, and 10-profile cove
     assert.equal(invalid.manifestPresent, true);
     assert.equal(invalid.assetBindingStatus, 'mismatch');
     assert.equal(invalid.signerTrustStatus, 'invalid');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+ 
+test('shows linked manifest attribution with bounded traversal and keeps it separate from the active file', async () => {
+  const { linkedManifestAttribution, credentialRows } = await import('../dist-main/credential-attribution.js');
+  const active = { label: 'active', ingredients: [{ active_manifest: 'origin', title: 'original', relationship: 'parentOf' }] };
+  const origin = { label: 'origin', signature_info: { common_name: 'Parent signer' }, ingredients: [{ active_manifest: 'active' }],
+    assertions: [
+      { label: 'stds.schema-org.CreativeWork', data: { author: [{ name: 'Example creator' }] } },
+      { label: 'c2pa.actions.v2', data: { actions: [{ action: 'c2pa.created', softwareAgent: { name: 'GPT-4o' }, digitalSourceType: 'trainedAlgorithmicMedia' }] } },
+    ] };
+  const linked = linkedManifestAttribution({ manifests: { active, origin } }, active);
+  assert.equal(linked.length, 1);
+  assert.deepEqual(linked[0].attribution.authors, ['Example creator']);
+  const rows = new Map(credentialRows({ manifestPresent: true, provenance: { linkedManifests: linked, unsigned: { authors: ['Unsigned name'] } } }));
+  assert.match(rows.get('Linked ingredient manifests (historical claims)'), /Parent signer.*Example creator.*GPT-4o/);
+  assert.equal(rows.get('Unsigned metadata authors'), 'Unsigned name');
+  assert.equal(rows.has('Claimed author / creator'), false);
+});
+
+test('marks EXIF attribution as unsigned when the file has no manifest', async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'kaldrishti-unsigned-author-'));
+  try {
+    const python = process.env.KALDRISHTI_TEST_PYTHON || 'py';
+    const script = [
+      'import sys',
+      'from PIL import Image',
+      'im = Image.new("RGB", (8, 8))',
+      'exif = Image.Exif()',
+      'exif[315] = "Sample Photographer"',
+      'exif[305] = "Adobe Firefly"',
+      'im.save(sys.argv[1], exif=exif)',
+    ].join('\n');
+    const file = path.join(folder, 'unsigned.jpg');
+    execFileSync(python, [...(python === 'py' ? ['-3'] : []), '-c', script, file]);
+    const result = await validateCredentials(file, 'image/jpeg');
+    assert.equal(result.state, 'no_manifest');
+    assert.deepEqual(result.provenance.unsigned.authors, ['Sample Photographer']);
+    assert.deepEqual(result.provenance.authors, []);
+    assert.ok(result.provenance.signals.some(signal => signal.profile === 'Adobe Firefly' && signal.level === 'unverified clue'));
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

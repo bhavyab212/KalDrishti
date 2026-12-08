@@ -121,3 +121,68 @@ test('document PDF inspect counts incremental EOF markers and corrupt files fail
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('PyAV decodes VFR + non-zero start PTS timestamps accurately and video reference compare flags overlap', async () => {
+  const py312 = String.raw`C:\Users\bhavy\AppData\Local\Programs\Python\Python312\python.exe`;
+  if (!existsSync(py312)) return;
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'kd-vfr-test-'));
+  try {
+    const refVid = path.join(dir, 'vfr-ref.mp4');
+    const edVid = path.join(dir, 'vfr-edited.mp4');
+    execFileSync(py312, ['-c', `
+import av, numpy as np
+from fractions import Fraction
+
+def write_clip(out_path, edit_box=False):
+    c = av.open(out_path, mode='w')
+    s = c.add_stream('mpeg4', rate=30)
+    s.width, s.height, s.pix_fmt = 192, 144, 'yuv420p'
+    s.time_base = Fraction(1, 90000)
+    pts_offsets = [90000, 93000, 96000, 105000, 108000, 120000, 123000, 126000]
+    for idx, p in enumerate(pts_offsets):
+        arr = np.full((144, 192, 3), 80, dtype=np.uint8)
+        arr[20:40, 20 + idx*12:40 + idx*12] = [200, 220, 40]
+        if edit_box and idx >= 3:
+            arr[60:115, 70:135] = [235, 30, 30]
+        f = av.VideoFrame.from_ndarray(arr, format='rgb24')
+        f.pts = p
+        f.time_base = Fraction(1, 90000)
+        for pkt in s.encode(f):
+            c.mux(pkt)
+    for pkt in s.encode():
+        c.mux(pkt)
+    c.close()
+
+write_clip(r"${refVid.replaceAll('\\', '\\\\')}", False)
+write_clip(r"${edVid.replaceAll('\\', '\\\\')}", True)
+`]);
+    const runPy312 = (payload) => {
+      const p = spawnSync(py312, ['-s', '-B', '-u', analyzeScript], { input: JSON.stringify(payload) + '\n', encoding: 'utf8', timeout: 60_000 });
+      assert.equal(p.status, 0, p.stderr || 'py312 worker failed');
+      return JSON.parse(p.stdout.trim());
+    };
+    const outInsp = path.join(dir, 'insp');
+    const outPhys = path.join(dir, 'phys');
+    const outCmp = path.join(dir, 'cmp');
+    execFileSync(py312, ['-c', `import os; [os.makedirs(x, exist_ok=True) for x in [r"${outInsp}", r"${outPhys}", r"${outCmp}"]]`]);
+
+    const insp = runPy312({ schema: 1, check: 'inspect', input: edVid, output: outInsp, mediaKind: 'video' });
+    assert.equal(insp.state, 'completed');
+    assert.equal(insp.metadata.decoder, 'pyav');
+    assert.equal(insp.metadata.isVfr, true);
+    assert.equal(insp.metadata.hasAudio, false);
+    assert.ok(insp.metadata.keyFrames[0].pts >= 90000, 'Must preserve non-zero integer PTS');
+    assert.ok(insp.metadata.keyFrames[0].timeSec >= 0.99, 'Must compute timeSec from PTS + timebase');
+
+    const phys = runPy312({ schema: 1, check: 'physical', input: edVid, output: outPhys, mediaKind: 'video' });
+    assert.equal(phys.state, 'completed');
+    assert.ok(Array.isArray(phys.metadata.a5Leads));
+
+    const cmp = runPy312({ schema: 1, check: 'compare', input: edVid, reference: refVid, output: outCmp, mediaKind: 'video' });
+    assert.equal(cmp.state, 'completed');
+    assert.equal(cmp.metadata.pairing, 'video-to-video');
+    assert.ok(cmp.score > 0.05, 'Edited box must register positive aligned diff ratio');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

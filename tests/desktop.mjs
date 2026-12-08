@@ -21,13 +21,17 @@ let errors = [];
 try {
   const window = await app.firstWindow();
   window.on('pageerror', error => errors.push(error.message));
+  await window.getByRole('button', { name: /Skip intro/ }).click({ timeout: 2500 }).catch(() => {});
   await window.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
-  await window.getByRole('button', { name: 'History', exact: true }).click();
-  await window.getByRole('heading', { name: 'Analysis history', exact: true }).waitFor();
-  await window.getByRole('button', { name: 'Live analysis', exact: true }).click();
+  await window.getByRole('button', { name: 'Case History', exact: true }).click();
+  await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
+  await window.getByRole('tab', { name: /^All Runs/ }).click();
+  await window.getByText('No matching analysis runs').waitFor();
+  await window.getByRole('tab', { name: /^Cases/ }).click();
+  await window.getByRole('button', { name: 'Live Analysis', exact: true }).click();
   await window.getByText('No analysis is running.').waitFor();
-  await window.getByRole('button', { name: 'Cases', exact: true }).click();
-  await window.getByRole('heading', { name: 'Cases', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Case History', exact: true }).click();
+  await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
   await window.getByText('No cases yet').waitFor();
   await window.screenshot({ path: path.join(output, 'cases.png'), scale: 'css' });
   await window.getByRole('button', { name: 'New case' }).click();
@@ -45,19 +49,49 @@ try {
   await select(path.join(scratch, 'reference.png'));
   await window.getByRole('button', { name: 'Add reference images' }).click();
   await window.getByText('Selected for comparison').waitFor();
-  const compare = window.getByRole('button', { name: 'Compare', exact: true });
-  await compare.click();
-  await window.getByRole('slider', { name: 'Reference image reveal' }).waitFor();
+  await window.getByRole('tab', { name: 'Findings', exact: true }).click();
+  await window.getByText(/Unaligned: no registered reference comparison has been run/).waitFor();
+  assert.equal(await window.getByRole('button', { name: 'Wipe', exact: true }).isDisabled(), true);
   await window.getByRole('button', { name: 'Run analysis' }).click();
-  await window.getByText('Limited coverage', { exact: true }).waitFor();
+  await window.getByText('Limited coverage', { exact: true }).first().waitFor();
+  await window.getByRole('slider', { name: 'Comparison wipe position' }).waitFor();
+  await window.getByRole('button', { name: 'Difference', exact: true }).click();
+  await window.getByRole('slider', { name: 'Difference overlay opacity' }).waitFor();
+  await window.getByRole('button', { name: 'Wipe', exact: true }).click();
+  const physicalFindingRow = window.getByRole('region', { name: 'Image findings' }).locator('li', { hasText: 'Physical & continuity diagnostics' });
+  await physicalFindingRow.getByRole('button', { name: 'Inspect finding' }).click();
+  await window.getByRole('button', { name: 'Exhibit', exact: true }).waitFor();
+  assert.equal(await window.getByRole('button', { name: 'Exhibit', exact: true }).getAttribute('aria-pressed'), 'true');
+  await window.getByRole('button', { name: 'Wipe', exact: true }).click();
+  await window.getByRole('slider', { name: 'Comparison wipe position' }).waitFor();
+  const reviewBtn = window.getByRole('region', { name: 'Image findings' }).getByRole('button', { name: 'Review finding' }).first();
+  await reviewBtn.click();
+  await window.getByPlaceholder('Explain the basis for this finding review').fill('Verified registered overlap difference.');
+  await window.getByRole('button', { name: 'Save review' }).click();
+  await window.getByText('Verified registered overlap difference.').waitFor();
+  const techDetails1 = window.locator('details.image-case-technical');
+  if (!(await techDetails1.evaluate(el => el.hasAttribute('open')))) {
+    await techDetails1.locator('> summary').click();
+  }
   await window.getByRole('button', { name: /C2PA Content Credentials.*Completed/ }).click();
-  await window.getByRole('region', { name: 'Selected check' }).getByText('No embedded Content Credentials were found.', { exact: true }).waitFor();
-  await window.getByRole('button', { name: /SIFT reference alignment.*Completed/ }).click();
-  await window.getByText('Measured differences within the registered reference overlap.').waitFor();
-  await window.getByRole('img', { name: 'Forensic visualization of questioned.png' }).waitFor();
+  await window.getByRole('region', { name: 'Selected check' }).getByText('No embedded Content Credentials found in this copy.', { exact: true }).waitFor();
+  await window.getByRole('button', { name: /Reference alignment comparison.*Completed/ }).click();
+  await window.getByRole('region', { name: 'Selected check' }).getByText('Measured differences within the registered reference overlap.').waitFor();
   await window.getByLabel('Examiner notes').fill('The known red patch is visible on the overlay.');
   await window.getByRole('button', { name: 'Save note' }).click();
   await window.getByText('The known red patch is visible on the overlay.').waitFor();
+  await window.getByRole('button', { name: /Full Report/ }).click();
+  await window.getByRole('heading', { name: 'Digital Forensic Examination Report', exact: true }).waitFor();
+  await window.getByText(/Verified registered overlap difference\./).first().waitFor();
+  const pdfOut = path.join(scratch, 'desktop-case-report.pdf');
+  await app.evaluate(({ dialog }, filePath) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+  }, pdfOut);
+  await window.getByRole('button', { name: 'Export PDF' }).click();
+  await window.getByText(/Saved PDF report to/).waitFor();
+  assert.equal((await readFile(pdfOut)).subarray(0, 5).toString('ascii'), '%PDF-');
+  await window.locator('.er-finding-row').first().getByRole('button', { name: 'Inspect' }).click();
+  await window.getByRole('region', { name: 'Evidence inspector' }).waitFor();
   await window.screenshot({ path: path.join(output, 'workbench.png'), scale: 'css' });
   const exportRoot = path.join(output, 'reports');
   await mkdir(exportRoot, { recursive: true });
@@ -72,9 +106,44 @@ try {
   const packet = path.join(exportRoot, generated);
   const report = JSON.parse(await readFile(path.join(packet, 'report.json')));
   assert.equal(report.run.reviews.length, 1);
+  assert.equal(report.run.findingReviews.length, 1);
+  assert.ok(report.assessments && Object.keys(report.assessments).length >= 1);
   assert.equal(report.run.tasks.find(item => item.check === 'compare').state, 'completed');
-  await window.getByRole('button', { name: 'Cases', exact: true }).last().click();
-  await window.getByRole('heading', { name: 'Cases', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Case History', exact: true }).last().click();
+  await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
+  // Verify populated Case History: inline run expansion, Ctrl+K, KD- search, and Grid keyboard open
+  const runsToggle = window.getByRole('button', { name: /1 run for Controlled image comparison/i });
+  await runsToggle.click();
+  assert.equal(await runsToggle.getAttribute('aria-expanded'), 'true');
+  const drawer = window.locator('.ch-inline-runs-drawer');
+  await drawer.waitFor({ state: 'visible' });
+  const displayedRunId = (await drawer.locator('code').first().innerText()).trim();
+  await window.keyboard.press('Control+k');
+  assert.equal(await window.getByLabel('Find a case').evaluate(el => el === document.activeElement), true);
+  await window.getByRole('tab', { name: /^All Runs/ }).click();
+  await window.keyboard.press('Control+k');
+  const runSearch = window.getByLabel('Find analysis');
+  assert.equal(await runSearch.evaluate(el => el === document.activeElement), true);
+  await runSearch.fill(displayedRunId);
+  await window.locator('.history-table tbody tr').first().waitFor();
+  await runSearch.fill('');
+  await window.getByRole('tab', { name: /^Cases/ }).click();
+  await window.getByRole('group', { name: 'Cases layout view' }).getByRole('button', { name: 'Grid view' }).click();
+  const gridTitleBtn = window.locator('.cases-grid-card').getByRole('button', { name: 'Controlled image comparison', exact: true });
+  await gridTitleBtn.focus();
+  await window.keyboard.press('Enter');
+  await window.getByRole('heading', { name: 'Controlled image comparison', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Case History', exact: true }).last().click();
+  await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
+  await window.getByRole('button', { name: '1 run for Controlled image comparison' }).click();
+  await window.locator('.ch-inline-runs-drawer').getByRole('button', { name: /Open/ }).click();
+  await window.getByRole('slider', { name: 'Comparison wipe position' }).waitFor();
+  await window.getByRole('button', { name: /^Case Reports/ }).click();
+  await window.getByRole('heading', { name: 'Case Examination Reports', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Open Report' }).first().click();
+  await window.getByRole('heading', { name: 'Digital Forensic Examination Report', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Case History', exact: true }).last().click();
+  await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
   await select(path.join(packet, 'report.json'));
   await window.getByRole('button', { name: /Open an existing report package/ }).click();
   await window.getByText('Files match the package manifest.').waitFor();
@@ -82,11 +151,14 @@ try {
   await window.getByRole('button', { name: 'Quick analysis', exact: true }).click();
   await select(path.join(scratch, 'questioned.png'));
   await window.getByRole('button', { name: 'Choose image' }).click();
-  await window.getByRole('img', { name: 'questioned.png', exact: true }).waitFor();
-  await window.getByRole('button', { name: 'SHA-256', exact: true }).click();
+  await window.getByRole('region', { name: 'Evidence inspector' }).getByText('questioned.png').waitFor();
+  await window.getByText(/Preserved file hash, C2PA sidecar/).click();
   await window.getByRole('heading', { name: 'Preserved file hash' }).waitFor();
-  await window.getByRole('button', { name: 'Media preview', exact: true }).click();
-  await window.getByText('Limited coverage', { exact: true }).waitFor();
+  await window.getByText('Limited coverage', { exact: true }).first().waitFor();
+  await window.getByRole('button', { name: /Open Report/ }).click();
+  await window.getByRole('heading', { name: 'Quick Screening Report', exact: true }).waitFor();
+  await window.getByRole('button', { name: 'Back to Quick Analysis' }).click();
+  await window.getByRole('region', { name: 'Evidence inspector' }).getByText('questioned.png').waitFor();
   const exe = executablePath || await app.evaluate(() => process.execPath);
   const args = executablePath ? [] : ['.'];
   const shell = spawn(exe, [...args, '--case', path.join(scratch, 'blank.png')], { env, windowsHide: true, stdio: 'ignore' });
@@ -97,10 +169,14 @@ try {
   await select(path.resolve('tests/fixtures/c2pa-ca.jpg'));
   await window.getByRole('button', { name: 'Add questioned images' }).click();
   await window.getByRole('button', { name: 'Run analysis' }).click();
-  await window.getByText('Limited coverage', { exact: true }).waitFor();
-  await window.getByRole('button', { name: /c2pa-ca.jpg/ }).click();
+  await window.getByText('Limited coverage', { exact: true }).first().waitFor();
+  await window.getByRole('button', { name: /c2pa-ca\.jpg/ }).click();
+  const techDetails = window.locator('details.image-case-technical');
+  if (!(await techDetails.evaluate(el => el.hasAttribute('open')))) {
+    await techDetails.locator('> summary').click();
+  }
   await window.getByRole('button', { name: /C2PA Content Credentials.*Completed/ }).click();
-  await window.getByRole('region', { name: 'Selected check' }).getByText('Credentials are valid. A trusted signer has not been established.', { exact: true }).waitFor();
+  await window.getByRole('region', { name: 'Selected check' }).getByText('Signature and credential checks passed. The signer is outside the configured trust lists.', { exact: true }).waitFor();
 
   // M1: Verify live first-call GPU telemetry (when nvidia-smi exists) and kaldrishti-media:// 416 handling
   const metrics = await window.evaluate(() => window.workspace.metrics());
@@ -139,7 +215,7 @@ try {
   await window.getByRole('region', { name: 'Evidence inspector' }).getByText('Preserved Original SHA-256').waitFor();
 
   await window.getByRole('tab', { name: 'Analysis', exact: true }).click();
-  await window.getByText(/SIFT reference alignment.*Not applicable/).first().waitFor();
+  await window.getByText(/Reference alignment comparison.*Not applicable/).first().waitFor();
   const elapsedBefore = await window.locator('.cw-an-timers b').first().textContent();
   await window.waitForTimeout(2200);
   const elapsedAfter = await window.locator('.cw-an-timers b').first().textContent();
@@ -163,7 +239,7 @@ try {
   await window.getByText('Quick Screening').waitFor({ state: 'detached' }).catch(() => {});
 
   // M1: 4-step wizard partial batch failure + retry without duplicate case or evidence
-  await window.getByRole('button', { name: 'Cases', exact: true }).last().click();
+  await window.getByRole('button', { name: 'Case History', exact: true }).last().click();
   await window.getByRole('button', { name: 'New case' }).click();
   await window.getByLabel('Case title').fill('Partial Batch Case');
   await window.getByRole('button', { name: 'Next: Add Evidence' }).click();
@@ -217,8 +293,8 @@ try {
     const win2 = await app2.firstWindow();
     win2.on('pageerror', error => errors.push(error.message));
     await win2.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
-    await win2.getByRole('button', { name: 'Cases', exact: true }).click();
-    await win2.getByRole('heading', { name: 'Cases', exact: true }).waitFor();
+    await win2.getByRole('button', { name: 'Case History', exact: true }).click();
+    await win2.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
     await app2.evaluate(({ dialog }, chosen) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] });
     }, path.join(packet, 'report.json'));

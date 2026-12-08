@@ -25,9 +25,10 @@ try {
 
   await window.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   await window.getByRole('button', { name: 'Settings', exact: true }).click();
-  await window.getByText('10 of 10 checkpoint profiles present.').waitFor();
+  await window.getByText(/\d+ of \d+ checkpoint profiles present\./).waitFor();
+  await window.getByText('13 of 13 checkpoint profiles present.').waitFor();
 
-  await window.getByRole('button', { name: 'Cases', exact: true }).click();
+  await window.getByRole('button', { name: 'Case History', exact: true }).click();
   await window.getByRole('button', { name: 'New Case' }).click();
   await window.getByLabel('Case title').fill('Real 10-Model GPU Acceptance');
   await window.getByRole('button', { name: 'Next: Add Evidence' }).click();
@@ -67,15 +68,25 @@ try {
   }
   assert.equal(byCheck.synthesis.observation?.blends?.length, 2, 'Forensic synthesis must emit W4 and W1');
 
-  // Verify Findings UI tabs and Case Report Studio Inspection render real overlays and traces
+  // Verify Findings UI tabs and Case Report Studio render real overlays and traces
   await window.getByRole('tab', { name: 'Face Analysis', exact: true }).click();
   await window.getByText('Face 1', { exact: true }).waitFor();
   await window.getByRole('button', { name: 'Full Report' }).click();
-  await window.getByRole('tab', { name: /Inspection/ }).click();
-  await window.getByRole('tab', { name: 'AI Traces' }).click();
+  await window.getByRole('heading', { name: 'Digital Forensic Examination Report', exact: true }).waitFor();
   await window.getByText('W4 · Smaug + SwinV2').waitFor();
   await window.getByText('W1 · Forensic / semantic cross-check').waitFor();
   await window.screenshot({ path: path.resolve('.verification/real-model-desktop.png'), scale: 'css' });
+
+  // Export real native PDF from Full Report Studio
+  const pdfOut = path.resolve('.verification/real-model-desktop-report.pdf');
+  await app.evaluate(({ dialog }, targetPath) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: targetPath });
+  }, pdfOut);
+  await window.getByRole('button', { name: 'Export PDF' }).click();
+  await window.getByText(/Saved PDF report to/).waitFor();
+  const pdfBytes = await readFile(pdfOut);
+  assert.equal(pdfBytes.subarray(0, 5).toString('ascii'), '%PDF-');
+  assert.ok(pdfBytes.byteLength > 20_000, 'Expected substantial non-empty PDF output');
 
   // Export verified report package from Case Report Studio / Workspace
   const before = new Set(await readdir(exportRoot));

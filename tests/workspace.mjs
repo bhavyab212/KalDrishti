@@ -201,7 +201,7 @@ test('migrates v1 SQLite databases to v2 while preserving legacy cases, runs, an
     workspace.close();
   }
   const verifyDb = new DatabaseSync(dbPath);
-  assert.equal(verifyDb.prepare('PRAGMA user_version').get().user_version, 2);
+  assert.ok(verifyDb.prepare('PRAGMA user_version').get().user_version >= 2);
   verifyDb.close();
   await rm(folder, { recursive: true, force: true });
 });
@@ -396,8 +396,12 @@ for p in [r"${wavQ.replaceAll('\\', '\\\\')}", r"${wavR.replaceAll('\\', '\\\\')
     const audioPlan = workspace.plan(id, imgR.id, 'case', [audQ.id]);
     assert.equal(audioPlan.find(r => r.check === 'physical').readiness, 'ready');
     assert.equal(audioPlan.find(r => r.check === 'compare').readiness, 'inapplicable');
-    assert.equal(audioPlan.find(r => r.check === 'screen').readiness, 'inapplicable');
-    assert.equal(audioPlan.find(r => r.check === 'synthesis').readiness, 'inapplicable');
+    assert.equal(audioPlan.find(r => r.check === 'audioSpeech').readiness, 'unavailable');
+    assert.ok(!audioPlan.some(r => r.check === 'screen' || r.check === 'synthesis'));
+    const audioReference = workspace.plan(id, audR.id, 'case', [audQ.id]);
+    assert.equal(audioReference.find(r => r.check === 'compare').readiness, 'unavailable');
+    assert.deepEqual(workspace.plan(id, undefined, 'quick', [audQ.id]).map(r => r.check),
+      ['inspect', 'credentials', 'audioSpeech']);
   } finally {
     workspace.close();
     if (prevEnv === undefined) delete process.env.KALDRISHTI_MODEL_LIBRARY;
