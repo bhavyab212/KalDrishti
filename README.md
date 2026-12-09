@@ -4,12 +4,12 @@
   <a href="#install-on-windows"><strong>Install</strong></a> &nbsp;·&nbsp;
   <a href="#add-detector-models"><strong>Add models</strong></a> &nbsp;·&nbsp;
   <a href="#screen-by-screen"><strong>App walkthrough</strong></a> &nbsp;·&nbsp;
+  <a href="#benchmark-results"><strong>Benchmark results</strong></a> &nbsp;·&nbsp;
+  <a href="#learn-to-read-a-result"><strong>Learn the results</strong></a> &nbsp;·&nbsp;
   <a href="#build-from-source"><strong>Build from source</strong></a>
 </p>
 
 # KalDrishti
-
-Explore the [KalDrishti research results](research/README.md) for image, audio and video benchmarks, experiment methods, and a downloadable interactive scorecard.
 
 KalDrishti is a local Windows workstation for multimedia evidence authentication. Screen an image, preserve several exhibits in a case, review the findings and their supporting artifacts, and export the examiner’s record. Built for **SUTRAM 2026 PS2 · Multimedia Evidence Authentication, Deepfake Detection and Provenance Analysis**.
 
@@ -49,6 +49,18 @@ Right-click a supported still image and choose **Analyse with KalDrishti → Qui
 [![Windows Explorer submenu with Quick Analysis and Forensic Case Analysis](./docs/screenshots/09-explorer-menu.png)](./docs/screenshots/09-explorer-menu.png)
 
 ## Try the sample case
+
+<table>
+  <thead>
+    <tr><th scope="col">Questioned image</th><th scope="col">Reference image</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="./docs/sample-case/questioned.png" width="380" alt="Generated scene with a red patch in the questioned image"></td>
+      <td><img src="./docs/sample-case/reference.png" width="380" alt="Matching generated reference scene before the patch was added"></td>
+    </tr>
+  </tbody>
+</table>
 
 Download the two generated fixtures [questioned.png](./docs/sample-case/questioned.png?raw=1) and [reference.png](./docs/sample-case/reference.png?raw=1). The questioned image has a known red patch. The files come from the [fixture generator](./tests/fixtures.py) and contain no personal media.
 
@@ -107,6 +119,88 @@ Open **Full Report → Documentation** for the executive summary, examination sc
 [![Full Forensic Examination Report showing the draft status, nine-section contents, and validation panel](./docs/screenshots/04-report-documentation.png)](./docs/screenshots/04-report-documentation.png)
 
 Use **Export PDF** for the readable report. Use **Export report** on the case workspace to create a folder containing `index.html`, `report.json`, and `manifest.json`. Keep these files together. **Cases → Verify Report Package** checks the listed files when you select the exported `report.json`. To restore a local case using **Cases → Import Case**, export with original evidence and artifacts included.
+
+## Benchmark results
+
+The published research evaluates **nine image claims**, with **3,983 distinct evaluated sample IDs** and **50,756 recorded prediction rows** in the case-specific run. One sample can produce several prediction rows. The video study used **72 locked test clips** and the audio study used **144 held-out audio examples** across their respective tasks. The chart below uses only files that could be matched between the two image studies. [Image dataset cards](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/dataset_cards.md) · [Video report](./research/video-forensics/report.md) · [Audio report](./research/audio-forensics/report.md)
+
+### Same-file image comparison
+
+![Phase B to case-specific balanced accuracy rises 2.8 points for Forensic whole-image detection, 0.9 for Quick, 7.6 for face crops and 9.1 for SAGI-D partial edits. Conventional tampering declines 0.6 points.](./docs/research-figures/phase-b-matched.png)
+
+| Claim and methods | Matched files | Balanced accuracy | Positives caught | Controls falsely flagged |
+| --- | ---: | ---: | ---: | ---: |
+| Whole-image synthesis · W-X → Forensic ensemble | 713 | 95.0% → **97.9%** | 319 → **341** of 353 | 1 → 3 of 360 |
+| Whole-image synthesis · W-X → Quick ensemble | 713 | 95.0% → **95.9%** | 319 → **334** of 353 | 1 → 10 of 360 |
+| Face crops · DFD-HR → GenD-based ensemble | 323 | 77.6% → **85.2%** | 118 → **120** of 157 | 33 → **10** of 166 |
+| Partial edits · P4 → sliding-window DinoLizer | 381 | 83.7% → **92.9%** | 130 → **169** of 187 | 4 → 9 of 194 |
+| Conventional edits · T6 → TruFor | 489 | **81.7%** → 81.1% | 241 → 237 of 324 | 18 → 18 of 165 |
+
+The chart computes percentage-point changes from the unrounded scores. Face screening reduced false alarms most clearly. Whole-image screening and DinoLizer caught more positives, with a rise in false alarms. The DinoLizer result applies to **SAGI-D**. It reached **85.0%** on the combined SAGI-D and MagicBrush holdout, where MagicBrush alone contributed 61 false alarms among 102 controls. Accuracy for a binary flag and accuracy for a drawn region require separate measurements. [Matched comparison CSV](./research/image-forensics/matched_phase_b.csv) · [Phase B report](./research/image-forensics/historical/phase-b/report.md) · [Case-specific findings](./research/image-forensics/ARCHIVE.md)
+
+### What transferred to a different cohort?
+
+![Quick ensemble balanced accuracy was 95.7% externally and 76.2% on the custom replay. CommFor was 97.4% externally and 66.7% on the custom replay.](./docs/research-figures/cohort-transfer.png)
+
+The same frozen Quick recipe caught **297 of 315** positives with **4 of 135** controls falsely flagged on the external set. On the 16-image replay it caught **6 of 9** positives and falsely flagged **1 of 7** controls. The earlier Smaug plus trusted C2PA recipe caught **7 of 9** with **0 of 7** false alarms in that small cohort. The replay used saved model outputs and the recipe calibrated before it saw the 16-image cohort. [External leaderboard](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/leaderboards.csv) · [Replay counts](./research/image-forensics/custom16_aggregate.csv)
+
+<details>
+<summary><strong>Other image claims and what their tests support</strong></summary>
+
+| Claim | Measured result | How to read it |
+| --- | --- | --- |
+| Background change | 81.6% balanced accuracy with a reference, 67.6% blind | Blur and relighting triggered the false alarms in the reference test. |
+| Reference comparison | 34 of 48 changes found, 0 of 22 false alarms | A registered pair can support a finding about visible change within the valid overlap. |
+| Collages, screenshots and extensions | 83.3% on 36 examples | The result includes all three simulated extensions missed. |
+| Caption consistency | CLIP at 78.4% on 427 pairs | 62 of 205 control pairs were flagged. A caption inconsistency can guide source review. |
+| Provenance | 131 of 173 detailed states correct | The binary test’s 143 of 143 reused a fitting subset. Separate the signature, asset binding and signer trust when reading an individual report. |
+
+[Full image archive and findings](./research/image-forensics/ARCHIVE.md) · [Case matrix](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/case_matrix.csv)
+
+</details>
+
+### Audio and video operating points
+
+![AUROC and balanced accuracy for Pella v2 on speech were 94.1% and 91.7%, Fakeprint on music 78.4% and 77.8%, MARS on generated video 86.4% and 61.1%, and DinoLizer on video faces 83.9% and 57.1%.](./docs/research-figures/audio-video-operating-points.png)
+
+| Test | Scored | AUROC | Balanced accuracy | What the result shows |
+| --- | ---: | ---: | ---: | --- |
+| Pella v2 · synthetic speech | 48 | 0.941 | 91.7% | Detected 23 of 24 positives with 3 of 24 false alarms. |
+| Fakeprint · music | 18 | 0.784 | 77.8% | Detected 6 of 9 positives with 1 of 9 false alarms. |
+| MARS · generated video | 18 | 0.864 | 61.1% | The development-calibrated cutoff detected 2 of 9 generated clips. |
+| DinoLizer · manipulated faces in video | 15 | 0.839 | 57.1% | The development-calibrated cutoff detected 1 of 7 altered clips. |
+
+The four rows answer different questions and use different cohorts. Compare the two metrics **within each row** to see how strong ranking can coexist with a cutoff that misses many positives. These are benchmark configurations. See the workstation’s [examination coverage](#how-the-workstation-works) for the release features. [Audio scorecard](./research/audio-forensics/scorecard.csv) · [Video scorecard](./research/video-forensics/scorecard.csv)
+
+## Learn to read a result
+
+### From a score to a finding
+
+```mermaid
+flowchart LR
+    A["Write the claim to test"] --> B{"What evidence is available?"}
+    B -->|Detector output| C["Record the screening lead and its scope"]
+    B -->|Registered reference pair| D["Inspect measured change within valid overlap"]
+    B -->|Content Credentials| E["Check signature, asset binding, and signer trust"]
+    B -->|Missing or conflicting results| F["Record uncertainty and the missing evidence"]
+    C --> G["Link the evidence and record the reason"]
+    D --> G
+    E --> G
+    F --> G
+```
+
+| When you see… | What it tells you | What to inspect |
+| --- | --- | --- |
+| **Balanced accuracy** | Average of the positive detection rate and the rate of correctly clearing controls | Compare the positive and negative denominators, then read the miss and false-alarm counts. |
+| **AUROC** | How well positive examples rank above controls across cutoffs | Read the tested cutoff’s recall and false-alarm rate. |
+| **Coverage** | How many eligible examples returned a usable result | Count skipped, unsupported, failed or inconclusive checks before comparing methods. |
+| **IoU** | How much a predicted region overlaps a labeled region | Review the overlap mask, the underlying data and any regions outside the model’s scope. |
+
+**Try a worked example.** The face-crop ensemble caught 120 of 157 altered crops and raised 10 false alarms among 166 controls. Its positive detection rate was **76.4%** and it correctly cleared **94.0%** of controls. Averaging those rates gives **85.2% balanced accuracy**. An individual crop score still needs its crop quality, method scope and supporting evidence. [Matched comparison CSV](./research/image-forensics/matched_phase_b.csv)
+
+**Try the visual example.** In the sample comparison above, the supplied reference and questioned image show a red patch in the questioned copy. When registration succeeds, the defensible observation is a localized difference against the supplied reference. A claim about which tool made the change requires additional evidence. [Sample case instructions](#try-the-sample-case)
+
+[Methods and citations](./research/METHODS.md) · [Full research index](./research/README.md)
 
 ## How the workstation works
 
