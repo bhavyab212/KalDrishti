@@ -50,26 +50,32 @@ Right-click a supported still image and choose **Analyse with KalDrishti → Qui
 
 ## Try the sample case
 
-<table>
-  <thead>
-    <tr><th scope="col">Questioned image</th><th scope="col">Reference image</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src="./docs/sample-case/questioned.png" width="380" alt="Generated scene with a red patch in the questioned image"></td>
-      <td><img src="./docs/sample-case/reference.png" width="380" alt="Matching generated reference scene before the patch was added"></td>
-    </tr>
-  </tbody>
-</table>
+### What disappeared from the car photo?
 
-Download the two generated fixtures [questioned.png](./docs/sample-case/questioned.png?raw=1) and [reference.png](./docs/sample-case/reference.png?raw=1). The questioned image has a known red patch. The files come from the [fixture generator](./tests/fixtures.py) and contain no personal media.
+These two published versions show the same 1958 Wartburg 313/1 Sport Coupé on display. Compare the area around the front wheel, then run the pair through KalDrishti to see where it measures a difference.
 
-1. Open **Cases → New Case**. Name it **Controlled image comparison**.
-2. Add `questioned.png` as **Questioned Media** and `reference.png` as a **Reference Copy**. Set it as the comparison reference where prompted. Review and create the case.
-3. Choose **Run Forensic Analysis**. In **Findings**, open **SIFT reference alignment**. Review the overlap and compare the original, overlay, and reference views.
-4. Open **Full Report**. Confirm the scope, evidence list, comparison method, and limitations. Try a PDF export or select **Export report** on the case page for the report package. Return to **Cases → Verify Report Package** and select the exported `report.json` to check the manifest.
+| Questioned photo | Reference photo |
+| :---: | :---: |
+| [![Questioned photo of a red Wartburg with the display placard removed](./docs/sample-case/wartburg-questioned.jpg)](./docs/sample-case/wartburg-questioned.jpg) | [![Reference photo of the same red Wartburg with a display placard in front of the front wheel](./docs/sample-case/wartburg-reference.jpg)](./docs/sample-case/wartburg-reference.jpg) |
+| [Download questioned JPEG](./docs/sample-case/wartburg-questioned.jpg?raw=1) | [Download reference JPEG](./docs/sample-case/wartburg-reference.jpg?raw=1) |
 
-The packaged runtime can run this comparison without ML weights. Look for a completed alignment check alongside any model checks marked unavailable.
+Photograph by **Klaus Nahr**. Retouch by **NearEMPTiness**. The source JPEGs are included as published, with local filenames for this example. [Photo credits, edit notes, and CC BY-SA 2.0 license](./docs/sample-case/README.md)
+
+1. Open **Cases → New Case** and name it **Wartburg photo comparison**.
+2. Add the questioned JPEG as **Questioned Media** and the reference JPEG as **Reference Copy**. Select it as the comparison reference.
+3. Choose **Run Forensic Analysis**, then open **Findings → SIFT reference alignment**. Compare the two aligned images and inspect the measured-difference overlay.
+4. Open **Full Report** to review the scope, exhibit, and limitations. To practice verifying an export, save the report package and open its `report.json` from **Cases → Verify Report Package**.
+
+The reference comparison runs without ML weights.
+
+<details>
+<summary><strong>Reveal the measured finding</strong></summary>
+
+![KalDrishti difference overlay highlights the removed display placard by the car’s front wheel](./docs/sample-case/wartburg-difference-overlay.jpg)
+
+The difference concentrates at the **display placard in front of the front wheel**, visible in the reference and absent from the questioned copy. The worker aligned the pair across **100% of its 1,600 × 927 comparison grid**, with **1,850 matching points** supporting the alignment. The overlay shows where pixel values changed. The published retouch notes document what was removed. [Comparison and source notes](./docs/sample-case/README.md)
+
+</details>
 
 ## Screen by screen
 
@@ -198,7 +204,7 @@ flowchart LR
 
 **Try a worked example.** The face-crop ensemble caught 120 of 157 altered crops and raised 10 false alarms among 166 controls. Its positive detection rate was **76.4%** and it correctly cleared **94.0%** of controls. Averaging those rates gives **85.2% balanced accuracy**. An individual crop score still needs its crop quality, method scope and supporting evidence. [Matched comparison CSV](./research/image-forensics/matched_phase_b.csv)
 
-**Try the visual example.** In the sample comparison above, the supplied reference and questioned image show a red patch in the questioned copy. When registration succeeds, the defensible observation is a localized difference against the supplied reference. A claim about which tool made the change requires additional evidence. [Sample case instructions](#try-the-sample-case)
+**Try the visual example.** In the sample comparison above, the earlier Wartburg photo shows a display placard that is absent in the questioned copy. When registration succeeds, the defensible observation is a localized difference against the supplied reference. A claim about which tool made the change requires additional evidence. [Sample case instructions](#try-the-sample-case)
 
 [Methods and citations](./research/METHODS.md) · [Full research index](./research/README.md)
 
