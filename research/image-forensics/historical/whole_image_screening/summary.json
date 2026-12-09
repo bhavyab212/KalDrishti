@@ -1,0 +1,791 @@
+{
+  "benchmark_name": "KalDrishti Forensic Use Case 5: Whole-Image AI Generation Screening",
+  "evaluation_timestamp_utc": "2026-11-23T00:17:16.863714+00:00",
+  "hardware_target": {
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "vram_total_mb": 6143.5,
+    "vram_ceiling_limit_mb": 5632.0,
+    "batch_size": 1,
+    "torch_version": "2.4.1+cu124",
+    "cuda_available": true
+  },
+  "dataset": {
+    "name": "AI Detector Arena Benchmark v0.1 (Zenodo DOI: 10.5281/zenodo.18620634)",
+    "total_samples": 2031,
+    "ai_generated_samples": 1018,
+    "real_samples": 1013,
+    "excluded_duplicates": 7,
+    "unique_generators": 17,
+    "categories": 6
+  },
+  "models": {
+    "image_aigi": {
+      "model_id": "image_aigi",
+      "name": "ViT AI-vs-real (dima806)",
+      "adapter": "hf-image-classifier",
+      "license": "MIT",
+      "threshold": 0.5,
+      "hardware_profiling": {
+        "load_time_seconds": 8.54,
+        "peak_vram_allocated_mb": 344.1,
+        "peak_vram_reserved_mb": 388.0,
+        "latency_mean_ms": 44.65,
+        "latency_median_ms": 32.51,
+        "latency_p95_ms": 52.73
+      },
+      "overall_metrics": {
+        "threshold": 0.5,
+        "accuracy": 50.96,
+        "balanced_accuracy": 50.86,
+        "precision": 50.6,
+        "recall": 90.86,
+        "specificity": 10.86,
+        "f1": 65.0,
+        "roc_auc": 0.4616,
+        "average_precision": 0.4676,
+        "optimal_threshold": 0.4739,
+        "optimal_balanced_accuracy": 51.5,
+        "confusion_matrix": {
+          "tp": 925,
+          "tn": 110,
+          "fp": 903,
+          "fn": 93
+        }
+      },
+      "generator_family_breakdown": {
+        "Autoregressive / Flow Hybrid": {
+          "sample_count": 360,
+          "accuracy": 92.22,
+          "mean_score": 0.7791
+        },
+        "Camera Photography (Authentic)": {
+          "sample_count": 1013,
+          "accuracy": 10.86,
+          "mean_score": 0.7913
+        },
+        "Commercial Closed API SOTA": {
+          "sample_count": 238,
+          "accuracy": 87.39,
+          "mean_score": 0.7558
+        },
+        "Flow-Matching (Flux)": {
+          "sample_count": 180,
+          "accuracy": 94.44,
+          "mean_score": 0.8196
+        },
+        "Latent Diffusion Models": {
+          "sample_count": 240,
+          "accuracy": 89.58,
+          "mean_score": 0.7661
+        }
+      },
+      "individual_generator_breakdown": {
+        "flux_2_flex": {
+          "sample_count": 60,
+          "detection_recall": 96.67,
+          "mean_score": 0.8537
+        },
+        "flux_pro_v1.1": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.82
+        },
+        "flux_schnell": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.7849
+        },
+        "gemini_3_pro": {
+          "sample_count": 60,
+          "detection_recall": 88.33,
+          "mean_score": 0.732
+        },
+        "glm_image": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.8038
+        },
+        "gpt_image_1.5": {
+          "sample_count": 60,
+          "detection_recall": 80.0,
+          "mean_score": 0.6951
+        },
+        "grok_aurora": {
+          "sample_count": 60,
+          "detection_recall": 96.67,
+          "mean_score": 0.8222
+        },
+        "hunyuan_v3": {
+          "sample_count": 60,
+          "detection_recall": 86.67,
+          "mean_score": 0.7563
+        },
+        "ideogram_v3": {
+          "sample_count": 60,
+          "detection_recall": 95.0,
+          "mean_score": 0.8174
+        },
+        "leonardo_phoenix": {
+          "sample_count": 58,
+          "detection_recall": 84.48,
+          "mean_score": 0.7747
+        },
+        "qwen_2512": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.7537
+        },
+        "recraft_v3": {
+          "sample_count": 60,
+          "detection_recall": 90.0,
+          "mean_score": 0.723
+        },
+        "sd_3.5_large": {
+          "sample_count": 60,
+          "detection_recall": 86.67,
+          "mean_score": 0.7675
+        },
+        "seedream_v3": {
+          "sample_count": 60,
+          "detection_recall": 86.67,
+          "mean_score": 0.744
+        },
+        "seedream_v4": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.7861
+        },
+        "wan_v2.6": {
+          "sample_count": 60,
+          "detection_recall": 96.67,
+          "mean_score": 0.8085
+        },
+        "z_image": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.7784
+        }
+      },
+      "category_breakdown": {
+        "animal": {
+          "sample_count": 340,
+          "balanced_accuracy": 54.41,
+          "precision": 52.37,
+          "recall": 97.65,
+          "specificity": 11.18
+        },
+        "art": {
+          "sample_count": 336,
+          "balanced_accuracy": 51.61,
+          "precision": 51.5,
+          "recall": 91.18,
+          "specificity": 12.05
+        },
+        "food": {
+          "sample_count": 339,
+          "balanced_accuracy": 50.04,
+          "precision": 50.17,
+          "recall": 85.88,
+          "specificity": 14.2
+        },
+        "landscape": {
+          "sample_count": 336,
+          "balanced_accuracy": 50.3,
+          "precision": 50.15,
+          "recall": 97.02,
+          "specificity": 3.57
+        },
+        "portrait": {
+          "sample_count": 340,
+          "balanced_accuracy": 51.47,
+          "precision": 50.83,
+          "recall": 90.0,
+          "specificity": 12.94
+        },
+        "product": {
+          "sample_count": 340,
+          "balanced_accuracy": 47.35,
+          "precision": 48.46,
+          "recall": 83.53,
+          "specificity": 11.18
+        }
+      }
+    },
+    "detectra_v1": {
+      "model_id": "detectra_v1",
+      "name": "Detectra v3 ViT-S/16 384",
+      "adapter": "community-forensics-384",
+      "license": "MIT",
+      "threshold": 0.65,
+      "hardware_profiling": {
+        "load_time_seconds": 0.54,
+        "peak_vram_allocated_mb": 103.8,
+        "peak_vram_reserved_mb": 116.0,
+        "latency_mean_ms": 33.62,
+        "latency_median_ms": 29.32,
+        "latency_p95_ms": 55.0
+      },
+      "overall_metrics": {
+        "threshold": 0.65,
+        "accuracy": 71.39,
+        "balanced_accuracy": 71.45,
+        "precision": 88.4,
+        "recall": 49.41,
+        "specificity": 93.48,
+        "f1": 63.39,
+        "roc_auc": 0.8213,
+        "average_precision": 0.8435,
+        "optimal_threshold": 0.0461,
+        "optimal_balanced_accuracy": 74.24,
+        "confusion_matrix": {
+          "tp": 503,
+          "tn": 947,
+          "fp": 66,
+          "fn": 515
+        }
+      },
+      "generator_family_breakdown": {
+        "Autoregressive / Flow Hybrid": {
+          "sample_count": 360,
+          "accuracy": 54.72,
+          "mean_score": 0.5891
+        },
+        "Camera Photography (Authentic)": {
+          "sample_count": 1013,
+          "accuracy": 93.48,
+          "mean_score": 0.1081
+        },
+        "Commercial Closed API SOTA": {
+          "sample_count": 238,
+          "accuracy": 35.71,
+          "mean_score": 0.3968
+        },
+        "Flow-Matching (Flux)": {
+          "sample_count": 180,
+          "accuracy": 61.67,
+          "mean_score": 0.6647
+        },
+        "Latent Diffusion Models": {
+          "sample_count": 240,
+          "accuracy": 45.83,
+          "mean_score": 0.5094
+        }
+      },
+      "individual_generator_breakdown": {
+        "flux_2_flex": {
+          "sample_count": 60,
+          "detection_recall": 68.33,
+          "mean_score": 0.7578
+        },
+        "flux_pro_v1.1": {
+          "sample_count": 60,
+          "detection_recall": 53.33,
+          "mean_score": 0.5944
+        },
+        "flux_schnell": {
+          "sample_count": 60,
+          "detection_recall": 63.33,
+          "mean_score": 0.6418
+        },
+        "gemini_3_pro": {
+          "sample_count": 60,
+          "detection_recall": 16.67,
+          "mean_score": 0.1875
+        },
+        "glm_image": {
+          "sample_count": 60,
+          "detection_recall": 71.67,
+          "mean_score": 0.736
+        },
+        "gpt_image_1.5": {
+          "sample_count": 60,
+          "detection_recall": 10.0,
+          "mean_score": 0.1872
+        },
+        "grok_aurora": {
+          "sample_count": 60,
+          "detection_recall": 38.33,
+          "mean_score": 0.4379
+        },
+        "hunyuan_v3": {
+          "sample_count": 60,
+          "detection_recall": 38.33,
+          "mean_score": 0.4414
+        },
+        "ideogram_v3": {
+          "sample_count": 60,
+          "detection_recall": 75.0,
+          "mean_score": 0.7355
+        },
+        "leonardo_phoenix": {
+          "sample_count": 58,
+          "detection_recall": 79.31,
+          "mean_score": 0.7877
+        },
+        "qwen_2512": {
+          "sample_count": 60,
+          "detection_recall": 65.0,
+          "mean_score": 0.6709
+        },
+        "recraft_v3": {
+          "sample_count": 60,
+          "detection_recall": 28.33,
+          "mean_score": 0.3868
+        },
+        "sd_3.5_large": {
+          "sample_count": 60,
+          "detection_recall": 41.67,
+          "mean_score": 0.474
+        },
+        "seedream_v3": {
+          "sample_count": 60,
+          "detection_recall": 45.0,
+          "mean_score": 0.527
+        },
+        "seedream_v4": {
+          "sample_count": 60,
+          "detection_recall": 25.0,
+          "mean_score": 0.3022
+        },
+        "wan_v2.6": {
+          "sample_count": 60,
+          "detection_recall": 66.67,
+          "mean_score": 0.706
+        },
+        "z_image": {
+          "sample_count": 60,
+          "detection_recall": 55.0,
+          "mean_score": 0.5926
+        }
+      },
+      "category_breakdown": {
+        "animal": {
+          "sample_count": 340,
+          "balanced_accuracy": 75.0,
+          "precision": 94.74,
+          "recall": 52.94,
+          "specificity": 97.06
+        },
+        "art": {
+          "sample_count": 336,
+          "balanced_accuracy": 76.63,
+          "precision": 85.27,
+          "recall": 64.71,
+          "specificity": 88.55
+        },
+        "food": {
+          "sample_count": 339,
+          "balanced_accuracy": 69.11,
+          "precision": 94.52,
+          "recall": 40.59,
+          "specificity": 97.63
+        },
+        "landscape": {
+          "sample_count": 336,
+          "balanced_accuracy": 59.82,
+          "precision": 92.31,
+          "recall": 21.43,
+          "specificity": 98.21
+        },
+        "portrait": {
+          "sample_count": 340,
+          "balanced_accuracy": 75.0,
+          "precision": 88.99,
+          "recall": 57.06,
+          "specificity": 92.94
+        },
+        "product": {
+          "sample_count": 340,
+          "balanced_accuracy": 72.94,
+          "precision": 81.45,
+          "recall": 59.41,
+          "specificity": 86.47
+        }
+      }
+    },
+    "smaug_ai": {
+      "model_id": "smaug_ai",
+      "name": "Smaug Image Detector (3-crop)",
+      "adapter": "smaug-isolated",
+      "license": "Apache-2.0",
+      "threshold": 0.5,
+      "hardware_profiling": {
+        "load_time_seconds": 24.12,
+        "peak_vram_allocated_mb": 965.7,
+        "peak_vram_reserved_mb": 1185.7,
+        "latency_mean_ms": 318.52,
+        "latency_median_ms": 295.09,
+        "latency_p95_ms": 329.86
+      },
+      "overall_metrics": {
+        "threshold": 0.5,
+        "accuracy": 94.49,
+        "balanced_accuracy": 94.5,
+        "precision": 99.24,
+        "recall": 89.69,
+        "specificity": 99.31,
+        "f1": 94.22,
+        "roc_auc": 0.9899,
+        "average_precision": 0.9921,
+        "optimal_threshold": 0.0491,
+        "optimal_balanced_accuracy": 96.11,
+        "confusion_matrix": {
+          "tp": 913,
+          "tn": 1006,
+          "fp": 7,
+          "fn": 105
+        }
+      },
+      "generator_family_breakdown": {
+        "Autoregressive / Flow Hybrid": {
+          "sample_count": 360,
+          "accuracy": 94.72,
+          "mean_score": 0.9418
+        },
+        "Camera Photography (Authentic)": {
+          "sample_count": 1013,
+          "accuracy": 99.31,
+          "mean_score": 0.0096
+        },
+        "Commercial Closed API SOTA": {
+          "sample_count": 238,
+          "accuracy": 81.09,
+          "mean_score": 0.8222
+        },
+        "Flow-Matching (Flux)": {
+          "sample_count": 180,
+          "accuracy": 95.0,
+          "mean_score": 0.9467
+        },
+        "Latent Diffusion Models": {
+          "sample_count": 240,
+          "accuracy": 86.67,
+          "mean_score": 0.8667
+        }
+      },
+      "individual_generator_breakdown": {
+        "flux_2_flex": {
+          "sample_count": 60,
+          "detection_recall": 100.0,
+          "mean_score": 0.9987
+        },
+        "flux_pro_v1.1": {
+          "sample_count": 60,
+          "detection_recall": 90.0,
+          "mean_score": 0.8904
+        },
+        "flux_schnell": {
+          "sample_count": 60,
+          "detection_recall": 95.0,
+          "mean_score": 0.9511
+        },
+        "gemini_3_pro": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.9067
+        },
+        "glm_image": {
+          "sample_count": 60,
+          "detection_recall": 100.0,
+          "mean_score": 0.9996
+        },
+        "gpt_image_1.5": {
+          "sample_count": 60,
+          "detection_recall": 96.67,
+          "mean_score": 0.9629
+        },
+        "grok_aurora": {
+          "sample_count": 60,
+          "detection_recall": 66.67,
+          "mean_score": 0.7036
+        },
+        "hunyuan_v3": {
+          "sample_count": 60,
+          "detection_recall": 80.0,
+          "mean_score": 0.7986
+        },
+        "ideogram_v3": {
+          "sample_count": 60,
+          "detection_recall": 96.67,
+          "mean_score": 0.9641
+        },
+        "leonardo_phoenix": {
+          "sample_count": 58,
+          "detection_recall": 68.97,
+          "mean_score": 0.7121
+        },
+        "qwen_2512": {
+          "sample_count": 60,
+          "detection_recall": 100.0,
+          "mean_score": 0.9988
+        },
+        "recraft_v3": {
+          "sample_count": 60,
+          "detection_recall": 75.0,
+          "mean_score": 0.7635
+        },
+        "sd_3.5_large": {
+          "sample_count": 60,
+          "detection_recall": 95.0,
+          "mean_score": 0.9405
+        },
+        "seedream_v3": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.9215
+        },
+        "seedream_v4": {
+          "sample_count": 60,
+          "detection_recall": 90.0,
+          "mean_score": 0.8846
+        },
+        "wan_v2.6": {
+          "sample_count": 60,
+          "detection_recall": 95.0,
+          "mean_score": 0.9454
+        },
+        "z_image": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.9006
+        }
+      },
+      "category_breakdown": {
+        "animal": {
+          "sample_count": 340,
+          "balanced_accuracy": 96.47,
+          "precision": 100.0,
+          "recall": 92.94,
+          "specificity": 100.0
+        },
+        "art": {
+          "sample_count": 336,
+          "balanced_accuracy": 94.96,
+          "precision": 96.36,
+          "recall": 93.53,
+          "specificity": 96.39
+        },
+        "food": {
+          "sample_count": 339,
+          "balanced_accuracy": 92.94,
+          "precision": 100.0,
+          "recall": 85.88,
+          "specificity": 100.0
+        },
+        "landscape": {
+          "sample_count": 336,
+          "balanced_accuracy": 89.88,
+          "precision": 100.0,
+          "recall": 79.76,
+          "specificity": 100.0
+        },
+        "portrait": {
+          "sample_count": 340,
+          "balanced_accuracy": 97.06,
+          "precision": 99.38,
+          "recall": 94.71,
+          "specificity": 99.41
+        },
+        "product": {
+          "sample_count": 340,
+          "balanced_accuracy": 95.59,
+          "precision": 100.0,
+          "recall": 91.18,
+          "specificity": 100.0
+        }
+      }
+    },
+    "haywoodsloan_swinv2": {
+      "model_id": "haywoodsloan_swinv2",
+      "name": "Haywood Sloan SwinV2 image detector",
+      "adapter": "hf-image-classifier",
+      "license": "Apache-2.0",
+      "threshold": 0.5,
+      "hardware_profiling": {
+        "load_time_seconds": 0.77,
+        "peak_vram_allocated_mb": 850.9,
+        "peak_vram_reserved_mb": 922.0,
+        "latency_mean_ms": 93.29,
+        "latency_median_ms": 84.48,
+        "latency_p95_ms": 139.81
+      },
+      "overall_metrics": {
+        "threshold": 0.5,
+        "accuracy": 83.85,
+        "balanced_accuracy": 83.86,
+        "precision": 87.42,
+        "recall": 79.17,
+        "specificity": 88.55,
+        "f1": 83.09,
+        "roc_auc": 0.9168,
+        "average_precision": 0.9289,
+        "optimal_threshold": 0.9334,
+        "optimal_balanced_accuracy": 84.41,
+        "confusion_matrix": {
+          "tp": 806,
+          "tn": 897,
+          "fp": 116,
+          "fn": 212
+        }
+      },
+      "generator_family_breakdown": {
+        "Autoregressive / Flow Hybrid": {
+          "sample_count": 360,
+          "accuracy": 83.61,
+          "mean_score": 0.8384
+        },
+        "Camera Photography (Authentic)": {
+          "sample_count": 1013,
+          "accuracy": 88.55,
+          "mean_score": 0.1236
+        },
+        "Commercial Closed API SOTA": {
+          "sample_count": 238,
+          "accuracy": 65.13,
+          "mean_score": 0.6596
+        },
+        "Flow-Matching (Flux)": {
+          "sample_count": 180,
+          "accuracy": 80.0,
+          "mean_score": 0.808
+        },
+        "Latent Diffusion Models": {
+          "sample_count": 240,
+          "accuracy": 85.83,
+          "mean_score": 0.858
+        }
+      },
+      "individual_generator_breakdown": {
+        "flux_2_flex": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.9185
+        },
+        "flux_pro_v1.1": {
+          "sample_count": 60,
+          "detection_recall": 70.0,
+          "mean_score": 0.7022
+        },
+        "flux_schnell": {
+          "sample_count": 60,
+          "detection_recall": 78.33,
+          "mean_score": 0.8033
+        },
+        "gemini_3_pro": {
+          "sample_count": 60,
+          "detection_recall": 80.0,
+          "mean_score": 0.8078
+        },
+        "glm_image": {
+          "sample_count": 60,
+          "detection_recall": 95.0,
+          "mean_score": 0.9488
+        },
+        "gpt_image_1.5": {
+          "sample_count": 60,
+          "detection_recall": 75.0,
+          "mean_score": 0.7621
+        },
+        "grok_aurora": {
+          "sample_count": 60,
+          "detection_recall": 55.0,
+          "mean_score": 0.5559
+        },
+        "hunyuan_v3": {
+          "sample_count": 60,
+          "detection_recall": 76.67,
+          "mean_score": 0.7717
+        },
+        "ideogram_v3": {
+          "sample_count": 60,
+          "detection_recall": 91.67,
+          "mean_score": 0.918
+        },
+        "leonardo_phoenix": {
+          "sample_count": 58,
+          "detection_recall": 50.0,
+          "mean_score": 0.5076
+        },
+        "qwen_2512": {
+          "sample_count": 60,
+          "detection_recall": 98.33,
+          "mean_score": 0.9803
+        },
+        "recraft_v3": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.9296
+        },
+        "sd_3.5_large": {
+          "sample_count": 60,
+          "detection_recall": 81.67,
+          "mean_score": 0.8125
+        },
+        "seedream_v3": {
+          "sample_count": 60,
+          "detection_recall": 70.0,
+          "mean_score": 0.7026
+        },
+        "seedream_v4": {
+          "sample_count": 60,
+          "detection_recall": 65.0,
+          "mean_score": 0.6599
+        },
+        "wan_v2.6": {
+          "sample_count": 60,
+          "detection_recall": 93.33,
+          "mean_score": 0.9313
+        },
+        "z_image": {
+          "sample_count": 60,
+          "detection_recall": 80.0,
+          "mean_score": 0.8074
+        }
+      },
+      "category_breakdown": {
+        "animal": {
+          "sample_count": 340,
+          "balanced_accuracy": 87.35,
+          "precision": 90.97,
+          "recall": 82.94,
+          "specificity": 91.76
+        },
+        "art": {
+          "sample_count": 336,
+          "balanced_accuracy": 81.02,
+          "precision": 85.33,
+          "recall": 75.29,
+          "specificity": 86.75
+        },
+        "food": {
+          "sample_count": 339,
+          "balanced_accuracy": 88.5,
+          "precision": 90.68,
+          "recall": 85.88,
+          "specificity": 91.12
+        },
+        "landscape": {
+          "sample_count": 336,
+          "balanced_accuracy": 75.6,
+          "precision": 87.07,
+          "recall": 60.12,
+          "specificity": 91.07
+        },
+        "portrait": {
+          "sample_count": 340,
+          "balanced_accuracy": 88.53,
+          "precision": 85.41,
+          "recall": 92.94,
+          "specificity": 84.12
+        },
+        "product": {
+          "sample_count": 340,
+          "balanced_accuracy": 82.06,
+          "precision": 85.16,
+          "recall": 77.65,
+          "specificity": 86.47
+        }
+      }
+    }
+  }
+}

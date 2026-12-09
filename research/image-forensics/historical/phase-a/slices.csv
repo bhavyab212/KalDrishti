@@ -1,0 +1,5 @@
+Subgroup,Count,Class,Detectra Recall/Spec,SwinV2 Recall/Spec,Approach 1 (Physics),Approach 3 (Dual-Stream Opt),Approach 5 (Blended Opt),Approach 6 (Gated MoE)
+authentic_camera_photo,25,Authentic Camera,0.96,0.88,0.8,0.96,0.92,0.84
+ai_generation_portrait,9,AI-Generated,0.4444,0.6667,0.4444,0.5556,0.7778,0.7778
+whatsapp_mobile,7,AI-Generated,0.0,0.0,0.4286,0.4286,0.4286,0.8571
+thumbnail_lowres,4,AI-Generated,0.0,0.0,1.0,0.75,0.75,1.0

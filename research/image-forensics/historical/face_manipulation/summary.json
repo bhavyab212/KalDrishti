@@ -1,0 +1,269 @@
+{
+  "use_case": "face_manipulation",
+  "benchmark_dataset": "KalDrishti-Face-Forensics-1400",
+  "evaluation_timestamp": "2026-11-22 21:59:25 UTC",
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "vram_ceiling_gib": 5.5,
+    "cuda_version": "12.4",
+    "torch_version": "2.4.1+cu124"
+  },
+  "dataset_summary": {
+    "total_samples": 1288,
+    "authentic_samples": 500,
+    "manipulated_samples": 788,
+    "manipulation_types": {
+      "face_swap": 292,
+      "expression_reenactment": 146,
+      "attribute_editing": 200,
+      "face_synthesis": 150,
+      "none": 500
+    }
+  },
+  "models": {
+    "mesonet4": {
+      "model_id": "mesonet4",
+      "load_time_sec": 0.556,
+      "latency_mean_ms": 1.92,
+      "latency_median_ms": 1.81,
+      "latency_p95_ms": 2.84,
+      "latency_min_ms": 1.16,
+      "latency_max_ms": 16.78,
+      "peak_vram_allocated_mb": 13.7,
+      "peak_vram_reserved_mb": 24.0,
+      "metrics": {
+        "accuracy": 38.82,
+        "balanced_accuracy": 50.0,
+        "roc_auc": 0.5423,
+        "average_precision": 0.6393,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 100.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 500,
+        "fn": 788,
+        "optimal_threshold": 0.44,
+        "optimal_balanced_accuracy": 50.49
+      },
+      "slices": {
+        "face_swap": {
+          "samples": 292,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "expression_reenactment": {
+          "samples": 146,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "attribute_editing": {
+          "samples": 200,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "face_synthesis": {
+          "samples": 150,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "authentic": {
+          "samples": 500,
+          "specificity": 100.0
+        }
+      }
+    },
+    "efficientnet_ffpp": {
+      "model_id": "efficientnet_ffpp",
+      "load_time_sec": 0.167,
+      "latency_mean_ms": 17.62,
+      "latency_median_ms": 16.81,
+      "latency_p95_ms": 22.49,
+      "latency_min_ms": 13.79,
+      "latency_max_ms": 30.81,
+      "peak_vram_allocated_mb": 39.2,
+      "peak_vram_reserved_mb": 66.0,
+      "metrics": {
+        "accuracy": 49.61,
+        "balanced_accuracy": 52.46,
+        "roc_auc": 0.527,
+        "average_precision": 0.6295,
+        "precision": 64.27,
+        "recall": 39.72,
+        "specificity": 65.2,
+        "f1": 49.1,
+        "tp": 313,
+        "fp": 174,
+        "tn": 326,
+        "fn": 475,
+        "optimal_threshold": 0.55,
+        "optimal_balanced_accuracy": 52.95
+      },
+      "slices": {
+        "face_swap": {
+          "samples": 292,
+          "recall": 43.84,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 60.95
+        },
+        "expression_reenactment": {
+          "samples": 146,
+          "recall": 57.53,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 73.04
+        },
+        "attribute_editing": {
+          "samples": 200,
+          "recall": 30.5,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 46.74
+        },
+        "face_synthesis": {
+          "samples": 150,
+          "recall": 26.67,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 42.11
+        },
+        "authentic": {
+          "samples": 500,
+          "specificity": 65.2
+        }
+      }
+    },
+    "xception_ffpp": {
+      "model_id": "xception_ffpp",
+      "load_time_sec": 0.425,
+      "latency_mean_ms": 12.92,
+      "latency_median_ms": 12.55,
+      "latency_p95_ms": 16.15,
+      "latency_min_ms": 9.97,
+      "latency_max_ms": 29.0,
+      "peak_vram_allocated_mb": 167.8,
+      "peak_vram_reserved_mb": 180.0,
+      "metrics": {
+        "accuracy": 38.98,
+        "balanced_accuracy": 49.94,
+        "roc_auc": 0.3722,
+        "average_precision": 0.5235,
+        "precision": 58.33,
+        "recall": 0.89,
+        "specificity": 99.0,
+        "f1": 1.75,
+        "tp": 7,
+        "fp": 5,
+        "tn": 495,
+        "fn": 781,
+        "optimal_threshold": 0.66,
+        "optimal_balanced_accuracy": 50.09
+      },
+      "slices": {
+        "face_swap": {
+          "samples": 292,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "expression_reenactment": {
+          "samples": 146,
+          "recall": 0.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 0.0
+        },
+        "attribute_editing": {
+          "samples": 200,
+          "recall": 2.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 3.92
+        },
+        "face_synthesis": {
+          "samples": 150,
+          "recall": 2.0,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 3.92
+        },
+        "authentic": {
+          "samples": 500,
+          "specificity": 99.0
+        }
+      }
+    },
+    "sbi_detector": {
+      "model_id": "sbi_detector",
+      "load_time_sec": 0.276,
+      "latency_mean_ms": 49.76,
+      "latency_median_ms": 47.94,
+      "latency_p95_ms": 61.19,
+      "latency_min_ms": 40.04,
+      "latency_max_ms": 76.43,
+      "peak_vram_allocated_mb": 142.4,
+      "peak_vram_reserved_mb": 194.0,
+      "metrics": {
+        "accuracy": 47.59,
+        "balanced_accuracy": 50.34,
+        "roc_auc": 0.4945,
+        "average_precision": 0.6155,
+        "precision": 61.6,
+        "recall": 38.07,
+        "specificity": 62.6,
+        "f1": 47.06,
+        "tp": 300,
+        "fp": 187,
+        "tn": 313,
+        "fn": 488,
+        "optimal_threshold": 0.92,
+        "optimal_balanced_accuracy": 51.15
+      },
+      "slices": {
+        "face_swap": {
+          "samples": 292,
+          "recall": 40.41,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 57.56
+        },
+        "expression_reenactment": {
+          "samples": 146,
+          "recall": 41.1,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 58.25
+        },
+        "attribute_editing": {
+          "samples": 200,
+          "recall": 31.5,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 47.91
+        },
+        "face_synthesis": {
+          "samples": 150,
+          "recall": 39.33,
+          "roc_auc": 0.5,
+          "ap": 1.0,
+          "f1": 56.46
+        },
+        "authentic": {
+          "samples": 500,
+          "specificity": 62.6
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+model_id,model_name,architecture_type,threshold,balanced_accuracy_pct,roc_auc,average_precision,accuracy_pct,precision_ai_pct,recall_ai_pct,specificity_real_pct,f1_score_pct,optimal_threshold,optimal_bal_acc_pct,peak_vram_mb,mean_latency_ms,tp,tn,fp,fn
+image_aigi,ViT AI-vs-real (dima806),hf-image-classifier,0.5,50.86,0.4616,0.4676,50.96,50.6,90.86,10.86,65.0,0.4739,51.5,344.1,74.76,925,110,903,93
+detectra_v1,Detectra v3 ViT-S/16 384,community-forensics-384,0.65,71.45,0.8213,0.8435,71.39,88.4,49.41,93.48,63.39,0.0461,74.24,103.8,66.22,503,947,66,515
+smaug_ai,Smaug Image Detector (3-crop),smaug-isolated,0.5,94.5,0.9899,0.9921,94.49,99.24,89.69,99.31,94.22,0.0491,96.11,965.7,318.52,913,1006,7,105
+haywoodsloan_swinv2,Haywood Sloan SwinV2 image detector,hf-image-classifier,0.5,83.86,0.9168,0.9289,83.85,87.42,79.17,88.55,83.09,0.9334,84.41,850.9,115.97,806,897,116,212

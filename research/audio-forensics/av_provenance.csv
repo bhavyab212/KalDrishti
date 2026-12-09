@@ -1,0 +1,9 @@
+clip_id,condition,sync_status,sync_conf,raw_lag_ms,pts_offset_ms,corrected_lag_ms,expected_lag_ms,abs_err_raw_ms,abs_err_corr_ms,c2pa_status,audioseal_prob,audioseal_detected
+DIAG_AV_ALIGNED_01,aligned_av,inconclusive,0.0519,-597.6,0.0,-597.6,0.0,597.6,597.6,no_c2pa_manifest,0.003685,False
+DIAG_AV_ALIGNED_02,aligned_av,inconclusive,0.4232,465.2,0.0,465.2,0.0,465.2,465.2,no_c2pa_manifest,0.000273,False
+DIAG_AV_ADV150_01,shift_plus_150ms,inconclusive,0.0466,0.0,0.0,0.0,150.0,150.0,150.0,no_c2pa_manifest,0.000304,False
+DIAG_AV_LAG150_01,shift_minus_150ms,inconclusive,0.0643,-517.9,0.0,-517.9,-150.0,367.9,367.9,no_c2pa_manifest,0.000855,False
+DIAG_AV_SYNTH_01,synth_speech_av,inconclusive,0.0,,0.0,,,,,no_c2pa_manifest,0.007631,False
+DIAG_AV_SYNTH_02,synth_speech_av,inconclusive,0.3186,465.2,0.0,465.2,,,,no_c2pa_manifest,0.051711,False
+DIAG_AV_VISMANIP_01,visual_dub_reenact,inconclusive,1.2017,519.5,0.0,519.5,,,,no_c2pa_manifest,0.0,False
+DIAG_AV_DUAL_01,dual_av_synth,inconclusive,0.15,-432.1,0.0,-432.1,,,,no_c2pa_manifest,0.000473,False

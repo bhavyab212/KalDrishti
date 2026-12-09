@@ -1,0 +1,5 @@
+model_id,architecture,balanced_accuracy_%,roc_auc,average_precision,accuracy_%,precision_%,recall_%,specificity_%,f1_score_%,optimal_threshold,optimal_bal_acc_%,latency_mean_ms,latency_median_ms,latency_p95_ms,peak_vram_mb,face_swap_recall_%,reenactment_recall_%,attribute_edit_recall_%,synthesis_recall_%
+efficientnet_ffpp,efficientnet_ffpp,52.46,0.527,0.6295,49.61,64.27,39.72,65.2,49.1,0.55,52.95,17.62,16.81,22.49,66.0,43.84,57.53,30.5,26.67
+sbi_detector,sbi_detector,50.34,0.4945,0.6155,47.59,61.6,38.07,62.6,47.06,0.92,51.15,49.76,47.94,61.19,194.0,40.41,41.1,31.5,39.33
+mesonet4,mesonet4,50.0,0.5423,0.6393,38.82,0.0,0.0,100.0,0.0,0.44,50.49,1.92,1.81,2.84,24.0,0.0,0.0,0.0,0.0
+xception_ffpp,xception_ffpp,49.94,0.3722,0.5235,38.98,58.33,0.89,99.0,1.75,0.66,50.09,12.92,12.55,16.15,180.0,0.0,0.0,2.0,2.0

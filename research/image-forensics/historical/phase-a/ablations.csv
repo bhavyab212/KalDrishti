@@ -1,0 +1,11 @@
+ablation_family,method_id,policy,balanced_accuracy,tp_ai_caught,fp_false_alarms,fn_missed_ai,tn_authentic_cleared,recall,specificity,roc_auc
+Detector scores only (SwinV2 + Detectra + MVSS),scores_only,fixed_0.5,0.635,11,7,9,18,0.55,0.72,0.65
+"Global features only (Wiener, FFT, ELA, GLCM, BAC)",global_only,fixed_0.5,0.645,13,9,7,16,0.65,0.64,0.73
+PatchCraft patch features with Fourier phase,patch_only,fixed_0.5,0.625,13,10,7,15,0.65,0.6,0.638
+PatchCraft patch features excluding Fourier phase,patch_no_phase,fixed_0.5,0.645,13,9,7,16,0.65,0.64,0.654
+Approach 5 (Standardized LR + RF blend on Core+Globals),approach5,fixed_0.5,0.765,13,3,7,22,0.65,0.88,0.758
+Real-only patch Mahalanobis anomaly model,real_only,fixed_0.5,0.65,14,10,6,15,0.7,0.6,0.714
+Frozen CLIP ViT-L/14 semantic classifier alone,semantic_control,fixed_0.5,0.75,14,5,6,20,0.7,0.8,0.816
+Approach 5 with scene-content residualization,content_adjusted,fixed_0.5,0.665,13,8,7,17,0.65,0.68,0.7
+Late blend: 50/50 Approach 5 + Frozen CLIP ViT-L/14,late_blend,fixed_0.5,0.815,15,3,5,22,0.75,0.88,0.87
+Paired consistency forensic branch + CLIP,late_paired,fixed_0.5,0.815,15,3,5,22,0.75,0.88,0.848

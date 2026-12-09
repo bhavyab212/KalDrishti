@@ -1,0 +1,4 @@
+model_id,full_len_auroc,full_len_eer,fixed_4s_auroc,fixed_4s_eer
+R08a,1.0,0.0,1.0,0.0
+R08b,0.8611,0.0833,0.8611,0.0833
+R10_singing_VL,0.8333,0.1667,0.8611,0.0833

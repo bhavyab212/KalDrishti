@@ -1,0 +1,5 @@
+cell,n_clips,raw_speech_acc,applied_speech_head_acc,raw_env_acc,applied_env_head_acc
+speech=0_env=0,2,1.0,1.0,1.0,0.0
+speech=0_env=1,2,1.0,1.0,1.0,1.0
+speech=1_env=0,2,0.0,0.0,0.5,0.0
+speech=1_env=1,2,0.0,0.0,1.0,1.0

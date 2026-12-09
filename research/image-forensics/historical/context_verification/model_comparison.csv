@@ -1,0 +1,5 @@
+model_id,architecture,balanced_accuracy_%,roc_auc,average_precision,accuracy_%,precision_%,recall_%,specificity_%,f1_score_%,default_threshold,optimal_threshold,optimal_bal_acc_%,latency_mean_ms,latency_median_ms,latency_p95_ms,peak_vram_mb,person_swap_recall_%,scene_swap_recall_%,semantics_ti_recall_%,semantics_tt_recall_%,authentic_specificity_%
+clip_vit_l14,CLIP ViT-L/14 (Large Cross-Modal Alignment),81.25,0.8925,0.8957,81.25,80.1,83.17,79.33,81.6,0.3781,0.3781,81.33,53.37,53.11,55.37,1700.0,61.33,93.33,86.67,91.33,79.33
+blip_itm_base,BLIP ITM (Image-Text Matching Base),72.33,0.7968,0.792,72.33,73.51,69.83,74.83,71.62,0.5,0.5434,72.5,59.48,58.57,66.27,990.0,50.0,84.67,62.67,82.0,74.83
+clip_vit_b32,CLIP ViT-B/32 (Cross-Modal Alignment),68.0,0.7507,0.7432,68.0,67.82,68.5,67.5,68.16,0.3533,0.3533,68.0,28.87,28.01,36.07,632.0,52.67,84.67,50.0,86.67,67.5
+vilt_b32_itm,ViLT B/32 (Vision-and-Language Transformer),53.33,0.5749,0.5666,53.33,54.76,38.33,68.33,45.1,0.5,0.0342,58.33,34.49,33.87,41.07,502.0,32.0,47.33,38.0,36.0,68.33

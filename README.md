@@ -9,6 +9,8 @@
 
 # KalDrishti
 
+Explore the [KalDrishti research results](research/README.md) for image, audio and video benchmarks, experiment methods, and a downloadable interactive scorecard.
+
 KalDrishti is a local Windows workstation for multimedia evidence authentication. Screen an image, preserve several exhibits in a case, review the findings and their supporting artifacts, and export the examiner’s record. Built for **SUTRAM 2026 PS2 · Multimedia Evidence Authentication, Deepfake Detection and Provenance Analysis**.
 
 [![KalDrishti dashboard with case and run counts, system status, and quick actions](./docs/screenshots/01-dashboard.png)](./docs/screenshots/01-dashboard.png)

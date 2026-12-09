@@ -1,0 +1,19 @@
+case,slice_dimension,slice_name,n,class,recall_or_spec,balanced_accuracy,roc_auc
+Case W,generator_family,flux_2_flex,60,AI,1.0,0.5,0.5
+Case W,generator_family,flux_pro_v1.1,60,AI,0.8666666666666667,0.43333333333333335,0.5
+Case W,generator_family,flux_schnell,60,AI,0.95,0.475,0.5
+Case W,generator_family,gemini_3_pro,60,AI,0.9,0.45,0.5
+Case W,generator_family,glm_image,60,AI,1.0,0.5,0.5
+Case W,generator_family,gpt_image_1.5,60,AI,0.9333333333333333,0.4666666666666667,0.5
+Case W,generator_family,grok_aurora,60,AI,0.6833333333333333,0.3416666666666667,0.5
+Case W,generator_family,hunyuan_v3,60,AI,0.8166666666666667,0.4083333333333333,0.5
+Case W,generator_family,ideogram_v3,60,AI,0.9666666666666667,0.48333333333333334,0.5
+Case W,generator_family,leonardo_phoenix,58,AI,0.7758620689655172,0.3879310344827586,0.5
+Case W,generator_family,none,1013,Authentic,0.9950641658440277,0.49753208292201384,0.5
+Case W,generator_family,qwen_2512,60,AI,1.0,0.5,0.5
+Case W,generator_family,recraft_v3,60,AI,0.8833333333333333,0.44166666666666665,0.5
+Case W,generator_family,sd_3.5_large,60,AI,0.9333333333333333,0.4666666666666667,0.5
+Case W,generator_family,seedream_v3,60,AI,0.8833333333333333,0.44166666666666665,0.5
+Case W,generator_family,seedream_v4,60,AI,0.85,0.425,0.5
+Case W,generator_family,wan_v2.6,60,AI,0.95,0.475,0.5
+Case W,generator_family,z_image,60,AI,0.9,0.45,0.5

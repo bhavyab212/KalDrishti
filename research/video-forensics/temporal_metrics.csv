@@ -1,0 +1,10 @@
+clip_id,subtype,is_manipulated,duration_s,gt_intervals_s,a5_score,a5_edit_type,a5_lead_s,a5_shot_cuts_suppressed,a5_tiou,a5_false_alarm,a1_lead_s
+CLIP_021,frame_tamper,True,9.98,"[[0.0, 9.98]]",0.2175,frozen_duplicated_frames,"[9.51, 9.943]",0,0.0434,False,"[7.474, 9.943]"
+CLIP_030,frame_control,False,10.01,[],0.216,frozen_duplicated_frames,"[9.576, 9.977]",0,,True,"[7.508, 9.977]"
+CLIP_033,frame_control,False,6.0,[],0.0,none_detected,"[0.0, 0.0]",1,,False,"[0.0, 0.36]"
+CLIP_049,frame_control,False,5.01,[],0.2054,frozen_duplicated_frames,"[0.0, 0.067]",0,,False,"[2.503, 3.704]"
+CLIP_050,frame_tamper,True,5.24,"[[0.0, 5.24]]",0.2051,frozen_duplicated_frames,"[0.0, 0.067]",0,0.0,False,"[2.603, 3.871]"
+CLIP_065,frame_tamper,True,8.0,"[[0.0, 8.0]]",0.0,none_detected,"[0.0, 0.0]",1,0.0,False,"[0.0, 0.44]"
+CLIP_066,frame_control,False,6.0,[],0.0,none_detected,"[0.0, 0.0]",0,,False,"[3.0, 4.44]"
+CLIP_071,frame_tamper,True,6.04,"[[0.0, 6.04]]",0.0,none_detected,"[0.0, 0.0]",0,0.0,False,"[4.52, 6.0]"
+CLIP_080,frame_control,False,6.01,[],0.2112,frozen_duplicated_frames,"[4.638, 4.805]",4,,True,"[3.103, 4.171]"

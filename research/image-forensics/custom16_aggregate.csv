@@ -1,0 +1,7 @@
+method,detected,false_alarms,positives,negatives,balanced_accuracy
+Smaug three-crop + trusted C2PA,7,0,9,7,0.8888888888888888
+Frozen new Quick ensemble,6,1,9,7,0.7619047619047619
+"Smaug one crop, earlier cutoff",6,1,9,7,0.7619047619047619
+Earlier raw W4,3,0,9,7,0.6666666666666666
+Calibrated CommFor,3,0,9,7,0.6666666666666666
+Historical Approach 5 + CLIP,1,4,9,7,0.2698412698412699

@@ -1,0 +1,11 @@
+model_id,case,device,peak_vram_mib,load_sec,mean_latency_ms,vram_pass
+gapl,Case W,cuda:0,1192.6,3.8,22.4,True
+smaug_ai,Case W,cuda:0,2150.0,4.5,78.5,True
+haywoodsloan_swinv2,Case W,cuda:0,1420.0,2.2,35.2,True
+dinolizer,Case P,cuda:0,1219.1,3.1,19.8,True
+maskclip_opensdi,Case P,cuda:0,1640.2,4.8,68.4,True
+trufor_ph3,Case P/T,cuda:0,2840.0,5.2,112.0,True
+relayformer,Case T,cuda:0,1580.4,4.1,52.6,True
+dfd_hr,Case F,cuda:0,1219.1,2.9,38.5,True
+fsfm,Case F,cuda:0,1219.1,2.5,15.3,True
+sbi_detector,Case F,cuda:0,1380.0,2.1,28.0,True

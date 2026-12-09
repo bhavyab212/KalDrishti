@@ -1,0 +1,13 @@
+Approach,Operating Mode,threshold,roc_auc,pr_auc,balanced_accuracy,accuracy,authentic_specificity,ai_recall,ai_precision,f1_score,confusion_matrix
+Approach 0: Detectra v1 (Baseline),tau = 0.50,0.5,0.488,0.5332,0.58,0.6222,0.96,0.2,0.8,0.32,"{'TN': 24, 'FP': 1, 'FN': 16, 'TP': 4}"
+Approach 0: Haywood Sloan SwinV2 (Baseline),tau = 0.50,0.5,0.602,0.5696,0.59,0.6222,0.88,0.3,0.6667,0.4138,"{'TN': 22, 'FP': 3, 'FN': 14, 'TP': 6}"
+Approach 0: Smaug AI 3-crop (Baseline),tau = 0.50,0.5,0.55,0.5925,0.555,0.6,0.96,0.15,0.75,0.25,"{'TN': 24, 'FP': 1, 'FN': 17, 'TP': 3}"
+Approach 1: Physics Inversion (LOOCV),tau = 0.50,0.5,0.652,0.7183,0.675,0.6889,0.8,0.55,0.6875,0.6111,"{'TN': 20, 'FP': 5, 'FN': 9, 'TP': 11}"
+Approach 2: Compression & Micro-Texture (LOOCV),tau = 0.50,0.5,0.604,0.6006,0.555,0.5778,0.76,0.35,0.5385,0.4242,"{'TN': 19, 'FP': 6, 'FN': 13, 'TP': 7}"
+Approach 3: Linear Dual-Stream (LOOCV),tau = 0.50 (Default),0.5,0.738,0.7821,0.7,0.7111,0.8,0.6,0.7059,0.6486,"{'TN': 20, 'FP': 5, 'FN': 8, 'TP': 12}"
+Approach 3: Linear Dual-Stream (LOOCV),tau = 0.6274 (Youden J),0.6274,0.738,0.7821,0.755,0.7778,0.96,0.55,0.9167,0.6875,"{'TN': 24, 'FP': 1, 'FN': 9, 'TP': 11}"
+Approach 4: Random Forest Stacking (LOOCV),tau = 0.50 (Default),0.5,0.764,0.7065,0.705,0.7111,0.76,0.65,0.6842,0.6667,"{'TN': 19, 'FP': 6, 'FN': 7, 'TP': 13}"
+Approach 4: Random Forest Stacking (LOOCV),tau = 0.5387 (Calibrated),0.5387,0.764,0.7065,0.715,0.7333,0.88,0.55,0.7857,0.6471,"{'TN': 22, 'FP': 3, 'FN': 9, 'TP': 11}"
+Approach 5: Blended Multi-Modal Ensemble (LOOCV),tau = 0.50 (Default),0.5,0.74,0.7671,0.765,0.7778,0.88,0.65,0.8125,0.7222,"{'TN': 22, 'FP': 3, 'FN': 7, 'TP': 13}"
+Approach 5: Blended Multi-Modal Ensemble (LOOCV),tau = 0.5699 (Optimal),0.5699,0.74,0.7671,0.785,0.8,0.92,0.65,0.8667,0.7429,"{'TN': 23, 'FP': 2, 'FN': 7, 'TP': 13}"
+Approach 6: Hierarchical Gated MoE,Asymmetric Gated Decision,Dynamic,0.818,0.7127,0.845,0.8444,0.84,0.85,0.8095,0.8293,"{'TN': 21, 'FP': 4, 'FN': 3, 'TP': 17}"

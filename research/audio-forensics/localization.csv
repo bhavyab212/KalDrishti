@@ -1,0 +1,9 @@
+system,claim,n_pos_localized,mean_iou,median_iou,recall_at_iou_0_5,ap_at_iou_0_5,mean_start_error_s,mean_end_error_s,neg_false_alerts,neg_false_alerts_per_min,tol_s,tp_points,fp_points,fn_points,point_precision,point_recall,mean_point_error_s
+Mode1_Raw:R05_PartialSpoof,claim_2_interval,15.0,0.2043,0.18,0.0,0.0,0.9141,0.8601,44.0,36.2868,,,,,,,
+Mode2_Applied:A3_R05_VAD_Gated,claim_2_interval,15.0,0.3265,0.25,0.1333,0.1325,0.6208,0.6257,30.0,24.741,,,,,,,
+Mode2_Applied:A3_Sliding_R03,claim_2_interval,15.0,0.2258,0.1633,0.2,0.1856,0.3541,0.3603,20.0,16.494,,,,,,,
+Mode2_Applied:A3_Sliding_R04,claim_2_interval,15.0,0.3021,0.2316,0.1333,0.1458,0.4889,0.5999,31.0,25.5657,,,,,,,
+Mode2_Applied:A3_Sliding_R02,claim_2_interval,15.0,0.3212,0.2813,0.2,0.3111,0.6916,0.6391,20.0,16.494,,,,,,,
+Mode1_Raw:RAW_CONV_DISC,claim_3_point_250ms,,,,,,,,,2.9916,0.25,1.0,10.0,12.0,0.0909,0.0769,0.0
+Mode2_Applied:A4_Corroborated,claim_3_point_250ms,,,,,,,,,2.9916,0.25,3.0,16.0,10.0,0.1579,0.2308,0.0083
+Ablation:A4_LowThresh_3.5,claim_3_point_250ms,,,,,,,,,2.9916,0.25,3.0,16.0,10.0,0.1579,0.2308,0.0083

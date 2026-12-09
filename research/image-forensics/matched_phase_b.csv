@@ -1,0 +1,6 @@
+claim,n,old,new,op,np,pos,of,nf,neg,old_bacc,new_bacc
+Whole-image generation,713,W-X,Forensic ensemble,319,341,353,1,3,360,0.9504524708844821,0.9788361661945231
+Whole-image generation,713,W-X,Quick ensemble,319,334,353,1,10,360,0.9504524708844821,0.959198929807995
+Face manipulation (crops),323,DFD-HR,GenD-based ensemble,118,120,157,33,10,166,0.7763985879825033,0.8520451231678305
+Partial edits (SAGI-D),381,P4,Sliding-window DinoLizer,130,169,187,4,9,194,0.8372843045371852,0.9286757814653509
+Conventional tampering,489,T6,TruFor,241,237,324,18,18,165,0.817368125701459,0.8111952861952861

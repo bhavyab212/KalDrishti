@@ -1,0 +1,13 @@
+clip_id,subtype,is_manipulated,blind_a4_score,blind_pixel_iou,blind_pixel_dice,blind_false_flagged_area,ref_assisted_score,ref_diff_ratio,ref_pixel_iou,blind_mask_path,ref_mask_path
+CLIP_011,reference_control,False,0.4163,,,0.0667,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_011_pred_mask.png,
+CLIP_012,object_removal,True,0.4629,0.075,0.1395,,1.0,0.159794,0.0919,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_012_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_012_ref_residual.png
+CLIP_041,object_splicing,True,0.5963,0.0074,0.0147,,0.3037,0.001702,0.4183,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_041_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_041_ref_residual.png
+CLIP_067,reference_control,False,0.4111,,,0.0718,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_067_pred_mask.png,
+CLIP_073,reference_control,False,0.5038,,,0.0724,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_073_pred_mask.png,
+CLIP_075,object_splicing,True,0.4784,0.5803,0.7344,,0.8264,0.025602,0.9429,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_075_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_075_ref_residual.png
+CLIP_077,object_removal,True,0.5534,0.0026,0.0052,,1.0,0.139302,0.7262,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_077_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_077_ref_residual.png
+CLIP_082,reference_control,False,0.6554,,,0.0042,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_082_pred_mask.png,
+CLIP_099,object_splicing,True,0.2259,0.6978,0.822,,1.0,0.109571,0.0202,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_099_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_099_ref_residual.png
+CLIP_101,object_removal,True,0.6291,0.0,0.0,,1.0,0.171214,0.0081,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_101_pred_mask.png,D:\KalDrishti\video_testing_and_scoring\results\masks_ref\CLIP_101_ref_residual.png
+CLIP_109,reference_control,False,0.6398,,,0.0098,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_109_pred_mask.png,
+CLIP_110,reference_control,False,0.5522,,,0.1949,,,,D:\KalDrishti\video_testing_and_scoring\results\masks\CLIP_110_pred_mask.png,

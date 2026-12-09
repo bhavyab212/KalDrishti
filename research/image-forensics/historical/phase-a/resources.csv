@@ -1,0 +1,19 @@
+model_id,model_name,category,device,peak_memory_mib,load_time_sec,mean_latency_ms,min_latency_ms,max_latency_ms,batch_size,vram_ceiling_pass
+haywoodsloan_swinv2,Haywood Sloan SwinV2,Whole-Image AI Generation Screening,CUDA,850.18,30.95,92.2,58.7,436.65,1,True
+detectra_v1,Detectra v3 ViT-S/16 384,Whole-Image AI Generation Screening,CUDA,105.22,0.44,32.34,13.02,43.36,1,True
+smaug_ai_fast,Smaug AI Image Detector (1-crop),Whole-Image AI Generation Screening,CUDA,893.6,24.58,229.43,172.55,755.3,1,True
+smaug_ai,Smaug AI Image Detector (3-crop),Whole-Image AI Generation Screening,CUDA,965.7,25.31,319.47,274.05,848.99,1,True
+image_aigi_commfor,Community Forensics 384,Whole-Image AI Generation Screening,CUDA,105.22,0.34,34.78,17.48,45.28,1,True
+image_aigi,ViT AI-vs-real (dima806),Whole-Image AI Generation Screening,CUDA,343.5,0.3,36.09,19.29,48.0,1,True
+fsd_v1.2.0,Forensic Self-Descriptions (FSD v1.2.0),Whole-Image AI Generation Screening,CUDA,3757.85,0.28,31961.47,13453.14,136573.28,1,True
+mvss_net,MVSS-Net (Multi-View Multi-Scale),Traditional Image Manipulation & Localization,CUDA,1137.79,1.83,170.79,37.1,248.66,1,True
+iid_net,IID-Net (NAS Inpainting Forensics),Partial AI Editing & Inpainting Localization,CUDA,2139.85,0.2,240.7,28.34,1720.95,1,True
+trufor_ph3,TruFor Phase 3 (RGB+Noiseprint++),Partial AI Editing & Inpainting Localization,CUDA,1731.52,2.45,355.98,86.66,788.91,1,True
+efficientnet_ffpp,EfficientNet-B0 (FF++ C23),Face Manipulation in Still Images,CUDA,39.19,0.24,36.38,18.83,97.8,1,True
+pscc_net,PSCC-Net (Spatio-Channel Correlation),Partial AI Editing & Inpainting Localization,CUDA,2631.75,0.25,650.06,22.35,4314.23,1,True
+diffusionprint_trufor,DiffusionPrint-TruFor (64ch Fingerprint),Partial AI Editing & Inpainting Localization,CUDA,1730.73,2.41,353.63,79.63,539.37,1,True
+mesonet4,MesoNet-4 (Mesoscopic CNN),Face Manipulation in Still Images,CUDA,12.99,0.02,20.65,3.43,30.66,1,True
+mantra_net,ManTra-Net (Manipulation Tracing Net),Traditional Image Manipulation & Localization,CUDA,1306.45,0.79,302.21,41.85,428.87,1,True
+sbi_detector,SBI (Self-Blended EfficientNet-B4),Face Manipulation in Still Images,CUDA,143.23,0.32,67.48,49.55,82.33,1,True
+xception_ffpp,XceptionNet (FF++ C23),Face Manipulation in Still Images,CUDA,168.64,0.42,37.47,21.91,60.74,1,True
+classical_features,"Physical Wiener, FFT, ELA, BAC, GLCM Extraction",Physical & Compression Forensics,CPU,45.0,0.01,24.5,12.0,58.0,1,True

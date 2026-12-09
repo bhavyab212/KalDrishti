@@ -1,0 +1,5 @@
+model_key,model_name,architecture,params_m,weights_mib,load_time_sec,mean_latency_ms,peak_vram_mib,threshold,balanced_accuracy_pct,roc_auc,pr_auc,f1_score,specificity_pct,recall_pct,tampered_miou,tampered_pixel_f1,authentic_pixel_far_pct,authentic_clean_rate_pct,tp,fp,fn,tn,eval_status
+trufor_ph3,TruFor Phase 3,RGB + Noiseprint++ CMX Transformer,68.7,265.68,7.43,409.8,1513.03,0.5,81.25,0.8746,0.9419,0.8152,90.34,72.16,0.6153,0.7049,7.6,0.24,591.0,40.0,228.0,374.0,"Complete (1,233/1,233 images)"
+mvss_net,MVSS-Net,Multi-View Multi-Scale Supervised ResNet-50,146.88,572.99,3.41,188.8,1137.85,0.5,67.98,0.7461,0.8568,0.7208,71.5,64.47,0.1997,0.2579,1.56,36.96,528.0,118.0,291.0,296.0,"Complete (1,233/1,233 images)"
+pscc_net,PSCC-Net,Progressive Spatio-Channel Correlation HRNet,3.67,25.83,0.35,289.8,2230.75,0.5,50.39,0.4865,0.6631,0.104,95.17,5.62,0.0807,0.1393,100.0,0.0,46.0,20.0,773.0,394.0,"Complete (1,233/1,233 images)"
+mantra_net,ManTra-Net,IMTFE Residual Trace Extractor + ConvLSTM Anomaly Net,3.81,26.52,0.68,22586.0,3414.88,0.5,,,,,,,,,,,,,,,Halted per user instruction at 400/1233 images due to high latency (~22.6s/img); deferred

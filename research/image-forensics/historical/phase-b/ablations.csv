@@ -1,0 +1,17 @@
+case,ablation,bacc,auc
+Case W,Frozen CLIP alone (Semantic),0.78,0.855
+Case W,GAPL Feature Projection alone (W2),0.489,0.583
+Case W,Smaug 3-crop alone,0.946,0.983
+Case W,W1 Fixed Blend (50/50),0.78,0.855
+Case W,W-X Challenger,0.947,0.978
+Case P,DinoLizer alone (P1),0.806,0.918
+Case P,MaskCLIP alone (P2),0.5,0.5
+Case P,TruFor Phase 3 alone,0.596,0.663
+Case P,P6 Dual-Specialist Fusion,0.754,0.926
+Case T,RelayFormer alone (T2),0.5,0.76
+Case T,TruFor Phase 3 alone (T1),0.812,0.875
+Case T,T6 Subtype Multi-Branch Fusion,0.825,0.884
+Case F,SBI Detector alone (F1),0.503,0.494
+Case F,DFD-HR MoE alone (F2),0.696,0.735
+Case F,FSFM Spatial-Freq alone (F4),0.493,0.386
+Case F,F6 Quality-Robust Multi-Face Fusion,0.583,0.662
