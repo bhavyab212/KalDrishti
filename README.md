@@ -17,6 +17,8 @@ KalDrishti is a local Windows workstation for multimedia evidence authentication
 
 *The walkthrough uses nine captures from the app and Windows Explorer. Dark redactions cover identifying details in the public copies. Select an image to inspect it at full size.*
 
+**Follow the research.** Start with [how the experiments evolved](#how-the-experiments-evolved), compare the [same-file results](#same-file-image-comparison), or try the [real photo comparison](#try-the-sample-case).
+
 ## Start with a task
 
 | I want to… | Start here | What I can review |
@@ -126,6 +128,76 @@ Open **Full Report → Documentation** for the executive summary, examination sc
 
 Use **Export PDF** for the readable report. Use **Export report** on the case workspace to create a folder containing `index.html`, `report.json`, and `manifest.json`. Keep these files together. **Cases → Verify Report Package** checks the listed files when you select the exported `report.json`. To restore a local case using **Cases → Import Case**, export with original evidence and artifacts included.
 
+## How the experiments evolved
+
+The first image tests exposed a practical problem. On the 45-source development set, Detectra scored **58.0%** and Haywood Sloan SwinV2 scored **59.0%** balanced accuracy at their fixed cutoffs. Both missed all seven AI images in the WhatsApp subgroup. The later work asked which clues survived compression, which were specific to the type of edit, and whether apparent improvements held on new files. [Early scorecard](./research/image-forensics/historical/approach-comparison/all_approaches_scorecard.csv) · [Subgroup results](./research/image-forensics/historical/approach-comparison/subgroup_performance_comparison.csv)
+
+```mermaid
+flowchart LR
+    A["Detector baselines<br/>45 source images"] --> B["Approach 1–6<br/>Physical cues, fusion, routing"]
+    B --> C["Phase A<br/>Test compression and group related files"]
+    C --> D["Phase B<br/>Specialize for four image claims"]
+    D --> E["Case-specific benchmark<br/>Nine claims with scoped results"]
+    E --> F["Transfer audit<br/>Replay frozen settings on different inputs"]
+```
+
+### 1. Build complementary clues
+
+We extracted measurements beyond the RGB detector score and tested how to combine them. The approach numbers refer to the early development experiments.
+
+| Approach | What went into it | What the experiment asked |
+| --- | --- | --- |
+| **0 · Detector baselines** | Detectra, SwinV2 and Smaug | How far can an image classifier go at its default cutoff? |
+| **1 · Camera and frequency cues** | Noise residuals after Wiener filtering, noise consistency and high-frequency FFT measurements | Do camera-related traces help when visual appearance is ambiguous? |
+| **2 · Compression and texture** | JPEG recompression error, grid and block measurements, and local texture statistics | Can re-encoding and texture reveal useful clues beyond the visible scene? |
+| **3 · Linear fusion** | Spatial detector scores plus physical residual features in a linear model | Can the combined scores recover detections at a manageable false-alarm rate? |
+| **4 · Random forest stacking** | A forest trained on detector and image features | Are combinations of weak cues more useful when their interactions are nonlinear? |
+| **5 · Blended features** | Standardized logistic regression and random forest, combining model responses with global physical and texture measurements | Does averaging the two learned scores improve on the feature families used alone? |
+| **6 · Quality routing** | Different score policies for input conditions such as high-resolution images and reduced or recompressed copies | Does changing which clues carry weight help on difficult copies? |
+
+In Phase A’s fixed-cutoff ablation, detector scores alone gave **63.5%**, global features alone gave **64.5%**, and Approach 5 gave **76.5%** balanced accuracy. The 50/50 blend with a frozen CLIP ViT-L/14 head increased Approach 5’s detections from **13 to 15 of 20**, at the same **3 of 25** false alarms. The **86.0%** threshold result used similarity-grouped validation on those 45 sources. The corresponding source-grouped result was **82.0%**. [Phase A ablations](./research/image-forensics/historical/phase-a/ablations.csv) · [Phase A report](./research/image-forensics/historical/phase-a/report.md)
+
+### 2. Stress-test the recipe on different copies
+
+![Balanced accuracy across originals, JPEG recompression, 768-pixel copies and 256-pixel thumbnails for four early recipes. Both CLIP blends start at 81.5%. At the thumbnail condition the paired-consistency blend reaches 80.5%, fixed Approach 5 plus CLIP reaches 71.5%, and Approach 5 alone reaches 59.5%.](./docs/research-figures/early-degradation-experiment.png)
+
+The experiment generated three controlled delivery variants from each original and kept all views of a source together during validation. The paired-consistency branch used original and degraded views to learn a more stable signal. Its CLIP blend reached **80.5%** on the **256 px + JPEG Q80** condition and falsely flagged **6 of 25** controls. The fixed Approach 5 + CLIP blend reached **71.5%** and falsely flagged **8 of 25**. In this thumbnail condition, the paired recipe caught two more positives and produced two fewer false alarms. These are controlled transformations of the same 45 images. [Experiment notes](./research/image-forensics/historical/screening-spike/README.txt) · [Late blend scorecard](./research/image-forensics/historical/screening-spike/late_metrics.csv)
+
+### 3. Build a different recipe for each claim
+
+Phase B moved from the 45-source study to 5,552 images across four tasks. It tested whole-image generation, face manipulation, local generative edits, and traditional tampering on their own evidence. The case-specific study then added background change, mixed images, reference matching, provenance and caption consistency. The whole-image recipes learned weights using development and calibration data. Face crop classification, face proposal on a full scene, and masking a local edit kept separate evaluation tracks. [Phase B results](./research/image-forensics/historical/phase-b/report.md) · [Benchmark implementation](./research/image-forensics/case_forensics_benchmark/run_benchmark.py)
+
+| Claim | Earlier technique | What we changed in the newer experiment |
+| --- | --- | --- |
+| **Whole image** | W-X used group-balanced worst-case loss. Phase B also tested a fixed semantic blend and Smaug three-crop. | **Quick** tested one Smaug crop, Detectra and CommFor in standardized logistic regression. **Forensic** tested Smaug three-crop, SPAI, Detectra, CommFor, OpenFake and classical features in a logistic regression and random forest blend. |
+| **Face alteration** | Phase B tested SBI, DFD-HR and quality-aware face fusion. | The verified-crop recipe tested GenD, DFD-HR, FSFM, SBI and SigLIP2 together. The full-scene experiment measured face proposals and scene decisions separately. |
+| **Local generative edit** | P4 compared an elevated response inside a suspected patch to the surrounding ring, using DinoLizer and DiffusionPrint. P3 tested multiple scales. | The sliding-window experiment passed overlapping 504-pixel patches through DinoLizer and reassembled their responses on the image grid. It evaluated image-level decisions and pixel masks separately. |
+| **Conventional tampering** | T6 routed among copy-move, TruFor boundary and residual cues. | The new run compared TruFor with other individual checks and a blend using separate tampering scores, copy-move matches and JPEG-grid measurements. Full-cohort and exact matched scores remain visible. |
+
+<details>
+<summary><strong>See how the whole-image recipes combine their inputs</strong></summary>
+
+```mermaid
+flowchart LR
+    A["Decoded image"] --> B["One Smaug crop"]
+    A --> C["Three Smaug crops"]
+    A --> D["Detectra and CommFor"]
+    A --> E["SPAI, OpenFake and classical image features"]
+    B --> Q["Quick learned blend"]
+    D --> Q
+    C --> F["Forensic learned blend"]
+    D --> F
+    E --> F
+    Q --> G["Whole-image screening result"]
+    F --> G
+    H["Separate face crop analysis"] --> I["Face finding"]
+    J["Overlapping edit windows"] --> K["Local response map"]
+```
+
+These are research recipes. The released [workstation coverage](#how-the-workstation-works) describes the checks available in the app. The later historical Approach 5 recreation used a different feature recipe, and the attempted historical CLIP head replay recorded a load error. Its results have their own entry in the experiment log. [Recipe code](./research/image-forensics/case_forensics_benchmark/run_benchmark.py) · [Recreation record](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/historical_custom45_loocv.json)
+
+</details>
+
 ## Benchmark results
 
 The published research evaluates **nine image claims**, with **3,983 distinct evaluated sample IDs** and **50,756 recorded prediction rows** in the case-specific run. One sample can produce several prediction rows. The video study used **72 locked test clips** and the audio study used **144 held-out audio examples** across their respective tasks. The chart below uses only files that could be matched between the two image studies. [Image dataset cards](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/dataset_cards.md) · [Video report](./research/video-forensics/report.md) · [Audio report](./research/audio-forensics/report.md)
@@ -143,6 +215,18 @@ The published research evaluates **nine image claims**, with **3,983 distinct ev
 | Conventional edits · T6 → TruFor | 489 | **81.7%** → 81.1% | 241 → 237 of 324 | 18 → 18 of 165 |
 
 The chart computes percentage-point changes from the unrounded scores. Face screening reduced false alarms most clearly. Whole-image screening and DinoLizer caught more positives, with a rise in false alarms. The DinoLizer result applies to **SAGI-D**. It reached **85.0%** on the combined SAGI-D and MagicBrush holdout, where MagicBrush alone contributed 61 false alarms among 102 controls. Accuracy for a binary flag and accuracy for a drawn region require separate measurements. [Matched comparison CSV](./research/image-forensics/matched_phase_b.csv) · [Phase B report](./research/image-forensics/historical/phase-b/report.md) · [Case-specific findings](./research/image-forensics/ARCHIVE.md)
+
+### Which errors did the averages hide?
+
+![Face ensemble found 48 of 48 swaps, 48 of 73 attribute edits and 24 of 36 reenactments, with 10 of 166 controls falsely flagged. Sliding-window DinoLizer found 169 of 187 SAGI-D edits and 94 of 94 MagicBrush edits, with 9 of 194 and 61 of 102 controls falsely flagged respectively.](./docs/research-figures/image-specialist-slices.png)
+
+| What changed | What we learned |
+| --- | --- |
+| **Face ensemble reduced false alarms** | GenD alone and the ensemble both caught **120 of 157** manipulated crops. Combining scores reduced false alarms from **14 to 10**. A perfect result on the **48 supplied swap crops** leaves open how reliably a full image reveals the relevant face. |
+| **Sliding windows increased recall on SAGI-D** | On the matched SAGI-D cohort it found **39 more edits** than P4. On MagicBrush, high recall coincided with **61 false alarms in 102 controls**. Ground-truth masks and a separate localization metric are needed to evaluate the marked area. |
+| **A more complex tampering recipe can lose ground** | The new TruFor result and the earlier T6 recipe produced the same **18 false alarms** on 165 controls. TruFor detected four fewer tampered images in the matched slice. |
+
+[Raw predictions](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/raw_predictions.csv) · [Slice metrics](./research/image-forensics/reports/case_specific_image_forensics_20261208_234803/slice_metrics.csv)
 
 ### What transferred to a different cohort?
 
@@ -165,6 +249,12 @@ The same frozen Quick recipe caught **297 of 315** positives with **4 of 135** c
 
 </details>
 
+### How much did recipe selection affect the result?
+
+![On the same 16-image set, balanced accuracy was 92.9% for the winner selected on all files, 54.8% when holding one image out during selection, and 43.7% when holding out related batches.](./docs/research-figures/recipe-selection-audit.png)
+
+The custom experiment evaluated **144 views**, **229,218 recipes**, and **272 Qwen calls**. Choosing the winner from this search using all 16 images gave **92.9%** balanced accuracy on those images. Repeating the selection with each image withheld gave **54.8%**. Keeping related batches out together gave **43.7%**. The frozen **76.2%** Quick replay above answers a different question and used calibration from the earlier benchmark. [Experiment report](./research/image-forensics/reports/music_test_expanded_20261208/report.html) · [Replay evidence](./research/image-forensics/reports/music_test_expanded_20261208/README.md)
+
 ### Audio and video operating points
 
 ![AUROC and balanced accuracy for Pella v2 on speech were 94.1% and 91.7%, Fakeprint on music 78.4% and 77.8%, MARS on generated video 86.4% and 61.1%, and DinoLizer on video faces 83.9% and 57.1%.](./docs/research-figures/audio-video-operating-points.png)
@@ -177,6 +267,17 @@ The same frozen Quick recipe caught **297 of 315** positives with **4 of 135** c
 | DinoLizer · manipulated faces in video | 15 | 0.839 | 57.1% | The development-calibrated cutoff detected 1 of 7 altered clips. |
 
 The four rows answer different questions and use different cohorts. Compare the two metrics **within each row** to see how strong ranking can coexist with a cutoff that misses many positives. These are benchmark configurations. See the workstation’s [examination coverage](#how-the-workstation-works) for the release features. [Audio scorecard](./research/audio-forensics/scorecard.csv) · [Video scorecard](./research/video-forensics/scorecard.csv)
+
+### What changed in the audio and video experiments?
+
+| Experiment | Measured effect | What to review |
+| --- | --- | --- |
+| **Audio · dual-model synthetic speech** | Pella v2 alone scored **91.7%** balanced accuracy. The R01 + R03 blend scored **93.8%** on the same 48-recording speech cohort at the evaluated cutoff. | The two operating points had the same **3 false alarms**. The blend caught **24 of 24** positives, up from **23**. Compare its weights and runtime before selecting a deployment profile. |
+| **Video · combine visual and temporal signals** | The A3 fusion rose from **0.519 to 0.741 AUROC** relative to the DFD-HR baseline on 18 whole-synthesis clips. | MARS alone reached **0.864 AUROC** in that cohort. The choice of baseline changes the conclusion. |
+| **Video · track faces across frames** | The tracked A2 recipe fell from **0.561 to 0.367 AUROC** relative to SBI on 14 paired clips. | Review crop quality, coverage, and the four new false alarms before using this tracking approach. |
+| **Video · compare an aligned source clip** | The blind regional method measured **0.227 mean pixel IoU**. The reference-assisted test reported **0.368** over its evaluated subset. | A supplied source changes the evidence available and which clips are eligible. The two means describe their respective tracks. |
+
+[Audio test report and technique ablations](./research/audio-forensics/report.md) · [Video paired comparisons](./research/video-forensics/paired_comparison.csv) · [Video integration notes](./research/video-forensics/integration_recommendation.md)
 
 ## Learn to read a result
 
