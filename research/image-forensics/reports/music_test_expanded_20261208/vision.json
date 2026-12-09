@@ -1,0 +1,2717 @@
+[
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing and plants, and plausible depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 8546849500
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and terrain, and plausible human anatomy and posture \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 13734915500
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures, and plausible human pose with no AI artifacts."
+    },
+    "elapsed_ns": 1680364000
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair strands, and plausible background elements (clothes, door, wall switch) show no AI artifacts or geometric inconsistencies."
+    },
+    "elapsed_ns": 2014848200
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic asphalt texture with no AI artifacts."
+    },
+    "elapsed_ns": 1807949200
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-surface reflections, realistic street lighting, consistent geometry, and authentic shop signage text \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1894797700
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic asphalt texture with no AI artifacts."
+    },
+    "elapsed_ns": 1776260000
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric textures, and plausible hand gestures and toy placement indicate a camera photograph."
+    },
+    "elapsed_ns": 1842960500
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric textures, and plausible hand gestures and object interactions indicate a camera photograph."
+    },
+    "elapsed_ns": 1800132100
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing and foliage, and plausible human pose and perspective \u2014 no AI artifacts or geometric distortions."
+    },
+    "elapsed_ns": 1915214000
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures on clothing and rocks, and accurate depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1751794300
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and background, and plausible geometry of train, buildings, and foliage \u2014 no AI artifacts or distortions."
+    },
+    "elapsed_ns": 1891603800
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic tree bark texture, and plausible human posture and clothing details indicate a camera photograph."
+    },
+    "elapsed_ns": 1761083800
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric texture and tree details, and no unnatural geometry or artifacts."
+    },
+    "elapsed_ns": 1711980800
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent geometry, and realistic fabric folds and reflections suggest a camera photograph."
+    },
+    "elapsed_ns": 1681704200
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent architecture, realistic textures, and human pose without unnatural artifacts suggest a camera photograph."
+    },
+    "elapsed_ns": 1779479100
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing and plants, and plausible depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1136594800
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair flow, and plausible background elements (clothes, door, wall switch) show no AI artifacts or geometric inconsistencies."
+    },
+    "elapsed_ns": 47177387900
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic asphalt texture with no AI artifacts."
+    },
+    "elapsed_ns": 993544600
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet pavement reflections, realistic rain droplets on car surface, consistent street lighting and shadows, and authentic shop signage with correct perspective and text \u2014 all indicate a real photograph."
+    },
+    "elapsed_ns": 1147441300
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the car and water, realistic asphalt texture, and accurate perspective with no geometric distortions or unnatural details."
+    },
+    "elapsed_ns": 1018718500
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent geometry, realistic textures on fabric, toy, and phone, and authentic depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1011074000
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric textures, and plausible hand gestures and object interactions indicate a camera photograph."
+    },
+    "elapsed_ns": 927197100
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing and foliage, and plausible human poses and hand gestures \u2014 no AI artifacts or geometric distortions."
+    },
+    "elapsed_ns": 1005725200
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures on clothing and rocks, and plausible train movement with no AI artifacts."
+    },
+    "elapsed_ns": 827048100
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and background, and plausible geometry of train, buildings, and foliage \u2014 no AI artifacts or distortions."
+    },
+    "elapsed_ns": 1005651000
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic tree bark texture, and plausible human posture and clothing details indicate a camera photograph."
+    },
+    "elapsed_ns": 850456800
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric texture and tree details, and no unnatural geometry or artifacts suggest a camera photograph."
+    },
+    "elapsed_ns": 902472200
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "The glasses reflections show unnatural, distorted color patterns (blue and purple) inconsistent with real-world lighting, and the background fabric has repeating, overly uniform floral patterns with geometrically inconsistent folds \u2014 common AI generation artifacts."
+    },
+    "elapsed_ns": 1139197500
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, consistent architecture, realistic textures, and human pose without unnatural artifacts suggest a camera photograph."
+    },
+    "elapsed_ns": 927342800
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing, plants, and vehicles, and plausible perspective and depth \u2014 no AI artifacts or distortions."
+    },
+    "elapsed_ns": 967396200
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing and terrain, and plausible human anatomy and posture \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 933584600
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures and shadows across all three panels, and no unnatural geometry or surface artifacts."
+    },
+    "elapsed_ns": 897822300
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair flow, and plausible background elements (clothes, door, wall switch) show no AI artifacts or geometric inconsistencies."
+    },
+    "elapsed_ns": 956383300
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic asphalt texture with no AI artifacts."
+    },
+    "elapsed_ns": 879338700
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet reflections on the car and pavement, realistic street lighting, consistent geometry of the vehicle and storefronts, and authentic rain droplets \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1008788100
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic asphalt texture with no AI artifacts."
+    },
+    "elapsed_ns": 879332500
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures on fabric and toy, and plausible hand gestures and facial features \u2014 no AI artifacts or geometric distortions."
+    },
+    "elapsed_ns": 915445900
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on fabric, plush, and skin, and plausible hand gestures and object interactions \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 944613900
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures, and plausible geometry of the sign, fence, and people \u2014 no AI artifacts or distortions."
+    },
+    "elapsed_ns": 954566400
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures and shadows, and plausible depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 889739500
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and background, and plausible geometry of train, buildings, and foliage \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 934044600
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic tree bark texture, and plausible human posture and clothing details indicate a camera photograph."
+    },
+    "elapsed_ns": 886108600
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric folds, and accurate depth of field with background blur \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 875702800
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "The glasses reflect a distorted, unnatural blue and purple glow, inconsistent with real-world lighting. The background fabric pattern and yellow drapes show repetitive, slightly warped geometry and inconsistent texture, common in AI-generated images."
+    },
+    "elapsed_ns": 1115004700
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0.25,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, consistent architecture, realistic textures, and human pose without AI artifacts."
+    },
+    "elapsed_ns": 975481700
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing, plants, and vehicles, and plausible perspective and depth \u2014 no AI artifacts or distortions."
+    },
+    "elapsed_ns": 948406600
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic textures on clothing and terrain, consistent perspective and depth, and no unnatural artifacts or geometry \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 996455800
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures and shadows across all three panels, and no unnatural geometry or artifacts typical of AI generation."
+    },
+    "elapsed_ns": 933414600
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair flow, and plausible background elements (door, clothes) show no AI artifacts or geometric inconsistencies."
+    },
+    "elapsed_ns": 972251400
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows match the sunset, realistic reflections on the car and water, and consistent geometry and textures without AI artifacts."
+    },
+    "elapsed_ns": 893440300
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet road reflections, realistic rain droplets on car surface, consistent lighting from overcast sky, and accurate signage and street details without AI artifacts."
+    },
+    "elapsed_ns": 1147665600
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and reflections on water and car, realistic asphalt texture, consistent perspective, and no visible AI artifacts or geometric distortions."
+    },
+    "elapsed_ns": 1098360100
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures on fabric and toy, and plausible hand and facial features without AI artifacts."
+    },
+    "elapsed_ns": 873649400
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent geometry, realistic fabric textures, and authentic depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 867326800
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent geometry of the sign, fence, and road, and realistic skin and clothing textures indicate a camera photograph."
+    },
+    "elapsed_ns": 989282600
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent perspective, realistic textures on clothing and rocks, and coherent train and landscape geometry indicate a camera photograph."
+    },
+    "elapsed_ns": 945156000
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and depth of field, consistent textures on clothing and background, and realistic perspective with no obvious AI artifacts."
+    },
+    "elapsed_ns": 862982700
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent tree bark texture, realistic shadows, and human posture without unnatural artifacts suggest a camera photograph."
+    },
+    "elapsed_ns": 841115500
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric folds, and accurate depth of field with trees and car in background \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 950217400
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "The lighting and reflections in the glasses are inconsistent with real-world physics \u2014 the reflection shows a distorted, non-physical blue object, and the background fabric has unnatural, repeating patterns and sharp, inconsistent folds. These artifacts are common in AI-generated images."
+    },
+    "elapsed_ns": 1249326300
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0.5,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent architectural details, realistic textures, and human pose without AI artifacts."
+    },
+    "elapsed_ns": 795590400
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing, plants, and vehicles, and plausible geometry of the scene with no AI artifacts."
+    },
+    "elapsed_ns": 886359100
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic textures on clothing and terrain, consistent perspective and depth, and subtle imperfections in the hiking path and backpack straps suggest a camera photograph."
+    },
+    "elapsed_ns": 1005066900
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, and realistic textures in mountains, clothing, and facial features indicate a camera photograph."
+    },
+    "elapsed_ns": 867229300
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent skin texture, realistic hair strands, and accurate geometry in the room and clothing \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 928509000
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting gradient, consistent reflections on the car and water, realistic asphalt texture, and accurate perspective with no AI artifacts."
+    },
+    "elapsed_ns": 922058200
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-reflective pavement, realistic water droplets on car, consistent street lighting and shadows, and authentic shop signage with slight blur and motion \u2014 all indicate a genuine photograph."
+    },
+    "elapsed_ns": 1101971900
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting gradient, consistent reflections on the car and water, realistic asphalt texture, and accurate perspective with no geometric distortions or AI artifacts."
+    },
+    "elapsed_ns": 962707300
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent fabric textures, realistic hand and object details, and plausible depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 889781800
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic fabric textures and folds, consistent perspective and depth, and authentic handheld camera blur and noise \u2014 all indicate a real photograph."
+    },
+    "elapsed_ns": 955416300
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent geometry of the sign, fence, and trees, realistic skin texture and clothing folds \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 956613000
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent perspective, realistic textures on clothing and rocks, and detailed background elements (train, buildings, trees) show no AI artifacts or unnatural geometry."
+    },
+    "elapsed_ns": 1031526100
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and depth of field, consistent textures on clothing and background, and realistic train and building details indicate a camera photograph."
+    },
+    "elapsed_ns": 883900300
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent tree bark texture, realistic clothing folds, and human proportions without artifacts suggest a camera photograph."
+    },
+    "elapsed_ns": 869170800
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic fabric texture, consistent geometry of glasses and clothing, and authentic background depth \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 898353700
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "The reflection in the glasses is distorted and doesn't match the real-world lighting or environment, and the background pattern shows unnatural repetition and inconsistent geometry \u2014 common AI generation artifacts."
+    },
+    "elapsed_ns": 1006667600
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "Lighting, shadows, and architectural details are consistent with a camera photograph \u2014 no unnatural textures, warped geometry, or inconsistent reflections."
+    },
+    "elapsed_ns": 918286600
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural shadows, consistent perspective, realistic texture on clothing and plants, and accurate depth of field \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 900999900
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Naturalistic lighting, consistent geometry, and realistic textures of clothing, backpack, and terrain suggest a camera photograph."
+    },
+    "elapsed_ns": 884548300
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows consistent across all three frames, realistic mountain textures, plausible human posture and clothing folds, and no visible AI artifacts or geometric anomalies."
+    },
+    "elapsed_ns": 989198900
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent skin texture and fabric details, realistic hair flow and background geometry \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 898868200
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting gradients, consistent reflections on the car and water, realistic asphalt texture, and accurate perspective with no visible AI artifacts or distortions."
+    },
+    "elapsed_ns": 965273900
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural rainwater droplets on the car\u2019s surface and wet pavement reflections, realistic street lighting, consistent geometry of the BMW with no warping, and authentic shop signage details suggest a genuine photograph."
+    },
+    "elapsed_ns": 1110859400
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the water and car, realistic asphalt texture, and accurate geometry of the BMW M4 \u2014 all indicate a real photograph."
+    },
+    "elapsed_ns": 1106002300
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent texture on fabric and toy, realistic hand and facial details, and proper perspective \u2014 no AI artifacts or unnatural geometry."
+    },
+    "elapsed_ns": 913621900
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic fabric textures and wrinkles, consistent perspective and depth, and authentic handheld camera blur and noise \u2014 all indicate a real photograph."
+    },
+    "elapsed_ns": 1014566500
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent geometry of the sign, fence, and trees, realistic skin texture and clothing folds \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 999111400
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent perspective, realistic textures on clothing and rocks, and detailed background elements (train, buildings, trees) without AI artifacts."
+    },
+    "elapsed_ns": 992932200
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and depth of field, consistent textures on clothing and background, no visible AI artifacts or geometric anomalies."
+    },
+    "elapsed_ns": 868304600
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, realistic tree bark texture, consistent perspective, and no obvious AI artifacts or geometric anomalies."
+    },
+    "elapsed_ns": 850799200
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural outdoor lighting, consistent depth of field, realistic fabric texture and facial features without AI artifacts."
+    },
+    "elapsed_ns": 834828300
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic depth of field, consistent fabric folds and reflections in glasses, and no geometric or texture anomalies suggest a genuine photograph."
+    },
+    "elapsed_ns": 992542800
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 1,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "The lighting, shadows, and architectural details are consistent with a camera photograph. The textures of the stone, wood, and train are realistic, and the perspective is coherent without AI artifacts."
+    },
+    "elapsed_ns": 1105805000
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural shadows, realistic texture on clothing, consistent perspective, and detailed environmental elements like plants, cars, and building windows indicate a camera photograph rather than AI generation."
+    },
+    "elapsed_ns": 1079719500
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Naturalistic lighting and shadows, consistent texture on clothing and terrain, realistic depth of field and human pose \u2014 all indicate a photograph."
+    },
+    "elapsed_ns": 974696800
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and terrain, and plausible human pose \u2014 no AI artifacts or geometry inconsistencies."
+    },
+    "elapsed_ns": 1158156100
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural skin texture, consistent lighting, and realistic depth of field with subtle background details (clothes on hanger, wall outlets) suggest a real photograph."
+    },
+    "elapsed_ns": 1132178200
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the car and water, realistic asphalt texture, and accurate geometry \u2014 no AI artifacts or unnatural transitions."
+    },
+    "elapsed_ns": 1096023800
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural raindrops on the car\u2019s glossy surface, realistic wet pavement reflections, and consistent street lighting and shadows with plausible depth from shop signs to vehicle \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 1134737000
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the water and car, realistic asphalt texture, and accurate geometry of the BMW M4 \u2014 all indicate a photograph, not AI-generated."
+    },
+    "elapsed_ns": 1166965800
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures on fabric, skin, and toy, consistent depth of field, and accurate geometry of the child\u2019s hands, face, and objects \u2014 none show typical AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 1209882400
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures on fabric, consistent perspective, and no visible AI artifacts or unnatural geometry."
+    },
+    "elapsed_ns": 970894800
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting and shadows, consistent geometry of the sign, fence, and trees, realistic skin texture and clothing folds \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 996403600
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic texture of foliage, rocks, and clothing, and plausible train geometry with no unnatural artifacts or warped perspectives \u2014 all indicate a real photograph."
+    },
+    "elapsed_ns": 1138436800
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural depth of field, consistent lighting and shadows, realistic textures on clothing and background, and plausible perspective \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 1030926200
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural outdoor lighting with consistent shadows, realistic tree bark texture, and accurate human anatomy and clothing folds without AI artifacts."
+    },
+    "elapsed_ns": 968657500
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural outdoor lighting, consistent shadows, realistic fabric texture and folds, and authentic tree/vehicle details \u2014 no AI artifacts or geometry inconsistencies."
+    },
+    "elapsed_ns": 1033616800
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic lens reflections in glasses, consistent fabric folds, and no obvious AI artifacts or geometry distortions."
+    },
+    "elapsed_ns": 926263800
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "The lighting, shadows, and architectural details are consistent with a camera photograph. The textures of the stone, wood, and train are realistic, and the composition, perspective, and human posture appear natural without AI artifacts."
+    },
+    "elapsed_ns": 1233313900
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural sunlight, realistic shadows, consistent vehicle and building geometry, and subtle motion blur on the woman's hand and background \u2014 all indicate a photograph, not AI generation."
+    },
+    "elapsed_ns": 1084897800
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Naturalistic lighting and depth of field; consistent textures on clothing, backpack, and terrain; realistic perspective and shadows with no perceptible AI artifacts."
+    },
+    "elapsed_ns": 1022384700
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and terrain, and plausible human pose \u2014 no AI artifacts or odd geometry."
+    },
+    "elapsed_ns": 1015115800
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting and consistent skin texture without AI artifacts; realistic depth and shadows under hair and clothing, with no geometric distortions or unnatural textures."
+    },
+    "elapsed_ns": 1028479400
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the car and water, realistic asphalt texture, and accurate perspective with no AI artifacts or geometric anomalies."
+    },
+    "elapsed_ns": 980014800
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural raindrops on the car\u2019s glossy surface, realistic wet pavement reflections, and consistent street lighting and shadows with plausible depth-of-field \u2014 none of which are typical AI-generated artifacts."
+    },
+    "elapsed_ns": 1112648200
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent reflections on the water and car, realistic asphalt texture, and accurate geometry of the BMW M4 \u2014 all indicate a photograph, not AI-generated."
+    },
+    "elapsed_ns": 1146082300
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, realistic textures on fabric, plush, and toy, consistent perspective and depth, and non-ideal but plausible motion blur and finger details \u2014 all suggest a real camera photograph."
+    },
+    "elapsed_ns": 1143898800
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting and depth of field consistent with a camera photo; fabric textures, skin details, and toy reflections are realistic with no AI-style smearing or distortion."
+    },
+    "elapsed_ns": 1091767300
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural nighttime lighting, consistent shadows, realistic hand motion, and plausible background elements including a fence, road, and sign with clear text \u2014 none show AI artifacts."
+    },
+    "elapsed_ns": 1089156000
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures on clothing, stone, and foliage, consistent perspective and depth, and accurate train and building details with no AI-style distortions or anomalies."
+    },
+    "elapsed_ns": 1122962800
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural depth of field, consistent lighting with sunlit hills and train, realistic fabric folds and textures, and plausible geometry of buildings and trees\u2014no AI artifacts."
+    },
+    "elapsed_ns": 1022374000
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural outdoor lighting with consistent shadows, realistic tree bark texture, and authentic human pose and clothing details\u2014no AI artifacts or odd geometry."
+    },
+    "elapsed_ns": 1004667900
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural outdoor lighting with consistent shadows, realistic fabric folds, and accurate perspective and geometry \u2014 no AI artifacts or unnatural textures."
+    },
+    "elapsed_ns": 977043600
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic lens reflections in glasses, consistent fabric folds, and accurate geometry of background drapes suggest a real photograph."
+    },
+    "elapsed_ns": 945873200
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 1.6,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "The lighting, shadows, and architectural details are consistent with a camera photograph \u2014 including natural sunlight on the stone facade, realistic reflections on glass, and human-scale geometry in the train car and building."
+    },
+    "elapsed_ns": 1179199100
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural sunlight, realistic shadows, consistent vehicle details, and organic plant textures show no AI artifacts."
+    },
+    "elapsed_ns": 846693600
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Naturalistic lighting and shadowing, realistic mountain textures, consistent perspective and depth of field, and believable human anatomy and gear \u2014 all indicate a photograph."
+    },
+    "elapsed_ns": 1026869900
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, consistent shadows, realistic texture of clothing and terrain, and human posture and depth perception are consistent with a camera photograph."
+    },
+    "elapsed_ns": 1048581200
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting and depth of field; consistent skin texture, fabric patterns, and background geometry without AI artifacts."
+    },
+    "elapsed_ns": 935834300
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting and reflections on the car's glossy surface, realistic asphalt texture, consistent perspective, and plausible background scenery all indicate a genuine photograph rather than AI generation."
+    },
+    "elapsed_ns": 1066666400
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural raindrops on the car\u2019s glossy surface, realistic wet pavement reflections, and consistent lighting from a real overcast sky. The signage and storefronts show plausible, non-symmetrical, weathered details with no AI artifacts. Geometry of the BMW and its surroundings aligns with real-world proportions."
+    },
+    "elapsed_ns": 1416443000
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, consistent reflections on the water and car, realistic asphalt texture, and accurate geometry \u2014 no AI artifacts or unnatural transitions."
+    },
+    "elapsed_ns": 987477900
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, realistic textures on fabric, bedding, and toy, consistent geometry, and authentic depth of field \u2014 no AI-generated artifacts or inconsistencies."
+    },
+    "elapsed_ns": 1074826400
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, realistic textures on fabric, skin, and plush toy, consistent geometry of the bed, phone, and headboard, and fine details like button holes, fabric weave, and doll eyes show photographic fidelity."
+    },
+    "elapsed_ns": 1311813500
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural nighttime lighting, realistic shadows, consistent geometry of the sign, fence, and road, and no visible AI artifacts or distortion."
+    },
+    "elapsed_ns": 1055009800
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, realistic textures on clothing, stone, and foliage, and consistent perspective with no AI artifacts or warped geometry."
+    },
+    "elapsed_ns": 944604700
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural depth of field, consistent lighting on the subject and background, realistic textures and geometry (train, buildings, foliage), no unnatural patterns or artifacts."
+    },
+    "elapsed_ns": 1078309100
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural outdoor lighting with consistent shadows, realistic tree bark texture, and authentic human pose and clothing details\u2014no AI artifacts or distorted geometry."
+    },
+    "elapsed_ns": 929691100
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural outdoor lighting with consistent shadows, realistic fabric texture and folds, accurate perspective, and plausible background elements \u2014 no AI artifacts."
+    },
+    "elapsed_ns": 906483600
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, realistic depth of field, and consistent fabric/texture details indicate a camera photograph."
+    },
+    "elapsed_ns": 826770800
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 2,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Consistent lighting, realistic shadows, accurate perspective and geometry, and natural textures across all three photos suggest camera capture rather than AI generation."
+    },
+    "elapsed_ns": 985841100
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures, and no obvious AI artifacts or inconsistencies in composition or detail."
+    },
+    "elapsed_ns": 807496600
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures, consistent perspective, and no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 843385700
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Consistent lighting, natural depth of field, and realistic textures across all three panels with no detectable AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 844504400
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No detectable AI artifacts or inconsistencies; natural lighting, consistent skin texture, realistic hair movement, and plausible indoor setting with no unnatural edges or patterns."
+    },
+    "elapsed_ns": 949338500
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on car and water, consistent textures, and no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 829269200
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-surface reflections, realistic street clutter, consistent lighting and shadows, and authentic license plate formatting with no AI artifacts or unnatural textures."
+    },
+    "elapsed_ns": 941322400
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on water and car, consistent textures, no obvious AI artifacts or anomalies."
+    },
+    "elapsed_ns": 825981700
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, and no obvious AI artifacts or inconsistencies in pose, clothing, or background."
+    },
+    "elapsed_ns": 798936100
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures, consistent depth of field, and no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 823603200
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural motion blur, realistic lighting, consistent perspective, and authentic street signage with no detectable AI artifacts or synthetic anomalies."
+    },
+    "elapsed_ns": 875368900
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures, and no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 748383300
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, depth of field, and background details (train, foliage, buildings) are consistent with a real photograph; no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 944093500
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric folds, and no obvious AI artifacts or inconsistencies in the scene."
+    },
+    "elapsed_ns": 806567100
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, and no obvious AI artifacts or inconsistencies in facial features, clothing, or background."
+    },
+    "elapsed_ns": 806891700
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "Unnatural skin smoothness, overly saturated background colors, and lens reflection artifacts inconsistent with real-world lighting."
+    },
+    "elapsed_ns": 787232700
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "skeptical",
+    "temperature": 0,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.98,
+      "reason": "Consistent lighting, natural textures, and realistic perspective across all three photos; no obvious AI artifacts or synthetic anomalies."
+    },
+    "elapsed_ns": 808809500
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, and realistic depth of field with no obvious AI artifacts or anomalies."
+    },
+    "elapsed_ns": 755378400
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, realistic depth of field, and no obvious AI artifacts or inconsistencies in clothing, backpack, or terrain."
+    },
+    "elapsed_ns": 893667400
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Consistent lighting, natural depth of field, and realistic textures across all three panels show no signs of AI generation artifacts or synthetic manipulation."
+    },
+    "elapsed_ns": 867136800
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No detectable AI-generation artifacts or inconsistencies; natural skin texture, lighting, and background details align with a real photo."
+    },
+    "elapsed_ns": 838107700
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No obvious AI artifacts or inconsistencies; lighting, reflections, and textures align with a natural photograph."
+    },
+    "elapsed_ns": 731895500
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet reflections, consistent street lighting, realistic raindrops, and authentic Indian signage (including non-English script) without AI artifacts or synthetic textures."
+    },
+    "elapsed_ns": 924388300
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures, and consistent perspective with no obvious AI artifacts or anomalies."
+    },
+    "elapsed_ns": 735583100
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No obvious AI-generated artifacts, consistent lighting, natural textures, and plausible child behavior \u2014 no synthetic anomalies."
+    },
+    "elapsed_ns": 754986300
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No obvious AI-generated artifacts; natural lighting, consistent textures, and plausible child behavior without surreal or unnatural elements."
+    },
+    "elapsed_ns": 765846200
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural motion blur, consistent lighting, realistic textures, and authentic sign typography with no synthetic artifacts or unnatural patterns."
+    },
+    "elapsed_ns": 785935500
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures, and no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 722482200
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, depth-of-field blur, and consistent perspective with no obvious AI artifacts or anomalies."
+    },
+    "elapsed_ns": 754999300
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures, and no detectable AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 698152000
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, and realistic depth of field with no obvious AI artifacts or anomalies."
+    },
+    "elapsed_ns": 718648700
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "Unnatural skin smoothness, inconsistent lens reflections, and overly saturated background patterns suggest AI-generated imagery."
+    },
+    "elapsed_ns": 745248200
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "skeptical",
+    "temperature": 0.7,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.98,
+      "reason": "Consistent lighting, perspective, and natural textures across all three photos; no obvious AI artifacts or synthetic anomalies."
+    },
+    "elapsed_ns": 779532300
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures, no obvious AI artifacts or surreal inconsistencies."
+    },
+    "elapsed_ns": 689996900
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, texture detail, and background depth are consistent with a real photograph \u2014 no obvious AI artifacts or inconsistencies."
+    },
+    "elapsed_ns": 868358000
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Consistent lighting, natural perspective, and realistic textures with no obvious AI artifacts or editing anomalies."
+    },
+    "elapsed_ns": 764094700
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No detectable AI synthesis artifacts, consistent lighting, natural skin texture, and plausible camera metadata (10:37 PM) with no compression or edit-induced inconsistencies."
+    },
+    "elapsed_ns": 1000061500
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic texture details, and consistent perspective without obvious AI artifacts or distortions."
+    },
+    "elapsed_ns": 786557300
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-reflective surface, consistent street lighting, realistic vehicle reflections, and authentic Indian license plate (MH 02 EF 4928) with no obvious synthetic artifacts or inconsistent textures."
+    },
+    "elapsed_ns": 1112191200
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic shadows, authentic pavement texture, and consistent reflections on water and car surface without AI artifacts."
+    },
+    "elapsed_ns": 803882500
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures (fabric, skin, toy), and plausible child pose with no obvious AI artifacts or mismatched elements."
+    },
+    "elapsed_ns": 1105559900
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic fabric textures, consistent depth of field, and no obvious AI artifacts or surreal inconsistencies."
+    },
+    "elapsed_ns": 912035900
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural motion blur, inconsistent lighting, and realistic textures align with a handheld nighttime photo, lacking synthetic artifacts or AI-generated anomalies."
+    },
+    "elapsed_ns": 899445500
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, no obvious AI artifacts or inconsistencies in textures, depth, or structure."
+    },
+    "elapsed_ns": 869283100
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, shallow depth of field, and consistent background elements (train, foliage, buildings) show no AI-generated artifacts or anomalies."
+    },
+    "elapsed_ns": 999639300
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent texture, no obvious AI artifacts or unnatural transitions \u2014 typical of a candid outdoor photo."
+    },
+    "elapsed_ns": 940036000
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric texture, and organic background elements show no signs of AI generation or manipulation."
+    },
+    "elapsed_ns": 977523100
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "Overly saturated colors and uniform, repeating background pattern suggest generative or AI synthesis; human facial features and clothing appear rendered rather than captured."
+    },
+    "elapsed_ns": 1081717600
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "skeptical",
+    "temperature": 1.3,
+    "seed": 42,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "No obvious AI-generated artifacts or inconsistencies; natural lighting, textures, and perspective align with real photos."
+    },
+    "elapsed_ns": 912429000
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.02,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing, plants, and vehicles, and accurate perspective and proportions suggest a camera photograph."
+    },
+    "elapsed_ns": 1139053400
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and terrain, and proper perspective \u2014 none of which suggest AI generation."
+    },
+    "elapsed_ns": 1122862800
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Consistent natural lighting, realistic depth of field, and plausible mountain terrain with no unnatural textures or geometry."
+    },
+    "elapsed_ns": 922975200
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair and fabric folds, and plausible depth of field \u2014 no AI artifacts or unnatural geometry."
+    },
+    "elapsed_ns": 1126186600
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic texture of asphalt and foliage indicate a camera photograph."
+    },
+    "elapsed_ns": 1115051300
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-surface reflections, realistic street lighting, consistent geometry, and authentic shop signage text \u2014 none of which show AI artifacts."
+    },
+    "elapsed_ns": 1145264500
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic pavement texture indicate a camera photograph."
+    },
+    "elapsed_ns": 1144682700
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic textures, consistent perspective, and detailed gear and terrain show photographic authenticity."
+    },
+    "elapsed_ns": 954299000
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 0.1,
+    "seed": 42,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures, and human pose variations without AI artifacts."
+    },
+    "elapsed_ns": 716876100
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "Natural lighting, consistent fabric textures, realistic depth of field, and plausible hand/posture details \u2014 no AI artifacts or unnatural geometry."
+    },
+    "elapsed_ns": 955486800
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic fabric textures and reflections on the phone, and normal human proportions with no AI artifacts."
+    },
+    "elapsed_ns": 909034100
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "Natural lighting, consistent geometry, and realistic surface textures indicate a camera photograph."
+    },
+    "elapsed_ns": 874108000
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures on clothing and rocks, and plausible train tracks and buildings with no AI artifacts."
+    },
+    "elapsed_ns": 949052000
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent depth of field, realistic textures on clothing and background, and accurate perspective \u2014 none of which suggest AI generation."
+    },
+    "elapsed_ns": 984418600
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic tree bark texture, and plausible human posture and clothing details indicate a camera photograph."
+    },
+    "elapsed_ns": 913040300
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric texture and depth of field, and plausible human features without artifacts or distortions."
+    },
+    "elapsed_ns": 953419900
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "ai",
+      "ai_score": 0.85,
+      "reason": "The glasses reflections show inconsistent, distorted, and unnatural color artifacts (blue/indigo) not matching the environment, and the fabric folds and background pattern appear overly smooth and repetitive \u2014 common AI generation artifacts."
+    },
+    "elapsed_ns": 1185561500
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 0.7,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures, and accurate architectural details suggest a camera photograph rather than AI-generated imagery."
+    },
+    "elapsed_ns": 960385400
+  },
+  {
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on clothing, plants, and vehicles, and proper perspective and geometry with no AI artifacts."
+    },
+    "elapsed_ns": 965350200
+  },
+  {
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent textures on clothing and terrain, realistic depth of field, and coherent human anatomy indicate a camera photograph."
+    },
+    "elapsed_ns": 915374100
+  },
+  {
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "Natural lighting, consistent perspective, and realistic textures across the three panels show photographic evidence rather than AI artifacts. No unnatural geometry or surface inconsistencies are visible."
+    },
+    "elapsed_ns": 987879200
+  },
+  {
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent skin texture, realistic hair and fabric folds, and authentic background elements (door, clothes, wall switches) indicate a camera photograph."
+    },
+    "elapsed_ns": 1054547400
+  },
+  {
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, realistic reflections on the car and water, consistent geometry, and authentic road texture with visible imperfections \u2014 all indicate a camera photograph."
+    },
+    "elapsed_ns": 1037447300
+  },
+  {
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural wet-surface reflections and realistic street clutter with consistent lighting, geometry, and vehicle details (including license plate, grilles, and shop signs) align with a camera photograph."
+    },
+    "elapsed_ns": 1125206800
+  },
+  {
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.05,
+      "reason": "Natural lighting, consistent shadows, realistic reflections on the car and water, and precise geometry with no artifacts or unnatural textures \u2014 all indicate a genuine photograph."
+    },
+    "elapsed_ns": 1031314600
+  },
+  {
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.05,
+      "reason": "Natural lighting, consistent fabric textures, realistic child\u2019s hand gestures, and plausible phone screen reflection\u2014no AI artifacts or warped geometry."
+    },
+    "elapsed_ns": 987333900
+  },
+  {
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.05,
+      "reason": "Natural lighting, consistent fabric textures, realistic depth of field, and authentic hand positions suggest a photograph, not AI-generated."
+    },
+    "elapsed_ns": 922562200
+  },
+  {
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent perspective, realistic textures, and plausible human poses without AI artifacts."
+    },
+    "elapsed_ns": 840251400
+  },
+  {
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic textures on rocks, clothing, and foliage, with no obvious AI artifacts or geometric distortions."
+    },
+    "elapsed_ns": 960854900
+  },
+  {
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.05,
+      "reason": "Natural lighting, consistent shadows, realistic depth of field, and accurate geometry of clothing, trees, and train \u2014 no AI artifacts or unnatural patterns."
+    },
+    "elapsed_ns": 1007732600
+  },
+  {
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic tree bark texture, and plausible human posture and clothing details indicate a real photograph."
+    },
+    "elapsed_ns": 921820400
+  },
+  {
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent shadows, realistic fabric texture and depth of field, and no perceptible AI artifacts."
+    },
+    "elapsed_ns": 865924300
+  },
+  {
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.0,
+      "reason": "Natural lighting, consistent geometry, realistic fabric folds, and authentic reflections in glasses \u2014 no telltale AI artifacts."
+    },
+    "elapsed_ns": 964523900
+  },
+  {
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "prompt": "visual",
+    "temperature": 1.3,
+    "seed": 7,
+    "maximum_side": 480,
+    "answer": {
+      "assessment": "real",
+      "ai_score": 0.03,
+      "reason": "Natural lighting, consistent shadows, realistic textures (wood, stone, train), and human pose detail indicate a camera photograph."
+    },
+    "elapsed_ns": 973313800
+  }
+]

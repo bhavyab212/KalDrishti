@@ -1,0 +1,670 @@
+[
+  {
+    "case_id": "W",
+    "title": "Whole-image generation",
+    "exact_claim": "Was the whole image generated synthetically (text-to-image, diffusion, autoregressive, flow-matching, or GAN) rather than captured by a camera or human-created?",
+    "subtypes": [
+      "text_to_image",
+      "synthetic_portrait",
+      "photorealistic_scene",
+      "ai_illustration"
+    ],
+    "slice_axes": [
+      "generator_family",
+      "generator_version",
+      "scene_category",
+      "human_vs_nonhuman",
+      "capture_or_publication_channel"
+    ],
+    "appropriate_labels": {
+      "1": "known_whole_image_synthetic",
+      "0": "known_authentic_camera_or_human_art",
+      "unknown": "uncertain_origin_excluded_from_binary_denom",
+      "not_applicable": "partial_edit_or_mixed_collage_tested_as_hard_control"
+    },
+    "positive_controls": [
+      "AI Detector Arena v0.1 (17 modern generators: Flux, SD 3.5, Qwen 2512, Seedream v3/v4, GPT Image 1.5, Gemini 3 Pro, Grok Aurora, Ideogram v3, etc.)",
+      "Tiny-GenImage / GenImage external unseen generators",
+      "DeepFakeFace full face synthesis"
+    ],
+    "negative_controls": [
+      "Unsplash authentic camera photos across 6 categories (including real human art/paintings)",
+      "KalDrishti camera originals",
+      "Pristine COCO / IMD2020 originals"
+    ],
+    "hard_controls": [
+      "Camera photos with local AI inpainting (SAGI-D) \u2014 must NOT be conflated with whole-image generation",
+      "Camera photos with conventional splices (IMD2020)",
+      "Camera photos with filters, sharpening, JPEG recompression, resizing, screenshots, AI upscaling"
+    ],
+    "datasets": [
+      "whole_image_screening (AI Detector Arena v0.1, n=2031)",
+      "tiny_genimage (external unseen generators)",
+      "custom_dataset (n=45 historical anchor)",
+      "music_test_expanded_20261208 (n=16x9 views)"
+    ],
+    "required_inputs": [
+      "image_bytes",
+      "oriented_rgb"
+    ],
+    "eligible_models": [
+      "smaug_ai",
+      "smaug_ai_fast",
+      "haywoodsloan_swinv2",
+      "detectra_v1",
+      "image_aigi_commfor",
+      "image_aigi",
+      "fsd_v1.2.0",
+      "gapl",
+      "openfake_swinv2",
+      "metaproof_onnx",
+      "spai",
+      "organika_sdxl",
+      "umm_maybe_ai",
+      "yaya_ai_source",
+      "qwen3_vl_4b",
+      "approach5_classic",
+      "approach5_clip_l14"
+    ],
+    "techniques": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W-X",
+      "Quick_W4",
+      "Forensic_W"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "accuracy",
+      "recall",
+      "specificity",
+      "precision",
+      "f1",
+      "roc_auc",
+      "pr_auc",
+      "tpr_at_fpr_1pct",
+      "tpr_at_fpr_5pct",
+      "brier_score",
+      "ece",
+      "coverage",
+      "latency_ms",
+      "peak_vram_mib"
+    ]
+  },
+  {
+    "case_id": "F",
+    "title": "Face manipulation",
+    "exact_claim": "Was an existing face swapped, reenacted, attribute-edited, inpainted, or synthetically generated in a still image?",
+    "subtypes": [
+      "identity_swap",
+      "expression_reenactment",
+      "attribute_editing",
+      "face_inpainting",
+      "face_synthesis"
+    ],
+    "slice_axes": [
+      "manipulation_subtype",
+      "video_derived_vs_native_still",
+      "single_vs_multi_face",
+      "face_resolution",
+      "pose_occlusion_lighting_compression"
+    ],
+    "appropriate_labels": {
+      "1": "known_manipulated_or_synthetic_face",
+      "0": "known_unaltered_real_face",
+      "unknown": "uncertain_face_history",
+      "not_applicable": "no_face_present_abstention"
+    },
+    "positive_controls": [
+      "FaceForensics++ C23 stills (Deepfakes, FaceSwap, Face2Face, NeuralTextures \u2014 video-derived slice)",
+      "DeepFakeFace (SD attribute editing + SD text2img face synthesis)",
+      "DeepFakeFaceSwap (in-the-wild swaps)",
+      "Full-scene multi-person images with one manipulated face"
+    ],
+    "negative_controls": [
+      "IMDB-WIKI unaltered portraits",
+      "FF++ C23 pristine video stills (video-derived slice)",
+      "Full-scene multi-person camera photos"
+    ],
+    "hard_controls": [
+      "Unaltered real face on a replaced/AI-inpainted background (cross-reactivity check)",
+      "Makeup, beauty/smoothing filters, face restoration, eyewear, profile, low-res, heavy JPEG",
+      "Synthetic full-scene portrait (positive for W and face_synthesis, negative for narrower identity-swap claim)"
+    ],
+    "datasets": [
+      "face_manipulation (n=1288 pre-cropped stills)",
+      "fullscene_faces (multi-face, proposal-to-decision, unaltered-face-on-replaced-bg)"
+    ],
+    "required_inputs": [
+      "oriented_rgb",
+      "face_detector_proposals"
+    ],
+    "eligible_models": [
+      "dfd_hr",
+      "fsfm_3c",
+      "sbi_detector",
+      "efficientnet_ffpp",
+      "xception_ffpp",
+      "mesonet4",
+      "effort_clip",
+      "dima_deepfake_face",
+      "prithiv_dfd_v2",
+      "prithiv_siglip2",
+      "ramadhan_xception"
+    ],
+    "techniques": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F-X"
+    ],
+    "metrics": [
+      "face_proposal_recall",
+      "crop_eligibility_rate",
+      "face_level_balanced_accuracy",
+      "face_level_roc_auc",
+      "image_level_balanced_accuracy",
+      "end_to_end_balanced_accuracy",
+      "verified_crop_balanced_accuracy",
+      "specificity",
+      "false_alerts_per_image"
+    ]
+  },
+  {
+    "case_id": "P",
+    "title": "Partial AI edits",
+    "exact_claim": "Was a local region of an otherwise real image edited, inserted, removed, or replaced using generative AI, and where is the edited region?",
+    "subtypes": [
+      "ai_inpainting",
+      "object_insertion",
+      "object_removal",
+      "object_replacement",
+      "text_region_edit",
+      "body_or_clothing_edit",
+      "local_face_edit"
+    ],
+    "slice_axes": [
+      "edit_operation",
+      "generator_method",
+      "edit_area_bucket_lt1pct_1to5pct_gt5pct",
+      "mask_semantics_intended_vs_actual_diff"
+    ],
+    "appropriate_labels": {
+      "1": "known_partial_ai_edit_with_mask_semantics",
+      "0": "known_pristine_or_non_ai_control",
+      "unknown": "mechanism_unknown_localized_edit",
+      "not_applicable": "whole_image_synthetic_tested_as_hard_control"
+    },
+    "positive_controls": [
+      "SAGI-D COCO paired AI inpainting (n=500 positive, LaMa/SD2/SD1.5/RealisticVision/DreamShaper, tiny <1% to >5%)",
+      "MagicBrush curated test/dev subset (object insertion, removal, replacement, text/body/clothing edits + masks)"
+    ],
+    "negative_controls": [
+      "SAGI-D COCO pristine originals (n=500)",
+      "Benign recompressed / resized / color-adjusted originals"
+    ],
+    "hard_controls": [
+      "Conventionally edited photos (IMD2020) \u2014 localized anomaly without generative AI",
+      "Fully generated whole images (Arena)",
+      "Authentic bokeh, foliage, hair, high-texture scenes"
+    ],
+    "datasets": [
+      "partial_ai_edit (SAGI-D, n=1000, masks + 500 source_originals)",
+      "magicbrush_edits (curated operation-typed external set with source originals & masks)"
+    ],
+    "required_inputs": [
+      "oriented_rgb",
+      "optional_ground_truth_mask_eval_only"
+    ],
+    "eligible_models": [
+      "dinolizer",
+      "dinolizer_sliding",
+      "maskclip_opensdi",
+      "trufor_ph3",
+      "diffusionprint_trufor",
+      "iid_net",
+      "pscc_net",
+      "relayformer",
+      "mvss_net"
+    ],
+    "techniques": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P-X"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "roc_auc",
+      "pr_auc",
+      "macro_pos_iou",
+      "macro_pos_dice_f1",
+      "pixel_ap",
+      "tiny_edit_lt1pct_recall_and_iou",
+      "pristine_false_flagged_area",
+      "pristine_any_flagged_frac"
+    ]
+  },
+  {
+    "case_id": "B",
+    "title": "Background replacement and editing",
+    "exact_claim": "Was the background behind a preserved foreground subject replaced, AI-inpainted, conventionally composited, cleaned up, relighted, or outpainted?",
+    "subtypes": [
+      "conventional_cutout_composite_bg",
+      "ai_inpainted_bg",
+      "full_ai_bg_replacement",
+      "bg_cleanup_removal",
+      "bg_relighting",
+      "bg_outpainting"
+    ],
+    "slice_axes": [
+      "bg_edit_subtype",
+      "subject_type_person_product_nonhuman",
+      "boundary_difficulty_hair_glass_shadow_blur"
+    ],
+    "appropriate_labels": {
+      "1": "known_background_edited_or_replaced",
+      "0": "known_authentic_background_and_foreground",
+      "unknown": "uncertain_background_provenance",
+      "not_applicable": "no_clear_fg_bg_partition"
+    },
+    "positive_controls": [
+      "MagicBrush background replacement / background edit pairs with masks",
+      "Controlled background benchmark: cutout-and-composite behind people/products/objects, AI-inpainted backgrounds, relighted/cleaned backgrounds with exact foreground/background/boundary masks"
+    ],
+    "negative_controls": [
+      "Matched original foreground/background camera captures",
+      "Authentic shallow depth-of-field / portrait-mode blur / natural exposure changes"
+    ],
+    "hard_controls": [
+      "Authentic portrait-mode optical/computational bokeh with clean foreground",
+      "Hair, glass, reflections, motion blur boundaries",
+      "Unaltered face on a replaced background (also tested in F cross-check)"
+    ],
+    "datasets": [
+      "background_edits (MagicBrush bg subset + controlled multi-subject bg suite with exact fg/bg/boundary masks)"
+    ],
+    "required_inputs": [
+      "oriented_rgb",
+      "model_proposed_fg_mask_blind",
+      "oracle_gt_fg_mask_separate_track",
+      "optional_reference"
+    ],
+    "eligible_models": [
+      "dinolizer",
+      "dinolizer_sliding",
+      "trufor_ph3",
+      "mvss_net",
+      "relayformer",
+      "diffusionprint_trufor",
+      "smaug_ai",
+      "haywoodsloan_swinv2",
+      "fg_seg_deeplabv3",
+      "reference_compare"
+    ],
+    "techniques": [
+      "B1_full_frame",
+      "B2_bg_pooling_proposed",
+      "B3_boundary_band_proposed",
+      "B4_fg_vs_bg_contrast",
+      "B5_oracle_gt_mask",
+      "B6_reference_compare"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "roc_auc",
+      "bg_area_iou",
+      "bg_area_coverage",
+      "preserved_fg_false_positive_area",
+      "boundary_band_f1_iou"
+    ]
+  },
+  {
+    "case_id": "T",
+    "title": "Conventional tampering",
+    "exact_claim": "Was the image manipulated via non-generative tampering (copy-move/cloning, cross-image splicing, object removal/concealment, pasted text, collages, or composites)?",
+    "subtypes": [
+      "copy_move_cloning",
+      "cross_image_splicing",
+      "conventional_removal",
+      "pasted_text_or_collage"
+    ],
+    "slice_axes": [
+      "tampering_subtype",
+      "post_insertion_transform_scale_rotate_recolor_feather_jpeg",
+      "source_vs_dest_copymove",
+      "training_overlap_status"
+    ],
+    "appropriate_labels": {
+      "1": "known_conventional_tampering_with_mask",
+      "0": "known_authentic_or_benign_processed",
+      "unknown": "unknown_tampering_history",
+      "not_applicable": "pure_whole_image_ai"
+    },
+    "positive_controls": [
+      "IMD2020 (n=819 tampered + masks, overlap-flagged for TruFor)",
+      "CoMoFoD copy-move (base + translation/rotation/scale/color/JPEG/noise, source vs dest where labeled)",
+      "Controlled splicing & pasted-text composites with exact donor/recipient masks"
+    ],
+    "negative_controls": [
+      "IMD2020 authentic originals (n=414)",
+      "CoMoFoD authentic originals"
+    ],
+    "hard_controls": [
+      "Repeated natural structures: windows, foliage, tiled floors, brickwork, text patterns (hard copy-move negatives)",
+      "Benign crop, JPEG recompression, contrast/color grading, sharpening"
+    ],
+    "datasets": [
+      "traditional_manipulation (IMD2020, n=1233, masks + 414 source_originals)",
+      "comofod_copymove (copy-move + repeated pattern controls)"
+    ],
+    "required_inputs": [
+      "oriented_rgb",
+      "untouched_file_bytes_for_dct"
+    ],
+    "eligible_models": [
+      "trufor_ph3",
+      "relayformer",
+      "mvss_net",
+      "pscc_net",
+      "mantra_net",
+      "dinolizer",
+      "copymove_sift_dense",
+      "dct_grid_consistency"
+    ],
+    "techniques": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T-X"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "roc_auc",
+      "pr_auc",
+      "macro_pos_iou",
+      "macro_pos_dice_f1",
+      "copymove_source_vs_dest_recall",
+      "benign_processing_fpr",
+      "repeated_pattern_fpr"
+    ]
+  },
+  {
+    "case_id": "E",
+    "title": "Outpainting and mixed images",
+    "exact_claim": "Was the image extended beyond its original borders via AI outpainting, or is it a mixed/multi-panel/collage/screenshot-of-AI/multi-edit composite?",
+    "subtypes": [
+      "ai_outpainting",
+      "mixed_ai_camera_composite",
+      "multi_panel_collage",
+      "screenshot_of_ai_content",
+      "face_plus_bg_dual_edit"
+    ],
+    "slice_axes": [
+      "mixed_subtype",
+      "border_extension_fraction",
+      "out_of_scope_abstention_behavior"
+    ],
+    "appropriate_labels": {
+      "1": "known_outpainted_or_mixed_composite",
+      "0": "native_crop_blank_padding_or_pure_camera",
+      "unknown": "ambiguous_canvas",
+      "not_applicable": "single_homogeneous_image"
+    },
+    "positive_controls": [
+      "AI-extended borders (outpainting) with border masks",
+      "Multi-panel 2x2 / 1x2 collages mixing real and AI panels",
+      "Screenshots of AI images with OS/browser borders",
+      "Images with both face edit and background edit"
+    ],
+    "negative_controls": [
+      "Native camera crops, blank letterbox/pillarbox padding, added solid canvas borders, natural panorama seams",
+      "Screenshots of real camera photos"
+    ],
+    "hard_controls": [
+      "Whole-image detectors evaluated for graceful abstention or calibrated regional vs global behavior"
+    ],
+    "datasets": [
+      "outpaint_and_mixed (controlled versioned suite from verified public originals)"
+    ],
+    "required_inputs": [
+      "oriented_rgb"
+    ],
+    "eligible_models": [
+      "smaug_ai",
+      "haywoodsloan_swinv2",
+      "detectra_v1",
+      "dinolizer",
+      "dinolizer_sliding",
+      "trufor_ph3",
+      "mvss_net",
+      "relayformer",
+      "border_extension_detector",
+      "panel_grid_detector"
+    ],
+    "techniques": [
+      "E1_border_vs_interior",
+      "E2_local_ai_on_borders",
+      "E3_panel_grid_splitting",
+      "E4_whole_image_abstention_probe"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "roc_auc",
+      "border_region_iou",
+      "panel_detection_accuracy",
+      "benign_padding_fpr",
+      "whole_image_detector_confusion_rate"
+    ]
+  },
+  {
+    "case_id": "R",
+    "title": "Reference-assisted comparison",
+    "exact_claim": "Given an earlier candidate reference image, is it from the same source, can it be geometrically registered, and what localized pixel differences exist within valid overlap?",
+    "subtypes": [
+      "exact_byte_duplicate",
+      "format_conversion",
+      "crop_and_resize",
+      "color_or_compression_variant",
+      "known_local_or_bg_edit",
+      "unrelated_or_similar_wrong_reference"
+    ],
+    "slice_axes": [
+      "pair_relationship",
+      "geometric_transform",
+      "auto_candidate_ranking_vs_manual"
+    ],
+    "appropriate_labels": {
+      "1": "known_edited_same_source_pair_or_matched_pair",
+      "0": "identical_benign_reencode_or_wrong_reference",
+      "unknown": "unresolved_registration",
+      "not_applicable": "no_reference_available"
+    },
+    "positive_controls": [
+      "SAGI-D source_originals vs AI-inpainted pairs (n=500)",
+      "IMD2020 source_originals vs tampered pairs (n=414)",
+      "MagicBrush & Background edit pairs"
+    ],
+    "negative_controls": [
+      "Exact byte duplicates",
+      "Format conversions (PNG/WebP/JPEG), crops, resize, color offset without semantic change",
+      "Unrelated visually similar false references (high CLIP cosine from same scene category)"
+    ],
+    "hard_controls": [
+      "Same-category visually similar lookalike photos (wrong-reference rejection test)",
+      "Rescaled + cropped + recolored authentic pairs (benign transform false-change test)"
+    ],
+    "datasets": [
+      "reference_comparison (paired SAGI-D, IMD2020, MagicBrush, Arena variants, lookalike hard negatives)"
+    ],
+    "required_inputs": [
+      "questioned_image",
+      "reference_image_or_local_index"
+    ],
+    "eligible_models": [
+      "app_compare_sift_affine",
+      "homography_sift_akaze_compare",
+      "clip_vit_l14_retrieval_ranker",
+      "phash_retrieval_ranker"
+    ],
+    "techniques": [
+      "R1_app_sift_affine",
+      "R2_homography_orb_fallback",
+      "R3_ssim_color_normalized_diff",
+      "R4_auto_index_ranking"
+    ],
+    "metrics": [
+      "pair_match_recall_at_1",
+      "pair_match_mrr",
+      "wrong_reference_rejection_rate",
+      "registration_success_rate",
+      "valid_overlap_ratio",
+      "diff_localization_iou",
+      "benign_transform_false_change_area"
+    ]
+  },
+  {
+    "case_id": "V",
+    "title": "Provenance (C2PA and metadata)",
+    "exact_claim": "What does cryptographic Content Credentials (C2PA) validation and unsigned file metadata establish about file origin, signature, binding, signer trust, timestamp, and recorded actions?",
+    "subtypes": [
+      "embedded_trusted",
+      "embedded_untrusted",
+      "sidecar_manifest",
+      "remote_manifest_reference",
+      "invalid_signature",
+      "binding_mismatch_tampered_bytes",
+      "no_manifest",
+      "unsupported_or_parser_failure",
+      "stripped_or_recompressed_derivative"
+    ],
+    "slice_axes": [
+      "credential_state",
+      "trust_policy",
+      "derivative_stripping_robustness"
+    ],
+    "appropriate_labels": {
+      "1": "valid_trusted_bound_ai_action_or_tampered_binding",
+      "0": "no_manifest_neutral_or_valid_capture",
+      "unknown": "remote_unavailable_or_untrusted_signer",
+      "not_applicable": "unsupported_container"
+    },
+    "positive_controls": [
+      "c2pa-org/public-testfiles & contentauth/example-assets (valid trusted AI/PS, invalid signatures, binding mismatches)",
+      "KalDrishti tests/fixtures/c2pa-ca.jpg (valid untrusted) + byte-altered derivative (binding mismatch)"
+    ],
+    "negative_controls": [
+      "Clean PNG/JPEG without C2PA manifest (must remain neutral, NOT called fake)",
+      "Stripped/JPEG-recompressed derivatives (reported separately from preserved originals)",
+      "Unsigned PNG prompt metadata (must remain 'unverified clue', not trusted provenance)"
+    ],
+    "datasets": [
+      "provenance_c2pa (c2pa-public-testfiles + contentauth-example-assets + controlled derivatives)"
+    ],
+    "required_inputs": [
+      "untouched_original_file_bytes",
+      "optional_c2pa_sidecar"
+    ],
+    "eligible_models": [
+      "kaldrishti_c2pa_service",
+      "pixel_only_smaug_w4",
+      "provenance_plus_pixel_policy"
+    ],
+    "techniques": [
+      "V1_c2pa_offline_validator",
+      "V2_pixel_only_control",
+      "V3_narrow_trusted_c2pa_plus_pixel"
+    ],
+    "metrics": [
+      "manifest_retrieval_accuracy",
+      "signature_check_accuracy",
+      "binding_mismatch_detection_rate",
+      "trust_classification_accuracy",
+      "action_extraction_accuracy",
+      "neutral_no_manifest_rate",
+      "stripped_derivative_detection_shift"
+    ]
+  },
+  {
+    "case_id": "C",
+    "title": "Context or caption verification",
+    "exact_claim": "Is the image being used with the correct caption or event, separating image origin (AI vs real) from caption factuality?",
+    "subtypes": [
+      "authentic_caption",
+      "person_swap",
+      "scene_swap",
+      "semantics_text_image_mismatch",
+      "semantics_text_text_mismatch",
+      "ai_image_accurately_captioned_as_ai",
+      "ai_image_miscaptioned_as_real_event"
+    ],
+    "slice_axes": [
+      "mismatch_category",
+      "named_entity_vs_scene",
+      "local_retrieval_support"
+    ],
+    "appropriate_labels": {
+      "1": "miscaptioned_or_out_of_context",
+      "0": "accurate_caption_including_accurately_labeled_ai",
+      "unknown": "unresolved_no_local_evidence",
+      "not_applicable": "image_without_caption"
+    },
+    "positive_controls": [
+      "NewsCLIPpings-Balanced-1200 (600 miscaptioned across person/scene/text_image/text_text)",
+      "VERITE (out-of-context multimodal misinformation benchmark)",
+      "AI images falsely captioned as real news events"
+    ],
+    "negative_controls": [
+      "NewsCLIPpings authentic pairs (n=600)",
+      "VERITE truthful pairs",
+      "AI illustrations accurately described as AI-generated"
+    ],
+    "datasets": [
+      "context_verification (NewsCLIPpings-Balanced-1200)",
+      "verite_context (VERITE external benchmark)"
+    ],
+    "required_inputs": [
+      "oriented_rgb",
+      "caption_or_claim_text",
+      "optional_local_reference_index"
+    ],
+    "eligible_models": [
+      "clip_vit_l14_context",
+      "clip_vit_b32_context",
+      "blip_itm_base",
+      "vilt_b32_itm",
+      "qwen3_vl_4b_context",
+      "local_clip_retrieval_index"
+    ],
+    "techniques": [
+      "C1_dual_encoder_clip",
+      "C2_cross_attn_blip_vilt",
+      "C3_local_retrieval_plus_vlm",
+      "C4_ocr_entity_consistency",
+      "C5_calibrated_fusion"
+    ],
+    "metrics": [
+      "balanced_accuracy",
+      "roc_auc",
+      "pr_auc",
+      "person_swap_recall",
+      "scene_swap_recall",
+      "authentic_specificity",
+      "retrieval_precision_at_1",
+      "unresolved_abstention_rate"
+    ]
+  }
+]

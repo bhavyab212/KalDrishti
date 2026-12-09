@@ -1,0 +1,522 @@
+================================================================================
+KALDRISHTI — MASTER IMAGE FORENSICS MODEL COMPARISON & UNIFIED 6 GB CATALOG
+Generated: 2026-11-23 | Hardware Ceiling: RTX 3060 Laptop (6 GB VRAM / 5.5 GiB)
+================================================================================
+
+SOURCES COMPARED & MERGED:
+  [A] TOP_MODELS_6GB_VRAM.txt                (Local RTX 3060 6GB verified runs)
+  [B] sota_image_forensics_models_6gb_vram   (Prior SOTA 6GB research shortlist)
+  [C] KALDRISHTI_Top3_Forensic_Models_Links  (New accuracy-first research links)
+
+DEPLOYMENT STATUS TAGS USED BELOW:
+  [VERIFIED-LOCAL]   Completed local RTX 3060 run under 5.5 GiB ceiling
+  [READY-6GB]        Public code + downloadable weights, est. <= 5.5 GiB (FP16)
+  [TIGHT/OFFLOAD]    Requires 4-bit NF4, chunking, or CPU offload near 6 GB
+  [NO-WEIGHTS-YET]   Paper/code exists, but official weights unverified/pending
+
+
+================================================================================
+EXECUTIVE COMPARISON: WHAT CHANGED & KEY REALITY CHECKS
+================================================================================
+
+1. Whole-Image AI Screening (Biggest Upgrade Opportunity):
+   - Local Winner [A]: Smaug AI Image Detector 3-crop hit 94.50% bAcc with
+     99.31% real specificity (262.5 ms/img), crushing Community Forensics 384
+     (73.13% bAcc; only 47.64% AI recall) on AI Detector Arena v0.1.
+   - New Additions [C]: PRL (Oct 2026, DINOv3 ViT-L/16) and GAPL (CVPR 2026,
+     CLIP ViT-L/14 prototypes) directly address Community Forensics' scaling
+     conflict and both fit cleanly in <= 2.5 GiB FP16.
+   - Action: Benchmark PRL, B-Free, FSD, and GAPL head-to-head against Smaug
+     3-crop on AI Detector Arena v0.1.
+
+2. Partial AI Editing & Inpainting (Urgent — All Local Models Failed):
+   - Local Reality [A]: Best local model (TruFor Phase 3) only hit 59.60% bAcc
+     and 27.20% recall on SAGI-D; DiffusionPrint-TruFor collapsed to 0.20%
+     specificity (flags almost every real photo as fake).
+   - Cross-List Consensus [B + C]: DinoLizer is the #1 turnkey weight candidate
+     in both research lists (~1.4 GiB FP16, explicit 3-class Real/Diff/VAE).
+   - New Additions [C]: MaskCLIP (OpenSDI, CVPR 2025, HF weights ready) and
+     InpDiffusion (AAAI 2025, no verified weights).
+   - Action: Immediately test DinoLizer first, then MaskCLIP and AdaIFL on
+     MediaEval 2026 / SAGI-D.
+
+3. Traditional Image Manipulation (Strongest Local Baseline, Needs Overlap Fix):
+   - Local Reality [A]: TruFor Phase 3 leads at 81.25% bAcc / 0.7049 pixel F1
+     on IMD2020, BUT TruFor trained on IMD20 (overlap caveat).
+   - Overlap [B + C]: RelayFormer (ICLR 2026, HF weights) appears in both lists.
+   - New Additions [C]: Co-Transformers (retrained weights on GDrive) and RITA
+     (CVPR 2026 Findings, sequential multi-step IML from the Mesorch/IMDLBenCo
+     authors).
+   - Action: Test DINOv3-IML (ViT-L/16), RelayFormer, Mesorch, and RITA on
+     IMD2020 + a clean non-overlapping split (e.g., CASIAv1 / COVERAGE / NIST16).
+
+4. Face Manipulation in Still Images (Urgent — Complete Local Collapse):
+   - Local Reality [A]: EfficientNet-B0 (52.46%), SBI (50.34%), and MesoNet-4
+     (50.00%) are all at random chance on KalDrishti-Face-Forensics-1400.
+   - Research Split [B vs C]: [B] prioritizes lightweight CLIP/ViT foundation
+     detectors with turnkey weights (TwinD, DFD-HR, Effort, FSFM); [C] adds
+     diffusion-face specialists (MFVLR, M2F2-Det, MFCLIP), though MFVLR and
+     MFCLIP currently lack verified checkpoints.
+   - Action: Immediately test TwinD, DFD-HR, Effort, and M2F2-Det (detector-only
+     mode) on KalDrishti-Face-Forensics-1400.
+
+5. Image-Context & Out-of-Context Verification (Solid Local Baseline, Entity Gap):
+   - Local Reality [A]: CLIP ViT-L/14 hit 81.25% bAcc (1,660 MiB) on
+     NewsCLIPpings-Balanced-1200 (with threshold-calibration caveat).
+   - Cross-List Consensus [B + C]: Both lists converge on AITR + MUSE and
+     SNIFFER as top research picks.
+   - New Addition [C]: DEFAME (ICML 2025 modular agentic fact-checker; requires
+     external evidence/tools + local quantized MLLM).
+   - Action: Test CSCL (MIT, <= 2 GiB FP16) and AITR+MUSE/LAMAR locally first;
+     treat SNIFFER (4-bit + CPU offload) and DEFAME as Stage-2 deep verifiers.
+
+
+================================================================================
+CATEGORY 1: PARTIAL AI EDITING & INPAINTING LOCALIZATION
+================================================================================
+
+--- SIDE-BY-SIDE SOURCE COMPARISON ---
+  [A] Local Verified : #1 TruFor Phase 3 (59.60% bAcc, 27.2% rec, 2,150 MiB),
+                       #2 PSCC-Net (50.10%), #3 IID-Net (49.90%, 0% rec).
+                       [Rejected: DiffusionPrint-TruFor -> 0.20% specificity]
+  [B] Prior SOTA 6GB : #1 DINO-FIL, #2 DinoLizer, #3 AdaIFL (+ DiffusionPrint)
+  [C] New Links List : #1 DinoLizer, #2 MaskCLIP (OpenSDI), #3 InpDiffusion
+
+--- UNIFIED MODEL CATALOG (SORTED BY PRIORITY & 6 GB READINESS) ---
+
+1. DinoLizer (DINOv2-B + LoRA, 3-Class Real / Diffusion / VAE, 2025/2026)
+   - Sources    : [B #2] & [C #1]  |  Status: [READY-6GB]  (TOP PRIORITY TO TEST)
+   - Accuracy   : +20% avg pixel IoU over prior public-weight baselines across
+                  ~48k images (BTB, CocoGlide, TGIF, SAGI-SP/FR, SIDA, MagicBrush)
+   - Est. VRAM  : ~0.9 - 1.4 GiB (FP16, 504x504 sliding windows)
+   - Paper      : https://arxiv.org/abs/2511.20722
+   - Author PDF : https://janbutora.github.io/assets/pdfs/dinolizer.pdf
+   - Code       : https://github.com/anonyme610/dinolizer
+   - Weights    : https://nextcloud.univ-lille.fr/index.php/s/HS6CLT73DZpZEyq
+   - License    : No explicit license file in repo (check for commercial use)
+
+2. MaskCLIP / OpenSDI (CVPR 2025)  [NEWLY APPENDED FROM C]
+   - Sources    : [C #2]  |  Status: [READY-6GB]
+   - Accuracy   : Top performer on OpenSDID open-world diffusion inpainting;
+                  note NeXT-IMDL (Dec 2025) showed mixed cross-domain transfer,
+                  so validate directly on SAGI-D.
+   - Est. VRAM  : ~1.5 - 2.5 GiB (FP16, CLIP-based mask segmentation)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OpenSDI_Spotting_Diffusion-Generated_Images_in_the_Open_World_CVPR_2025_paper.html
+   - arXiv      : https://arxiv.org/abs/2503.19653
+   - Code       : https://github.com/iamwangyabin/OpenSDI
+   - Weights    : https://huggingface.co/nebula/MaskCLIP-weights
+
+3. AdaIFL (Dynamic Importance-Aware MoE Transformer, ECCV 2024)
+   - Sources    : [B #3]  |  Status: [READY-6GB]
+   - Accuracy   : Strong mixed-manipulation localization; 0.383 - 0.763 across
+                  NeurIPS 2025 diffusion-editing splits
+   - Est. VRAM  : ~1.5 - 2.5 GiB (FP16; keep MoE router gates in FP32)
+   - Paper      : https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06023.pdf
+   - Code       : https://github.com/LMIAPC/AdaIFL
+   - Weights    : https://drive.google.com/file/d/187SJ_O0YHP0DVBXgfob_o2BofzCf0TMP/view?usp=sharing
+   - License    : MIT License
+
+4. DINO-FIL (DINOv3 ViT-H+/16 Multi-Layer Fusion, ECCV Workshop AI4MFDD 2026)
+   - Sources    : [B #1]  |  Status: [NO-WEIGHTS-YET]
+   - Accuracy   : 0.71 avg IoU / 0.77 avg F1 zero-shot at 1024x1024 (SAGI-D 0.66
+                  IoU / 0.73 F1, CocoGlide 0.88 / 0.93)
+   - Est. VRAM  : ~2.6 - 4.2 GiB (FP16 + PyTorch SDPA)
+   - Paper      : https://arxiv.org/abs/2610.21780
+   - OpenReview : https://openreview.net/pdf?id=GRLOVe3k4x
+   - Note       : Public checkpoint pending; highest ceiling once released.
+
+5. InpDiffusion (AAAI 2025)  [NEWLY APPENDED FROM C]
+   - Sources    : [C #3]  |  Status: [NO-WEIGHTS-YET]
+   - Est. VRAM  : Likely <= 4 GiB (unverified until code release)
+   - Paper PDF  : https://ojs.aaai.org/index.php/AAAI/article/download/32837/34992
+   - DOI        : https://doi.org/10.1609/aaai.v39i7.32837
+   - Note       : Official code and pretrained weights not yet verified.
+
+6. Local Baselines Already Tested on SAGI-D (1,000 images) [FROM A]:
+   - TruFor Phase 3    [VERIFIED-LOCAL] : 59.60% bAcc, 27.20% rec, 92.00% spec,
+                                          0.6633 AUC, 2,150 MiB
+                       Code: https://github.com/grip-unina/TruFor
+   - PSCC-Net          [VERIFIED-LOCAL] : 50.10% bAcc, 9.60% rec, ~3,400 MiB
+                       Code: https://github.com/proteus1991/PSCC-Net
+   - IID-Net           [VERIFIED-LOCAL] : 49.90% bAcc, 0% rec, 3,294 MiB
+                       Code: https://github.com/Chanyeiol/IID-NET
+   - DiffusionPrint    [VERIFIED-LOCAL / FAILED] : 94.80% rec, 0.20% spec
+                       (severe false-positive collapse in local SAGI-D run)
+                       Code: https://github.com/mever-team/diffusionprint
+                       Paper: https://arxiv.org/html/2604.12443v1
+
+
+================================================================================
+CATEGORY 2: TRADITIONAL IMAGE MANIPULATION & LOCALIZATION
+================================================================================
+
+--- SIDE-BY-SIDE SOURCE COMPARISON ---
+  [A] Local Verified : #1 TruFor Phase 3 (81.25% bAcc, 0.7049 F1, 1,513 MiB*),
+                       #2 MVSS-Net (67.98%, 0.2579 F1, 1,138 MiB),
+                       #3 PSCC-Net (50.39%, 0.1393 F1, 2,231 MiB).
+                       (*TruFor IMD20 training-data overlap caveat)
+  [B] Prior SOTA 6GB : #1 DINOv3-IML, #2 SAFIRE, #3 Mesorch (+ RelayFormer)
+  [C] New Links List : #1 Co-Transformers, #2 RelayFormer, #3 RITA
+
+--- UNIFIED MODEL CATALOG (SORTED BY PRIORITY & 6 GB READINESS) ---
+
+1. DINOv3-IML (DINOv3 ViT-L/16 + LoRA r=32/64, April 2026)
+   - Sources    : [B #1]  |  Status: [READY-6GB]  (TOP PRIORITY TO TEST)
+   - Accuracy   : 0.847 avg pixel-F1 on CAT-Net protocol (CASIAv1 0.907,
+                  Columbia 0.941, COVERAGE 0.905, NIST16 0.636); 0.774 on
+                  MVSS-Net protocol (IMD2020 0.641 zero-overlap)
+   - Est. VRAM  : ~1.2 - 1.7 GiB (FP16 at 512x512; ViT-B ~0.7 - 1.0 GiB)
+   - Code       : https://github.com/Irennnne/DINOv3-IML
+   - Weights    : Google Drive links in README (+ Meta DINOv3 base weights)
+   - Paper      : arXiv:2604.16083 (linked via GitHub repo)
+   - License    : MIT License
+
+2. RelayFormer (Dynamic Non-Resizing Tile Transformer, ICLR 2026)
+   - Sources    : [B Bonus] & [C #2]  |  Status: [READY-6GB]  (CROSS-LIST PICK)
+   - Accuracy   : Top dynamic-resolution IML without aspect/resize distortion;
+                  preserves native CFA/DCT frequency cues across 528x528 tiles
+   - Est. VRAM  : ~1.4 - 2.3 GiB (FP16)
+   - Paper      : https://arxiv.org/abs/2508.09459
+   - Code       : https://github.com/WenOOI/RelayFormer
+   - Weights    : https://huggingface.co/Wenn11/RelayFormer
+                  (App-oriented weights also linked in GitHub README via GDrive)
+   - License    : MIT License
+
+3. Mesorch (2D DCT + Parallel ConvNeXt-Tiny & SegFormer MiT-B3, AAAI 2025)
+   - Sources    : [B #3]  |  Status: [READY-6GB]
+   - Accuracy   : 0.677 avg pixel-F1 (CAT-Net protocol); 0.749 all-task avg AUC
+                  on ForensicHub (beats TruFor 0.735)
+   - Est. VRAM  : ~0.8 - 1.4 GiB at 512x512 (~1.8 - 2.6 GiB at 1024x1024, FP16)
+   - Paper      : https://arxiv.org/abs/2412.13753
+   - Code       : https://github.com/scu-zjz/Mesorch
+   - Weights    : https://drive.google.com/drive/folders/1jwYv-S3HAZqzz0YxM9bJynBiPv-O9-6x?usp=sharing
+   - License    : MIT License
+
+4. RITA (Autoregressive Process-Aware Sequential IML, CVPR 2026 Findings) [NEW]
+   - Sources    : [C #3]  |  Status: [READY-6GB]
+   - Accuracy   : Built by the Mesorch/IMDLBenCo team (scu-zjz); models
+                  multi-step nested edits sequentially with stronger robustness
+                  and generalization than single-pass baselines
+   - Est. VRAM  : ~1.5 - 2.8 GiB (FP16, IMDLBenCo-scale backbone)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2026F/html/Zhu_Revisiting_Image_Manipulation_Localization_under_Realistic_Manipulation_Scenarios_CVPRF_2026_paper.html
+   - Paper PDF  : https://openaccess.thecvf.com/content/CVPR2026F/papers/Zhu_Revisiting_Image_Manipulation_Localization_under_Realistic_Manipulation_Scenarios_CVPRF_2026_paper.pdf
+   - Code       : https://github.com/scu-zjz/RITA
+   - Weights    : CAT-Net protocol checkpoint on Baidu Netdisk (linked in README;
+                  check repo for HF/GDrive mirrors and autoregressive release)
+
+5. Co-Transformers (Dual-Stream Pairwise Edit Relations IML)  [NEWLY APPENDED]
+   - Sources    : [C #1]  |  Status: [READY-6GB]
+   - Accuracy   : High reported paper F1; NOTE: authors lost original paper
+                  checkpoint and released a retrained checkpoint on GDrive with
+                  updated metrics in README — verify locally on IMD2020.
+   - Est. VRAM  : ~1.5 - 3.0 GiB (FP16)
+   - Code/Proj  : https://github.com/ProgrameThinking/Co-Transformers
+   - Weights    : https://drive.google.com/drive/folders/1aL9zagvJjhwAVdZXf73EeJaxS74iCnc-?usp=sharing
+
+6. SAFIRE (SAM Point-Prompt Multi-Source Partitioning, AAAI 2025)
+   - Sources    : [B #2]  |  Status: [TIGHT/OFFLOAD]
+   - Accuracy   : 73.0% avg F1-best (#1 on 4/5 datasets); uniquely partitions
+                  composites by distinct donor camera sources
+   - Est. VRAM  : ~4.0 - 5.5 GiB (FP16 with chunked point prompts; tight fit)
+   - Paper      : https://arxiv.org/html/2412.08197v1
+   - Code       : https://github.com/mjkwon2021/SAFIRE
+   - Weights    : Google Drive link in GitHub README (safire.pth)
+   - License    : Apache-2.0 (code) / CC-BY-4.0 (weights)
+
+7. Local Baselines Already Tested on IMD2020 (1,233 images) [FROM A]:
+   - TruFor Phase 3    [VERIFIED-LOCAL] : 81.25% bAcc, 0.8746 AUC, 0.7049 F1,
+                                          1,513 MiB (IMD20 overlap caveat!)
+                       Code: https://github.com/grip-unina/TruFor
+   - MVSS-Net          [VERIFIED-LOCAL] : 67.98% bAcc, 0.7461 AUC, 0.2579 F1,
+                                          1,138 MiB
+                       Code: https://github.com/dong03/MVSS-Net
+   - PSCC-Net          [VERIFIED-LOCAL] : 50.39% bAcc, 0.4865 AUC, 0.1393 F1,
+                                          2,231 MiB
+                       Code: https://github.com/proteus1991/PSCC-Net
+
+
+================================================================================
+CATEGORY 3: FACE MANIPULATION IN STILL IMAGES
+================================================================================
+
+--- SIDE-BY-SIDE SOURCE COMPARISON ---
+  [A] Local Verified : #1 EfficientNet-B0 FF++ (52.46% bAcc, 39 MiB),
+                       #2 SBI EfficientNet-B4 (50.34%, 142 MiB),
+                       #3 MesoNet-4 (50.00%, 14 MiB). [ALL NEAR RANDOM CHANCE]
+  [B] Prior SOTA 6GB : #1 TwinD, #2 DFD-HR, #3 Effort (+ FSFM / FS-VFM)
+  [C] New Links List : #1 MFVLR, #2 M2F2-Det, #3 MFCLIP
+
+--- UNIFIED MODEL CATALOG (SORTED BY PRIORITY & 6 GB READINESS) ---
+
+1. TwinD (Frozen PE coreL + LoRA on Blob & Reconstruction Twins, Nov 2026)
+   - Sources    : [B #1]  |  Status: [READY-6GB]  (TOP PRIORITY TO TEST)
+   - Accuracy   : 96.3% mean AUROC across 19 facial deepfake datasets (98.1%
+                  across 10 blending sets, 95.6% across 5 diffusion EFS sets;
+                  minimum 90.4% on every dataset)
+   - Est. VRAM  : ~1.5 - 3.5 GiB (FP16 on aligned face crops)
+   - Paper      : https://arxiv.org/html/2611.25935v1
+   - Code       : https://github.com/yermandy/TwinD
+
+2. DFD-HR (CLIP ViT-L/14 Hierarchical Routing + 4-Expert MoA, CVPR 2026)
+   - Sources    : [B #2]  |  Status: [READY-6GB]
+   - Accuracy   : 96.0% AUC on Celeb-DF-v2, 86.5% on DFDC
+   - Est. VRAM  : ~1.8 - 3.5 GiB (FP16 on single face crop; 415 MB adapters)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2026/papers/Sun_DFD-HR_Generalizable_Deepfake_Detection_via_Hierarchical_Routing_Learning_CVPR_2026_paper.pdf
+   - Project    : https://dfd-hr.github.io/
+   - Code       : https://github.com/Disguiser15/DFD-HR
+   - Weights    : Google Drive in README / HF mirror:
+                  https://huggingface.co/vector-institute/mars-dfd-hr
+   - License    : Apache-2.0
+
+3. Effort (CLIP ViT-L/14 SVD Orthogonal Subspace Decomposition, ICML 2025)
+   - Sources    : [B #3]  |  Status: [READY-6GB]
+   - Accuracy   : 91.7% avg AUC across 7 unseen cross-dataset benchmarks;
+                  94.0% avg AUC across 8 unseen DF40 swappers
+   - Est. VRAM  : ~1.1 - 1.5 GiB (FP16 at 224x224)
+   - Paper      : https://raw.githubusercontent.com/mlresearch/v267/main/assets/yan25b/yan25b.pdf
+   - Code       : https://github.com/YZY-stack/Effort-AIGI-Detection
+   - Weights    : https://github.com/SCLBD/DeepfakeBench (GitHub Releases)
+   - License    : CC BY-NC 4.0
+
+4. FSFM / FS-VFM (Real-Faces-Only Foundation Model, CVPR 2025)
+   - Sources    : [B Bonus]  |  Status: [READY-6GB]
+   - Accuracy   : Unifies deepfake swaps, diffusion faces, and face anti-spoofing
+   - Est. VRAM  : ~0.6 - 1.5 GiB (FP16)
+   - Project    : https://fsfm-3c.github.io/
+   - Code       : https://github.com/wolo-wolo/FSFM-CVPR25
+   - Weights    : https://huggingface.co/Wolowolo/fsfm-3c
+   - License    : CC BY-NC 4.0
+
+5. M2F2-Det (Interpretable VLM Face Forgery Detector, CVPR 2025)  [NEWLY APPENDED]
+   - Sources    : [C #2]  |  Status: [READY-6GB (Detector-Only) / TIGHT (7B VLM)]
+   - Accuracy   : Strong on explainable face forensics; note independent 2026
+                  cross-dataset evals (VERITAS ICLR 2026) showed wide spread
+                  (50.6% - 80.0%), so validate directly on KalDrishti-Face-1400.
+   - Est. VRAM  : ~1.5 - 2.5 GiB (detector-only mode FP16);
+                  ~4.8 - 5.4 GiB (full LLaVA-v1.5-7B explanation mode in 4-bit)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2025/html/Guo_Rethinking_Vision-Language_Model_in_Face_Forensics_Multi-Modal_Interpretable_Forged_Face_CVPR_2025_paper.html
+   - Code       : https://github.com/CHELSEA234/M2F2_Det
+   - Weights    : https://huggingface.co/CHELSEA234/llava-v1.5-7b-M2F2-Det
+
+6. MFCLIP (Multi-Modal Fine-Grained CLIP for Diffusion Faces, IEEE TIFS 2025) [NEW]
+   - Sources    : [C #3]  |  Status: [NO-WEIGHTS-YET]
+   - Accuracy   : Targets diffusion-generated facial fakes via Sample Pair Attn
+   - Est. VRAM  : ~1.0 - 1.5 GiB (FP16 CLIP backbone)
+   - Paper      : https://arxiv.org/abs/2409.09724
+   - Code       : https://github.com/Jenine-321/MFCLIP
+   - Note       : Training/testing code public; official checkpoint not verified.
+
+7. MFVLR (Diffusion Face Forgery Detection & Localization, TPAMI 2026)  [NEW]
+   - Sources    : [C #1]  |  Status: [NO-WEIGHTS-YET]
+   - Paper DOI  : https://doi.org/10.1109/TPAMI.2026.3692791
+   - PubMed     : https://pubmed.ncbi.nlm.nih.gov/42127045/
+   - Note       : Official code and pretrained weights not yet verified.
+
+8. Local Baselines Already Tested on KalDrishti-Face-1400 (1,288 imgs) [FROM A]:
+   - EfficientNet-B0 FF++ [VERIFIED-LOCAL / FAILED]: 52.46% bAcc, 39 MiB
+     HF: https://huggingface.co/Xicor9/efficientnet-b0-ffpp-c23
+   - SBI EfficientNet-B4  [VERIFIED-LOCAL / FAILED]: 50.34% bAcc, 142 MiB
+     HF: https://huggingface.co/ahasirly/deepfake-sbi-weights
+   - MesoNet-4            [VERIFIED-LOCAL / FAILED]: 50.00% bAcc, 14 MiB
+     HF: https://huggingface.co/isabelle2000/mesonet-pytorch
+
+
+================================================================================
+CATEGORY 4: IMAGE-CONTEXT & EVENT-CLAIM VERIFICATION (OOC / CHEAPFAKES)
+================================================================================
+
+--- SIDE-BY-SIDE SOURCE COMPARISON ---
+  [A] Local Verified : #1 CLIP ViT-L/14 (81.25% bAcc*, 0.8925 AUC, 1,660 MiB),
+                       #2 BLIP ITM Base (72.33%, 913 MiB),
+                       #3 CLIP ViT-B/32 (68.00%, 589 MiB).
+                       (*Threshold calibrated on eval set — recheck held-out!)
+  [B] Prior SOTA 6GB : #1 AITR+MUSE+LAMAR, #2 SNIFFER (4-bit offload), #3 CSCL
+                       (+ FKA-Owl, MM-VeriAgent)
+  [C] New Links List : #1 AITR+MUSE, #2 SNIFFER, #3 DEFAME
+
+--- UNIFIED MODEL CATALOG (SORTED BY PRIORITY & 6 GB READINESS) ---
+
+1. CSCL (METER CLIP-B/16 + RoBERTa-Base Consistency Learning, CVPR 2025)
+   - Sources    : [B #3]  |  Status: [READY-6GB]  (EASIEST TURNKEY 6GB UPGRADE)
+   - Accuracy   : 96.34% AUC, 92.48% mAP, 84.07% IoUm, 76.62% F1 on DGM4
+                  (fine-grained token-to-patch entity & manipulation grounding)
+   - Est. VRAM  : ~1.2 - 2.0 GiB (FP16, 100% GPU-resident, zero CPU offload)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2025/papers/Li_Unleashing_the_Potential_of_Consistency_Learning_for_Detecting_and_Grounding_CVPR_2025_paper.pdf
+   - Code       : https://github.com/liyih/CSCL
+   - Weights    : Direct download links in GitHub README
+   - License    : MIT License
+
+2. AITR + MUSE paired with LAMAR (OpenCLIP ViT-L/14 Fusion & Reconstruction)
+   - Sources    : [B #1] & [C #1]  |  Status: [READY-6GB]  (CROSS-LIST PICK)
+   - Accuracy   : 93.3% NewsCLIPpings / 82.7% VERITE with retrieved evidence
+                  (offline no-evidence: 80.7% / 70.9%). Caution from authors:
+                  similarity features can exploit shortcuts; LAMAR adds
+                  latent reconstruction for named-entity miscaptions.
+   - Est. VRAM  : ~1.0 - 1.3 GiB (FP16; pair with local FAISS evidence index)
+   - Paper 1    : https://openaccess.thecvf.com/content/WACV2025/papers/Papadopoulos_Similarity_over_Factuality_Are_we_Making_Progress_on_Multimodal_Out-of-Context_WACV_2025_paper.pdf
+   - Paper 2    : https://arxiv.org/html/2504.06010v1
+   - Code 1     : https://github.com/stevejpapad/outcontext-misinfo-progress
+   - Code 2     : https://github.com/stevejpapad/miscaptioned-image-reconstruction
+   - Note       : Feature extraction + training scripts; no single turnkey ckpt.
+   - License    : Apache-2.0
+
+3. SNIFFER (InstructBLIP Vicuna-13B + News-Domain Entity Q-Former, CVPR 2024)
+   - Sources    : [B #2] & [C #2]  |  Status: [TIGHT/OFFLOAD]  (CROSS-LIST PICK)
+   - Accuracy   : 88.4% on NewsCLIPpings (+41.0 pp over base InstructBLIP) with
+                  explicit named-entity contradiction explanations
+   - Est. VRAM  : ~4.7 - 5.0 GiB GPU ONLY with 4-bit NF4 + accelerate CPU
+                  offload (max_memory={0: "4800MiB", "cpu": "16GiB"}). Slow
+                  per-image latency; reserve for Stage-2 escalation.
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2024/papers/Qi_SNIFFER_Multimodal_Large_Language_Model_for_Explainable_Out-of-Context_Misinformation_Detection_CVPR_2024_paper.pdf
+   - arXiv      : https://arxiv.org/abs/2403.03170
+   - Code       : https://github.com/MischaQI/Sniffer
+   - Weights    : https://huggingface.co/MischaQI/SNIFFER (gated non-commercial)
+
+4. DEFAME (Modular Evidence-Based Multimodal Fact-Checker, ICML 2025)  [NEW]
+   - Sources    : [C #3]  |  Status: [TIGHT/OFFLOAD - PIPELINE FRAMEWORK]
+   - Accuracy   : Agentic claim decomposition + external evidence verification;
+                  no standalone classifier weights (depends on plugged-in MLLM).
+   - Est. VRAM  : Fits <= 5.5 GiB ONLY if backed by a 4-bit <= 7B/8B local VLM
+                  (e.g., Qwen2.5-VL-7B-AWQ/NF4) + local retrieval/search tools.
+   - Paper      : https://arxiv.org/abs/2412.10510
+   - Code       : https://github.com/multimodal-ai-lab/DEFAME
+   - ICML Branch: https://github.com/multimodal-ai-lab/DEFAME/tree/icml
+
+5. Compact 7B MLLM Verification Alternatives [FROM B]:
+   - FKA-Owl (ACM MM 2024, Vicuna-7B NF4 + ImageBind sequential, ~4.5-5.1 GiB)
+     Code : https://github.com/liuxuannan/FAK-Owl
+   - MM-VeriAgent (Sept 2026, Qwen2.5-VL-7B GRPO, 70.4% MMFakeBench, ~4.8 GiB)
+     Paper: https://arxiv.org/abs/2609.30698
+
+6. Local Baselines Already Tested on NewsCLIPpings-1200 [FROM A]:
+   - CLIP ViT-L/14  [VERIFIED-LOCAL] : 81.25% bAcc*, 0.8925 AUC, 1,660 MiB
+     HF: https://huggingface.co/openai/clip-vit-large-patch14
+   - BLIP ITM Base  [VERIFIED-LOCAL] : 72.33% bAcc, 0.7968 AUC, 913 MiB
+     HF: https://huggingface.co/Salesforce/blip-itm-base-coco
+   - CLIP ViT-B/32  [VERIFIED-LOCAL] : 68.00% bAcc, 0.7507 AUC, 589 MiB
+     HF: https://huggingface.co/openai/clip-vit-base-patch32
+
+
+================================================================================
+CATEGORY 5: WHOLE-IMAGE AI GENERATION SCREENING
+================================================================================
+
+--- SIDE-BY-SIDE SOURCE COMPARISON ---
+  [A] Local Verified : #1 Smaug AI 3-crop (94.50% bAcc, 89.69% rec, 99.31% spec,
+                          262.5 ms/img),
+                       #2 Haywood Sloan SwinV2 (83.86% bAcc, 88.55% spec),
+                       #3 Community Forensics 384 (73.13% bAcc, 47.64% rec).
+  [B] Prior SOTA 6GB : #1 B-Free, #2 FSD, #3 Community Forensics (+ SPAI)
+  [C] New Links List : #1 PRL (DINOv3), #2 Smaug AI Image Detector, #3 GAPL
+
+--- UNIFIED MODEL CATALOG (SORTED BY PRIORITY & 6 GB READINESS) ---
+
+1. Smaug AI Image Detector (3-Crop, Abacus AI, Oct 2026)  [LOCAL CHAMPION + C]
+   - Sources    : [A #1] & [C #2]  |  Status: [VERIFIED-LOCAL]
+   - Local Eval : 94.50% bAcc, 89.69% AI recall, 99.31% real specificity on
+                  AI Detector Arena v0.1 (2,031 imgs); 262.5 ms/img on RTX 3060
+   - Est. VRAM  : ~1.5 - 2.5 GiB FP16 (~439M params; GGUF quantized available)
+   - Weights/HF : https://huggingface.co/abacusai/Smaug-AI-Image-Detector
+   - GGUF HF    : https://huggingface.co/abacusai/Smaug-AI-Image-Detector-GGUF
+   - Blog/Docs  : https://blog.abacus.ai/blog/2026/10/17/smaug-ai-image-detector
+   - License    : Apache-2.0 (includes smaug_image_detect.py helper)
+
+2. PRL — Relative Patch Response Learning (DINOv3 ViT-L/16, Oct 2026)  [NEW]
+   - Sources    : [C #1]  |  Status: [READY-6GB]  (TOP CHALLENGER TO SMAUG)
+   - Accuracy   : Beats best prior methods (incl. B-Free) by +4.3% avg bAcc
+                  across 8 standard benchmarks and +5.9% across 3 in-the-wild
+                  benchmarks; also transfers zero-shot to localized edits!
+   - Est. VRAM  : ~1.2 - 2.2 GiB (FP16, DINOv3 ViT-L/16 ~304M params)
+   - Paper      : https://arxiv.org/abs/2610.11876
+   - Code       : https://github.com/wittyuu/Relative-Patch-Response-Learning
+   - Weights    : weights/prl_dinov3_vitl16.safetensors (in repo; requires
+                  separate Meta DINOv3 ViT-L/16 backbone weights)
+
+3. B-Free (DINOv2-reg4 Self-Conditioned SD 2.1 Twins, CVPR 2025)
+   - Sources    : [B #1]  |  Status: [READY-6GB]
+   - Accuracy   : 99.0% avg AUC / 95.2% bAcc across 7 unseen generators (FLUX,
+                  SD 3.5, DALL-E 3, SDXL, MJ, Firefly) + 3 social platforms
+   - Est. VRAM  : ~1.0 - 1.8 GiB (FP16 via sequential 504x504 crop averaging)
+   - Paper      : https://arxiv.org/html/2412.17671v2
+   - Project    : https://grip-unina.github.io/B-Free/
+   - Code       : https://github.com/grip-unina/B-Free
+   - License    : GRIP-UNINA Non-Commercial Research Only
+
+4. GAPL — Generator-Aware Prototype Learning (CLIP ViT-L/14, CVPR 2026)  [NEW]
+   - Sources    : [C #3]  |  Status: [READY-6GB]
+   - Accuracy   : 90.4% avg acc / 94.9% AP across 55 test subsets in 6
+                  benchmarks; solves Community Forensics' multi-generator
+                  embedding conflict via 64 canonical forgery prototypes + LoRA
+   - Est. VRAM  : ~1.2 - 1.8 GiB (FP16, CLIP ViT-L/14 + LoRA + prototype head)
+   - Paper      : https://openaccess.thecvf.com/content/CVPR2026/papers/Qin_Scaling_Up_AI-Generated_Image_Detection_with_Generator-Aware_Prototypes_CVPR_2026_paper.pdf
+   - arXiv      : https://arxiv.org/abs/2512.12982
+   - Code       : https://github.com/UltraCapture/GAPL
+   - Weights    : https://huggingface.co/AbyssLumine/GAPL
+
+5. FSD — Forensic Self-Descriptions (Real-Only Conv + 960D GMM, CVPR 2025)
+   - Sources    : [B #2]  |  Status: [READY-6GB]
+   - Accuracy   : 96.0% strictly real-only zero-shot AUC across 24 generators +
+                  14-generator open-set source attribution (Grok, GPT-Image, etc.)
+   - Est. VRAM  : < 0.5 GiB (FP32; 55 MB detect / +233 MB attribution)
+   - Code       : https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25
+   - Weights    : Auto-downloaded from GitHub Releases into ~/.cache/fsd/
+   - License    : CC BY-NC-SA 4.0
+
+6. SPAI (One-Class Spectral Foundation Detector, CVPR 2025)
+   - Sources    : [B Bonus]  |  Status: [READY-6GB]
+   - Accuracy   : 91.0% avg AUC across 13 engines (pure real-only spectral cue)
+   - Est. VRAM  : ~1.4 - 2.4 GiB (FP16, chunked BS=8)
+   - Paper      : https://arxiv.org/abs/2411.19417
+   - Project    : https://mever-team.github.io/spai
+   - Code       : https://github.com/mever-team/spai
+   - License    : Apache-2.0 (code)
+
+7. Other Local Baselines Already Tested on AI Detector Arena v0.1 [FROM A]:
+   - Haywood Sloan SwinV2 [VERIFIED-LOCAL] : 83.86% bAcc, 79.17% rec, 88.55% spec
+     HF: https://huggingface.co/haywoodsloan/ai-image-detector-deploy
+   - Community Forensics 384 [VERIFIED-LOCAL] : 73.13% bAcc, 47.64% rec,
+     98.62% spec (high precision/low recall locally despite top paper rank)
+     HF (OwensLab): https://huggingface.co/OwensLab/commfor-model-384
+     HF (Mirror)  : https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT
+     GitHub       : https://github.com/JeongsooP/Community-Forensics (MIT)
+
+
+================================================================================
+ACTIONABLE NEXT-WAVE BENCHMARK QUEUE FOR KALDRISHTI (RTX 3060 6 GB)
+================================================================================
+Prioritized strictly by (1) biggest local failure gap, (2) turnkey downloadable
+weights, and (3) safe <= 5.5 GiB VRAM fit:
+
+  TIER 1 — FIX BROKEN CATEGORIES IMMEDIATELY (Local models currently at chance):
+    - Face Manipulation (KalDrishti-Face-1400):
+        1) TwinD            (~1.5-3.5 GiB) -> github.com/yermandy/TwinD
+        2) DFD-HR           (~1.8-3.5 GiB) -> huggingface.co/vector-institute/mars-dfd-hr
+        3) Effort           (~1.1-1.5 GiB) -> github.com/YZY-stack/Effort-AIGI-Detection
+        4) M2F2-Det (Det)   (~1.5-2.5 GiB) -> github.com/CHELSEA234/M2F2_Det
+    - Partial AI Inpainting (MediaEval 2026 / SAGI-D):
+        1) DinoLizer        (~0.9-1.4 GiB) -> github.com/anonyme610/dinolizer
+        2) MaskCLIP/OpenSDI (~1.5-2.5 GiB) -> huggingface.co/nebula/MaskCLIP-weights
+        3) AdaIFL           (~1.5-2.5 GiB) -> github.com/LMIAPC/AdaIFL
+
+  TIER 2 — UPGRADE & DE-BIAS STRONG CATEGORIES:
+    - Whole-Image Screening (Challenge Smaug 94.50% bAcc on Arena v0.1):
+        1) PRL (DINOv3-L)   (~1.2-2.2 GiB) -> github.com/wittyuu/Relative-Patch-Response-Learning
+        2) B-Free           (~1.0-1.8 GiB) -> github.com/grip-unina/B-Free
+        3) GAPL             (~1.2-1.8 GiB) -> huggingface.co/AbyssLumine/GAPL
+        4) FSD              (< 0.5 GiB)    -> github.com/ductai199x/Forensic-Self-Descriptions-CVPR25
+    - Traditional Manipulation (Remove TruFor IMD20 overlap risk):
+        1) DINOv3-IML       (~1.2-1.7 GiB) -> github.com/Irennnne/DINOv3-IML
+        2) RelayFormer      (~1.4-2.3 GiB) -> huggingface.co/Wenn11/RelayFormer
+        3) Mesorch / RITA   (~0.8-2.8 GiB) -> github.com/scu-zjz/Mesorch & /RITA
+    - Context / OOC Verification (Beat CLIP-L/14 held-out & entity swaps):
+        1) CSCL             (~1.2-2.0 GiB) -> github.com/liyih/CSCL
+        2) AITR+MUSE+LAMAR  (~1.0-1.3 GiB) -> github.com/stevejpapad/outcontext-misinfo-progress
+        3) SNIFFER / DEFAME (Stage-2 only, 4-bit NF4 + retrieval)
+
+  BENCHMARK HYGIENE REMINDERS:
+    * Calibrate decision thresholds on a separate validation split (not test).
+    * Log balanced accuracy, ROC-AUC, TPR @ 1% & 5% FPR, and peak VRAM (MiB).
+    * For localization models, record both image-level recall/specificity AND
+      pixel-level F1 / mIoU (avoid DiffusionPrint-style all-positive collapses).
+================================================================================
+END OF FILE

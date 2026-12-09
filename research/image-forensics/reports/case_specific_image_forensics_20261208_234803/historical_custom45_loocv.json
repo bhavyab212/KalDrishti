@@ -1,0 +1,37 @@
+{
+  "n": 45,
+  "loocv_metrics": {
+    "n": 45.0,
+    "pos": 20.0,
+    "neg": 25.0,
+    "roc_auc": 0.6639999999999999,
+    "pr_auc": 0.6792357001580229,
+    "bacc_raw05": 0.6799999999999999,
+    "bacc_cal": 0.6799999999999999,
+    "f1_cal": 0.631578947368421,
+    "tpr_at_fpr5": 0.2,
+    "tpr_at_fpr1": 0.2,
+    "fpr_at_cal": 0.24,
+    "tpr_at_cal": 0.6,
+    "brier": 0.2245936331859576,
+    "ece": 0.11779691240963443
+  },
+  "clip_head_loocv_metrics": {
+    "error": "cannot unpack non-iterable CLIPMultimodalAdapter object"
+  },
+  "feature_names": [
+    "score_haywoodsloan_swinv2",
+    "score_detectra_v1",
+    "score_mvss_net",
+    "hf_energy_ratio",
+    "noise_cv",
+    "kurtosis",
+    "ela_max",
+    "ela_mean",
+    "bac_h",
+    "glcm_energy",
+    "detectra_v1",
+    "commfor_384",
+    "haywoodsloan_swinv2"
+  ]
+}

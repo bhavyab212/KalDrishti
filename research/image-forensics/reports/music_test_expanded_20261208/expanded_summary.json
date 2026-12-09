@@ -1,0 +1,5201 @@
+{
+  "images": 16,
+  "total_views": 144,
+  "recipes": 229218,
+  "whole_subset_models": [
+    "Smaug 3-crop",
+    "SwinV2",
+    "Detectra",
+    "Community Forensics",
+    "dima806",
+    "openfake",
+    "metaproof",
+    "image_aigi",
+    "smaug_ai_fast",
+    "image_aigi_swin (local unpinned checkpoint)",
+    "fsd",
+    "gapl"
+  ],
+  "distinct_score_vectors": 206729,
+  "threshold_evaluations": 7564194,
+  "qwen_calls": 272,
+  "qwen_completed": 272,
+  "credential_supported_images": 1,
+  "fixed": {
+    "Smaug 3-crop": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 6,
+      "tn": 7,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6666666666666666,
+      "auc": 0.7777777777777778
+    },
+    "SwinV2": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 6,
+      "tn": 6,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5952380952380952,
+      "auc": 0.7301587301587301
+    },
+    "Detectra": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 8,
+      "tn": 7,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5555555555555556,
+      "auc": 0.6349206349206349
+    },
+    "Community Forensics": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.6984126984126984
+    },
+    "dima806": {
+      "tp": 8,
+      "fp": 7,
+      "fn": 1,
+      "tn": 0,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.4444444444444444,
+      "auc": 0.42857142857142855
+    },
+    "openfake": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 5,
+      "tn": 7,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.7222222222222222,
+      "auc": 0.5555555555555556
+    },
+    "metaproof": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "tn": 5,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5793650793650793,
+      "auc": 0.5238095238095237
+    },
+    "image_aigi": {
+      "tp": 8,
+      "fp": 7,
+      "fn": 1,
+      "tn": 0,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.4444444444444444,
+      "auc": 0.42857142857142855
+    },
+    "smaug_ai_fast": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3,
+      "tn": 6,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7619047619047619,
+      "auc": 0.8412698412698413
+    },
+    "image_aigi_swin (local unpinned checkpoint)": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 6,
+      "tn": 5,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5238095238095238,
+      "auc": 0.3492063492063492
+    },
+    "fsd": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 6,
+      "tn": 6,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5952380952380952,
+      "auc": 0.746031746031746
+    },
+    "gapl": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 7,
+      "tn": 7,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.6111111111111112,
+      "auc": 0.4761904761904762
+    },
+    "Approach 5": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 8,
+      "tn": 3,
+      "accuracy": 0.25,
+      "balanced_accuracy": 0.2698412698412698,
+      "auc": 0.3174603174603175
+    },
+    "CLIP head": {
+      "tp": 5,
+      "fp": 5,
+      "fn": 4,
+      "tn": 2,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.42063492063492064,
+      "auc": 0.4761904761904762
+    },
+    "Approach 5 + CLIP": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 8,
+      "tn": 3,
+      "accuracy": 0.25,
+      "balanced_accuracy": 0.2698412698412698,
+      "auc": 0.3650793650793651
+    },
+    "Qwen visual T=0 seed=42": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.5
+    },
+    "Qwen visual T=0.1 seed=42": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.35714285714285715
+    },
+    "Qwen visual T=0.25 seed=42": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.35714285714285715
+    },
+    "Qwen visual T=0.5 seed=42": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.4285714285714286
+    },
+    "Qwen visual T=0.7 seed=42": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.35714285714285715
+    },
+    "Qwen visual T=1 seed=42": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.4285714285714286
+    },
+    "Qwen visual T=1.3 seed=42": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.4285714285714286
+    },
+    "Qwen visual T=1.6 seed=42": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.6349206349206349
+    },
+    "Qwen visual T=2 seed=42": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.5714285714285714
+    },
+    "Qwen skeptical T=0 seed=42": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 9,
+      "tn": 5,
+      "accuracy": 0.3125,
+      "balanced_accuracy": 0.35714285714285715,
+      "auc": 0.35714285714285715
+    },
+    "Qwen skeptical T=0.7 seed=42": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 9,
+      "tn": 5,
+      "accuracy": 0.3125,
+      "balanced_accuracy": 0.35714285714285715,
+      "auc": 0.35714285714285715
+    },
+    "Qwen skeptical T=1.3 seed=42": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.4285714285714286
+    },
+    "Qwen visual T=0.7 seed=7": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 9,
+      "tn": 6,
+      "accuracy": 0.375,
+      "balanced_accuracy": 0.42857142857142855,
+      "auc": 0.44444444444444453
+    },
+    "Qwen visual T=1.3 seed=7": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 9,
+      "tn": 7,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.5,
+      "auc": 0.5952380952380953
+    },
+    "Qwen neutral_prior T=0 seed=42": {
+      "tp": 8,
+      "fp": 7,
+      "fn": 1,
+      "tn": 0,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.4444444444444444,
+      "auc": 0.4444444444444444
+    },
+    "Qwen neutral_prior T=0.7 seed=42": {
+      "tp": 5,
+      "fp": 5,
+      "fn": 4,
+      "tn": 2,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.42063492063492064,
+      "auc": 0.46031746031746035
+    },
+    "Qwen region_review T=0 seed=42": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 8,
+      "tn": 7,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5555555555555556,
+      "auc": 0.5555555555555556
+    },
+    "W4": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 6,
+      "tn": 7,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6666666666666666,
+      "auc": 0.7619047619047619
+    },
+    "W1": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 7,
+      "tn": 6,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5396825396825397,
+      "auc": 0.49206349206349204
+    }
+  },
+  "top_fitted": [
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+      "threshold": 0.002152099972590804,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.25 + smaug_ai_fast",
+      "threshold": 0.005126750096678734,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.5 + smaug_ai_fast",
+      "threshold": 0.010084499605000019,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.75 + smaug_ai_fast",
+      "threshold": 0.015042250044643879,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.9 + smaug_ai_fast",
+      "threshold": 0.01801690086722374,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "recompression mean \u00b7 smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.00039566666237078607,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "recompression max \u00b7 smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.0004729999927803874,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "recompression min \u00b7 smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.0003150000120513141,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.0022835000418126583,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 2,
+        "tn": 6,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8174603174603174
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.25 + smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.005236249882727861,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 2,
+        "tn": 6,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8174603174603174
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.5 + smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.010157500393688679,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 2,
+        "tn": 6,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8174603174603174
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.75 + smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.015078750438988209,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.6 seed=42 weight 0.9 + smaug_ai_fast + trusted AI creation credential",
+      "threshold": 0.018031500279903412,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tn": 6,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.873015873015873
+      }
+    },
+    {
+      "recipe": "Qwen visual T=1.3 seed=7 weight 0.5 + Smaug 3-crop + trusted AI creation credential",
+      "threshold": 0.025119999423623085,
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6,
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9285714285714286,
+      "same_recipe_loo": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 2,
+        "tn": 6,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8174603174603174
+      }
+    },
+    {
+      "recipe": "T=(1.5,5) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+      "threshold": 0.1820184737443924,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "T=(1.5,8) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+      "threshold": 0.16331031918525696,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "T=(2,5) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+      "threshold": 0.19173389673233032,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "T=(2,8) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+      "threshold": 0.1730257272720337,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "mean \u00b7 Smaug 3-crop + openfake",
+      "threshold": 0.03436450660228729,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "median \u00b7 Smaug 3-crop + openfake",
+      "threshold": 0.03436450660228729,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "max \u00b7 Smaug 3-crop + openfake",
+      "threshold": 0.06783399730920792,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "probability mean T=0.125 \u00b7 Smaug 3-crop + openfake",
+      "threshold": 3.931908132415174e-10,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "probability mean T=0.25 \u00b7 Smaug 3-crop + openfake",
+      "threshold": 1.4021057722857222e-05,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "probability mean T=0.5 \u00b7 Smaug 3-crop + openfake",
+      "threshold": 0.0026438855566084385,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    {
+      "recipe": "probability mean T=0.75 \u00b7 Smaug 3-crop + openfake",
+      "threshold": 0.01491771824657917,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 7,
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8888888888888888,
+      "same_recipe_loo": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    }
+  ],
+  "heldout_selector": {
+    "tp": 6,
+    "fp": 4,
+    "fn": 3,
+    "tn": 3,
+    "accuracy": 0.5625,
+    "balanced_accuracy": 0.5476190476190476,
+    "folds": [
+      {
+        "image": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+        "recipe": "recompression mean \u00b7 smaug_ai_fast",
+        "threshold": 0.00039566666237078607,
+        "prediction": 0
+      },
+      {
+        "image": "test (1).png",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "test (7).jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+        "recipe": "T=(1.5,5) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+        "threshold": 0.1820184737443924,
+        "prediction": 0
+      },
+      {
+        "image": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+        "recipe": "T=(1.5,5) weight=0.75 \u00b7 Smaug 3-crop + SwinV2",
+        "threshold": 0.1820184737443924,
+        "prediction": 0
+      },
+      {
+        "image": "test (1).jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 1
+      },
+      {
+        "image": "test (2).jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 0
+      },
+      {
+        "image": "test (3).jpeg",
+        "recipe": "Qwen visual T=1.3 seed=7 weight 0.5 + Smaug 3-crop + trusted AI creation credential",
+        "threshold": 0.025119999423623085,
+        "prediction": 1
+      },
+      {
+        "image": "test (4).jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 0
+      },
+      {
+        "image": "test (5).jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + smaug_ai_fast",
+        "threshold": 0.002152099972590804,
+        "prediction": 0
+      },
+      {
+        "image": "test (6).jpeg",
+        "recipe": "median \u00b7 Smaug 3-crop + openfake + fsd",
+        "threshold": 0.025922728702425957,
+        "prediction": 1
+      },
+      {
+        "image": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+        "recipe": "Qwen visual T=1.6 seed=42 weight 0.1 + Smaug 3-crop",
+        "threshold": 0.002216000109910965,
+        "prediction": 1
+      }
+    ]
+  },
+  "heldout_batch_selector": {
+    "tp": 4,
+    "fp": 4,
+    "fn": 5,
+    "tn": 3,
+    "accuracy": 0.4375,
+    "balanced_accuracy": 0.4365079365079365
+  },
+  "historical_training": {
+    "images": 2031,
+    "recipes": {
+      "mean \u00b7 Smaug 3-crop": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333,
+        "threshold": 0.0481367707252502
+      },
+      "mean \u00b7 Smaug 3-crop + trusted AI creation credential": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 2,
+        "tn": 7,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8888888888888888,
+        "threshold": 0.0481367707252502
+      },
+      "max \u00b7 Smaug 3-crop": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333,
+        "threshold": 0.0481367707252502
+      },
+      "max \u00b7 Smaug 3-crop + trusted AI creation credential": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 2,
+        "tn": 7,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8888888888888888,
+        "threshold": 0.0481367707252502
+      },
+      "logit mean \u00b7 Smaug 3-crop": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333,
+        "threshold": -2.9843750085418557
+      },
+      "logit mean \u00b7 Smaug 3-crop + trusted AI creation credential": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 2,
+        "tn": 7,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8888888888888888,
+        "threshold": -2.9843750085418557
+      },
+      "mean \u00b7 SwinV2": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9093655347824096
+      },
+      "mean \u00b7 SwinV2 + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9093655347824096
+      },
+      "max \u00b7 SwinV2": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9093655347824096
+      },
+      "max \u00b7 SwinV2 + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9093655347824096
+      },
+      "logit mean \u00b7 SwinV2": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 2.305912590317716
+      },
+      "logit mean \u00b7 SwinV2 + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 2.305912590317716
+      },
+      "mean \u00b7 Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.0460564196109771
+      },
+      "mean \u00b7 Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.0460564196109771
+      },
+      "max \u00b7 Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.0460564196109771
+      },
+      "max \u00b7 Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.0460564196109771
+      },
+      "logit mean \u00b7 Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -3.0307373714277555
+      },
+      "logit mean \u00b7 Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -3.0307373714277555
+      },
+      "mean \u00b7 gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9338733553886414
+      },
+      "mean \u00b7 gapl + trusted AI creation credential": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9338733553886414
+      },
+      "max \u00b7 gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9338733553886414
+      },
+      "max \u00b7 gapl + trusted AI creation credential": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9338733553886414
+      },
+      "logit mean \u00b7 gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 2.6477690741144015
+      },
+      "logit mean \u00b7 gapl + trusted AI creation credential": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 2.6477690741144015
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.4997361554014788
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.4997361554014788
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 5,
+        "tn": 6,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6507936507936507,
+        "threshold": 0.9834280610084534
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 5,
+        "tn": 6,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6507936507936507,
+        "threshold": 0.9834280610084534
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -1.0924224993894405
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -1.0924224993894405
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "random forest \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + SwinV2": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "mean \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.4818071899935603
+      },
+      "mean \u00b7 Smaug 3-crop + Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.4818071899935603
+      },
+      "max \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.9303739666938782
+      },
+      "max \u00b7 Smaug 3-crop + Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9303739666938782
+      },
+      "logit mean \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -2.2315410512744007
+      },
+      "logit mean \u00b7 Smaug 3-crop + Detectra + trusted AI creation credential": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778,
+        "threshold": -2.2315410512744007
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "random forest \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 3,
+        "tn": 6,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7619047619047619
+      },
+      "extra trees \u00b7 Smaug 3-crop + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "mean \u00b7 Smaug 3-crop + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.49959140453756845
+      },
+      "mean \u00b7 Smaug 3-crop + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.49959140453756845
+      },
+      "max \u00b7 Smaug 3-crop + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9806796312332152
+      },
+      "max \u00b7 Smaug 3-crop + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9806796312332152
+      },
+      "logit mean \u00b7 Smaug 3-crop + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -0.4696840720811668
+      },
+      "logit mean \u00b7 Smaug 3-crop + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -0.4696840720811668
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "random forest \u00b7 Smaug 3-crop + gapl": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "mean \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.4744460899382829
+      },
+      "mean \u00b7 SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.4744460899382829
+      },
+      "max \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.933648407459259
+      },
+      "max \u00b7 SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.933648407459259
+      },
+      "logit mean \u00b7 SwinV2 + Detectra": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 8,
+        "tn": 6,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4841269841269841,
+        "threshold": -0.9379444419297871
+      },
+      "logit mean \u00b7 SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 6,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5396825396825397,
+        "threshold": -0.9379444419297871
+      },
+      "logistic C=.05 \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "logistic C=1 \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "logistic C=10 \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "RBF SVM \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "random forest \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "extra trees \u00b7 SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "mean \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.4947438873296051
+      },
+      "mean \u00b7 SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.4947438873296051
+      },
+      "max \u00b7 SwinV2 + gapl": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9835879802703856
+      },
+      "max \u00b7 SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9835879802703856
+      },
+      "logit mean \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.9644144370943111
+      },
+      "logit mean \u00b7 SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.9644144370943111
+      },
+      "logistic C=.05 \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=1 \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=10 \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "RBF SVM \u00b7 SwinV2 + gapl": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "random forest \u00b7 SwinV2 + gapl": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "extra trees \u00b7 SwinV2 + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mean \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.49998372687196024
+      },
+      "mean \u00b7 Detectra + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.49998372687196024
+      },
+      "max \u00b7 Detectra + gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9320394992828368
+      },
+      "max \u00b7 Detectra + gapl + trusted AI creation credential": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556,
+        "threshold": 0.9320394992828368
+      },
+      "logit mean \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.08582531768435209
+      },
+      "logit mean \u00b7 Detectra + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.08582531768435209
+      },
+      "logistic C=.05 \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=1 \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=10 \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "RBF SVM \u00b7 Detectra + gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "random forest \u00b7 Detectra + gapl": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "extra trees \u00b7 Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.33542755564364285
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.33542755564364285
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 5,
+        "tn": 6,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6507936507936507,
+        "threshold": 0.9638254046440125
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 5,
+        "tn": 6,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6507936507936507,
+        "threshold": 0.9638254046440125
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -1.7479385728323156
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -1.7479385728323156
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "random forest \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + SwinV2 + Detectra": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.3506687715416774
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.3506687715416774
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.990917980670929
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.990917980670929
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -1.3345224337886152
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": -1.3345224337886152
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "random forest \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + SwinV2 + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mean \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.333909989309177
+      },
+      "mean \u00b7 Smaug 3-crop + Detectra + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.333909989309177
+      },
+      "max \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9801262021064758
+      },
+      "max \u00b7 Smaug 3-crop + Detectra + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9801262021064758
+      },
+      "logit mean \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -1.0858355246590505
+      },
+      "logit mean \u00b7 Smaug 3-crop + Detectra + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -1.0858355246590505
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "random forest \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mean \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.36389292031526566
+      },
+      "mean \u00b7 SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": 0.36389292031526566
+      },
+      "max \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9832568764686584
+      },
+      "max \u00b7 SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952,
+        "threshold": 0.9832568764686584
+      },
+      "logit mean \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.8146883835153217
+      },
+      "logit mean \u00b7 SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112,
+        "threshold": -0.8146883835153217
+      },
+      "logistic C=.05 \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=1 \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "logistic C=10 \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "RBF SVM \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 6,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5396825396825397
+      },
+      "random forest \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "extra trees \u00b7 SwinV2 + Detectra + gapl": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.410845572449034
+      },
+      "mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": 0.410845572449034
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9911069273948668
+      },
+      "max \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222,
+        "threshold": 0.9911069273948668
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -1.5912805850358183
+      },
+      "logit mean \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl + trusted AI creation credential": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666,
+        "threshold": -1.5912805850358183
+      },
+      "logistic C=.05 \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "logistic C=1 \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "logistic C=10 \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "RBF SVM \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "random forest \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "extra trees \u00b7 Smaug 3-crop + SwinV2 + Detectra + gapl": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      }
+    },
+    "operating_points": {
+      "Smaug 3-crop \u00b7 1.0% budget": {
+        "low": 0.0010322310263291,
+        "high": 0.2487774342298507,
+        "ai_caught": 5,
+        "real_flagged": 0,
+        "ai_cleared": 2,
+        "real_cleared": 6,
+        "review": 3
+      },
+      "Smaug 3-crop \u00b7 2.5% budget": {
+        "low": 0.0022518471814692,
+        "high": 0.0374205708503723,
+        "ai_caught": 7,
+        "real_flagged": 0,
+        "ai_cleared": 2,
+        "real_cleared": 6,
+        "review": 1
+      },
+      "Smaug 3-crop \u00b7 5.0% budget": {
+        "low": 0.0082303117960691,
+        "high": 0.0082303117960691,
+        "ai_caught": 7,
+        "real_flagged": 1,
+        "ai_cleared": 2,
+        "real_cleared": 6,
+        "review": 0
+      },
+      "Smaug 3-crop \u00b7 10.0% budget": {
+        "low": 0.0025775542017072,
+        "high": 0.0025775542017072,
+        "ai_caught": 7,
+        "real_flagged": 1,
+        "ai_cleared": 2,
+        "real_cleared": 6,
+        "review": 0
+      },
+      "Smaug 3-crop \u00b7 20.0% budget": {
+        "low": 0.0010649627074599,
+        "high": 0.0010649627074599,
+        "ai_caught": 7,
+        "real_flagged": 1,
+        "ai_cleared": 2,
+        "real_cleared": 6,
+        "review": 0
+      },
+      "SwinV2 \u00b7 1.0% budget": {
+        "low": 0.0003660470247268,
+        "high": 0.998124063014984,
+        "ai_caught": 2,
+        "real_flagged": 0,
+        "ai_cleared": 0,
+        "real_cleared": 1,
+        "review": 13
+      },
+      "SwinV2 \u00b7 2.5% budget": {
+        "low": 0.001333441119641,
+        "high": 0.9966074228286744,
+        "ai_caught": 2,
+        "real_flagged": 0,
+        "ai_cleared": 1,
+        "real_cleared": 2,
+        "review": 11
+      },
+      "SwinV2 \u00b7 5.0% budget": {
+        "low": 0.0036533109378069,
+        "high": 0.982526421546936,
+        "ai_caught": 3,
+        "real_flagged": 1,
+        "ai_cleared": 2,
+        "real_cleared": 3,
+        "review": 7
+      },
+      "SwinV2 \u00b7 10.0% budget": {
+        "low": 0.0166134983301162,
+        "high": 0.8901881575584412,
+        "ai_caught": 3,
+        "real_flagged": 1,
+        "ai_cleared": 3,
+        "real_cleared": 5,
+        "review": 4
+      },
+      "SwinV2 \u00b7 20.0% budget": {
+        "low": 0.0475439764559268,
+        "high": 0.0475439764559268,
+        "ai_caught": 4,
+        "real_flagged": 1,
+        "ai_cleared": 5,
+        "real_cleared": 6,
+        "review": 0
+      },
+      "Detectra \u00b7 1.0% budget": {
+        "low": 7.79095062171109e-05,
+        "high": 0.9711345434188844,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 1,
+        "real_cleared": 0,
+        "review": 14
+      },
+      "Detectra \u00b7 2.5% budget": {
+        "low": 0.0003364103613421,
+        "high": 0.9037325382232666,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 1,
+        "real_cleared": 1,
+        "review": 13
+      },
+      "Detectra \u00b7 5.0% budget": {
+        "low": 0.0010849315440282,
+        "high": 0.7739486694335938,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 2,
+        "real_cleared": 4,
+        "review": 9
+      },
+      "Detectra \u00b7 10.0% budget": {
+        "low": 0.0036054353695362,
+        "high": 0.4289780855178833,
+        "ai_caught": 2,
+        "real_flagged": 0,
+        "ai_cleared": 3,
+        "real_cleared": 4,
+        "review": 7
+      },
+      "Detectra \u00b7 20.0% budget": {
+        "low": 0.0235525928437709,
+        "high": 0.1219387874007225,
+        "ai_caught": 3,
+        "real_flagged": 0,
+        "ai_cleared": 5,
+        "real_cleared": 6,
+        "review": 2
+      },
+      "gapl \u00b7 1.0% budget": {
+        "low": 2.833714461303316e-05,
+        "high": 0.999692678451538,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 2,
+        "real_cleared": 0,
+        "review": 13
+      },
+      "gapl \u00b7 2.5% budget": {
+        "low": 4.6686953282915056e-05,
+        "high": 0.9987527132034302,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 4,
+        "real_cleared": 3,
+        "review": 8
+      },
+      "gapl \u00b7 5.0% budget": {
+        "low": 0.0001376862783217,
+        "high": 0.992711067199707,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 6,
+        "real_cleared": 4,
+        "review": 5
+      },
+      "gapl \u00b7 10.0% budget": {
+        "low": 0.0035381535999476,
+        "high": 0.9231257438659668,
+        "ai_caught": 1,
+        "real_flagged": 0,
+        "ai_cleared": 7,
+        "real_cleared": 4,
+        "review": 4
+      },
+      "gapl \u00b7 20.0% budget": {
+        "low": 0.3219760358333587,
+        "high": 0.4110297858715057,
+        "ai_caught": 2,
+        "real_flagged": 0,
+        "ai_cleared": 7,
+        "real_cleared": 6,
+        "review": 1
+      }
+    }
+  },
+  "historical_forensic_training": {
+    "sources": 39,
+    "recipes": {
+      "native \u00b7 physical \u00b7 logistic C=0.01": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 6,
+        "tn": 4,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.45238095238095233
+      },
+      "native \u00b7 physical \u00b7 logistic C=0.05": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 5,
+        "tn": 4,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5079365079365079
+      },
+      "native \u00b7 physical \u00b7 logistic C=0.25": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 5,
+        "tn": 4,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5079365079365079
+      },
+      "native \u00b7 physical \u00b7 logistic C=1": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 5,
+        "tn": 2,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.36507936507936506
+      },
+      "native \u00b7 physical \u00b7 logistic C=4": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 5,
+        "tn": 2,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.36507936507936506
+      },
+      "native \u00b7 physical \u00b7 logistic C=16": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 physical \u00b7 forest depth 2": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "native \u00b7 physical \u00b7 forest depth 4": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "native \u00b7 physical \u00b7 forest depth 6": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "native \u00b7 patch residual and spectral \u00b7 real-only q=0.75": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch residual and spectral \u00b7 real-only q=0.85": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 patch residual and spectral \u00b7 real-only q=0.9": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 patch residual and spectral \u00b7 real-only q=0.95": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=0.01": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=0.05": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=0.25": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 2,
+        "tn": 2,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5317460317460317
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=1": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.47619047619047616
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=4": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 5,
+        "tn": 2,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.36507936507936506
+      },
+      "native \u00b7 patch residual and spectral \u00b7 logistic C=16": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 6,
+        "tn": 2,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.30952380952380953
+      },
+      "native \u00b7 patch residual and spectral \u00b7 forest depth 2": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 6,
+        "tn": 2,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.30952380952380953
+      },
+      "native \u00b7 patch residual and spectral \u00b7 forest depth 4": {
+        "tp": 3,
+        "fp": 4,
+        "fn": 6,
+        "tn": 3,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.38095238095238093
+      },
+      "native \u00b7 patch residual and spectral \u00b7 forest depth 6": {
+        "tp": 3,
+        "fp": 4,
+        "fn": 6,
+        "tn": 3,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.38095238095238093
+      },
+      "native \u00b7 patch without phase \u00b7 real-only q=0.75": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 3,
+        "tn": 1,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.40476190476190477
+      },
+      "native \u00b7 patch without phase \u00b7 real-only q=0.85": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 patch without phase \u00b7 real-only q=0.9": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 patch without phase \u00b7 real-only q=0.95": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=0.01": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=0.05": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=0.25": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=1": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 4,
+        "tn": 2,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.42063492063492064
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=4": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 6,
+        "tn": 2,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.30952380952380953
+      },
+      "native \u00b7 patch without phase \u00b7 logistic C=16": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 6,
+        "tn": 2,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.30952380952380953
+      },
+      "native \u00b7 patch without phase \u00b7 forest depth 2": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 9,
+        "tn": 2,
+        "accuracy": 0.125,
+        "balanced_accuracy": 0.14285714285714285
+      },
+      "native \u00b7 patch without phase \u00b7 forest depth 4": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 9,
+        "tn": 2,
+        "accuracy": 0.125,
+        "balanced_accuracy": 0.14285714285714285
+      },
+      "native \u00b7 patch without phase \u00b7 forest depth 6": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 9,
+        "tn": 2,
+        "accuracy": 0.125,
+        "balanced_accuracy": 0.14285714285714285
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=0.01": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=0.05": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=0.25": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=1": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=4": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 logistic C=16": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 5,
+        "tn": 3,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4365079365079365
+      },
+      "native \u00b7 forensic score and measurements \u00b7 forest depth 2": {
+        "tp": 2,
+        "fp": 4,
+        "fn": 7,
+        "tn": 3,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.32539682539682535
+      },
+      "native \u00b7 forensic score and measurements \u00b7 forest depth 4": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "native \u00b7 forensic score and measurements \u00b7 forest depth 6": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=0.01": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=0.05": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=0.25": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=1": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=4": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.47619047619047616
+      },
+      "native \u00b7 all forensic measurements \u00b7 logistic C=16": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.47619047619047616
+      },
+      "native \u00b7 all forensic measurements \u00b7 forest depth 2": {
+        "tp": 0,
+        "fp": 6,
+        "fn": 9,
+        "tn": 1,
+        "accuracy": 0.0625,
+        "balanced_accuracy": 0.07142857142857142
+      },
+      "native \u00b7 all forensic measurements \u00b7 forest depth 4": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "native \u00b7 all forensic measurements \u00b7 forest depth 6": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=0.01": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 7,
+        "tn": 5,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.46825396825396826
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=0.05": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 7,
+        "tn": 4,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.3968253968253968
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=0.25": {
+        "tp": 2,
+        "fp": 4,
+        "fn": 7,
+        "tn": 3,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.32539682539682535
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=1": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=4": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 logistic C=16": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 forest depth 2": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 8,
+        "tn": 3,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.2698412698412698
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 forest depth 4": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 9,
+        "tn": 3,
+        "accuracy": 0.1875,
+        "balanced_accuracy": 0.21428571428571427
+      },
+      "paired resize/JPEG views \u00b7 physical \u00b7 forest depth 6": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 9,
+        "tn": 3,
+        "accuracy": 0.1875,
+        "balanced_accuracy": 0.21428571428571427
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 real-only q=0.75": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 2,
+        "tn": 2,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5317460317460317
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 real-only q=0.85": {
+        "tp": 6,
+        "fp": 4,
+        "fn": 3,
+        "tn": 3,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5476190476190476
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 real-only q=0.9": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 real-only q=0.95": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 4,
+        "tn": 5,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6349206349206349
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=0.01": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 4,
+        "tn": 2,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.42063492063492064
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=0.05": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 4,
+        "tn": 0,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.2777777777777778
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=0.25": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.47619047619047616
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=1": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 2,
+        "tn": 2,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5317460317460317
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=4": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 3,
+        "tn": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.47619047619047616
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 logistic C=16": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 forest depth 2": {
+        "tp": 4,
+        "fp": 6,
+        "fn": 5,
+        "tn": 1,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.2936507936507936
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 forest depth 4": {
+        "tp": 3,
+        "fp": 4,
+        "fn": 6,
+        "tn": 3,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.38095238095238093
+      },
+      "paired resize/JPEG views \u00b7 patch residual and spectral \u00b7 forest depth 6": {
+        "tp": 2,
+        "fp": 4,
+        "fn": 7,
+        "tn": 3,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.32539682539682535
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 real-only q=0.75": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 2,
+        "tn": 2,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5317460317460317
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 real-only q=0.85": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 4,
+        "tn": 3,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4920634920634921
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 real-only q=0.9": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 real-only q=0.95": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=0.01": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 4,
+        "tn": 1,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.3492063492063492
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=0.05": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 4,
+        "tn": 1,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.3492063492063492
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=0.25": {
+        "tp": 7,
+        "fp": 6,
+        "fn": 2,
+        "tn": 1,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.46031746031746035
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=1": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 2,
+        "tn": 2,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5317460317460317
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=4": {
+        "tp": 6,
+        "fp": 4,
+        "fn": 3,
+        "tn": 3,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5476190476190476
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 logistic C=16": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 forest depth 2": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 7,
+        "tn": 2,
+        "accuracy": 0.25,
+        "balanced_accuracy": 0.25396825396825395
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 forest depth 4": {
+        "tp": 2,
+        "fp": 4,
+        "fn": 7,
+        "tn": 3,
+        "accuracy": 0.3125,
+        "balanced_accuracy": 0.32539682539682535
+      },
+      "paired resize/JPEG views \u00b7 patch without phase \u00b7 forest depth 6": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 9,
+        "tn": 3,
+        "accuracy": 0.1875,
+        "balanced_accuracy": 0.21428571428571427
+      }
+    }
+  },
+  "stacking": {
+    "Logistic regression \u00b7 native detectors \u00b7 C=0.001": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5873015873015872
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=0.01": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5873015873015872
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=0.05": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5238095238095237
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=0.1": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5238095238095238
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=0.25": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.4920634920634921
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=1": {
+      "tp": 4,
+      "fp": 4,
+      "fn": 5,
+      "tn": 3,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.4365079365079365,
+      "auc": 0.5079365079365079
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=4": {
+      "tp": 4,
+      "fp": 4,
+      "fn": 5,
+      "tn": 3,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.4365079365079365,
+      "auc": 0.5396825396825398
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=16": {
+      "tp": 6,
+      "fp": 4,
+      "fn": 3,
+      "tn": 3,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5476190476190476,
+      "auc": 0.5396825396825398
+    },
+    "Logistic regression \u00b7 native detectors \u00b7 C=64": {
+      "tp": 6,
+      "fp": 4,
+      "fn": 3,
+      "tn": 3,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5476190476190476,
+      "auc": 0.5396825396825398
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=0.001": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 5,
+      "tn": 6,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6507936507936507,
+      "auc": 0.7301587301587302
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=0.01": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 5,
+      "tn": 6,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6507936507936507,
+      "auc": 0.7142857142857142
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=0.05": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 4,
+      "tn": 6,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.7063492063492063,
+      "auc": 0.6666666666666667
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=0.1": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 4,
+      "tn": 6,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.7063492063492063,
+      "auc": 0.6984126984126984
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=0.25": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 4,
+      "tn": 5,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6349206349206349,
+      "auc": 0.6507936507936507
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=1": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "tn": 4,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5634920634920635,
+      "auc": 0.6190476190476191
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=4": {
+      "tp": 6,
+      "fp": 3,
+      "fn": 3,
+      "tn": 4,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6190476190476191,
+      "auc": 0.6190476190476191
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=16": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "tn": 4,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5634920634920635,
+      "auc": 0.6507936507936508
+    },
+    "Logistic regression \u00b7 all pooled detectors \u00b7 C=64": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "tn": 4,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5634920634920635,
+      "auc": 0.6666666666666667
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=0.001": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "tn": 5,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5793650793650793,
+      "auc": 0.5873015873015873
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=0.01": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 6,
+      "tn": 5,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5238095238095238,
+      "auc": 0.5555555555555556
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=0.05": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 6,
+      "tn": 5,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5238095238095238,
+      "auc": 0.5238095238095237
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=0.1": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5396825396825397
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=0.25": {
+      "tp": 4,
+      "fp": 4,
+      "fn": 5,
+      "tn": 3,
+      "accuracy": 0.4375,
+      "balanced_accuracy": 0.4365079365079365,
+      "auc": 0.5396825396825398
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=1": {
+      "tp": 5,
+      "fp": 4,
+      "fn": 4,
+      "tn": 3,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.4920634920634921,
+      "auc": 0.5396825396825398
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=4": {
+      "tp": 6,
+      "fp": 4,
+      "fn": 3,
+      "tn": 3,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5476190476190476,
+      "auc": 0.5714285714285714
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=16": {
+      "tp": 6,
+      "fp": 4,
+      "fn": 3,
+      "tn": 3,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5476190476190476,
+      "auc": 0.6031746031746033
+    },
+    "Logistic regression \u00b7 recompression pooled detectors \u00b7 C=64": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 3,
+      "tn": 2,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.47619047619047616,
+      "auc": 0.6190476190476191
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=0.001": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 3,
+      "tn": 7,
+      "accuracy": 0.8125,
+      "balanced_accuracy": 0.8333333333333333,
+      "auc": 0.8253968253968255
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=0.01": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 4,
+      "tn": 7,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7777777777777778,
+      "auc": 0.7936507936507936
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=0.05": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 5,
+      "tn": 6,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6507936507936507,
+      "auc": 0.8095238095238095
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=0.1": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 4,
+      "tn": 6,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.7063492063492063,
+      "auc": 0.761904761904762
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=0.25": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 4,
+      "tn": 6,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.7063492063492063,
+      "auc": 0.7777777777777778
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=1": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3,
+      "tn": 6,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7619047619047619,
+      "auc": 0.7936507936507936
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=4": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3,
+      "tn": 6,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7619047619047619,
+      "auc": 0.7619047619047619
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=16": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3,
+      "tn": 6,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7619047619047619,
+      "auc": 0.7619047619047619
+    },
+    "Logistic regression \u00b7 crops pooled detectors \u00b7 C=64": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3,
+      "tn": 6,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7619047619047619,
+      "auc": 0.7777777777777777
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=0.001": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "tn": 5,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5793650793650793,
+      "auc": 0.6666666666666667
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=0.01": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "tn": 5,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5793650793650793,
+      "auc": 0.6666666666666667
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=0.05": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "tn": 5,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5793650793650793,
+      "auc": 0.6349206349206349
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=0.1": {
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "tn": 4,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5079365079365079,
+      "auc": 0.5714285714285714
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=0.25": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "tn": 4,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5634920634920635,
+      "auc": 0.5555555555555556
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=1": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "tn": 4,
+      "accuracy": 0.5625,
+      "balanced_accuracy": 0.5634920634920635,
+      "auc": 0.5714285714285714
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=4": {
+      "tp": 6,
+      "fp": 3,
+      "fn": 3,
+      "tn": 4,
+      "accuracy": 0.625,
+      "balanced_accuracy": 0.6190476190476191,
+      "auc": 0.6031746031746033
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=16": {
+      "tp": 7,
+      "fp": 3,
+      "fn": 2,
+      "tn": 4,
+      "accuracy": 0.6875,
+      "balanced_accuracy": 0.6746031746031746,
+      "auc": 0.5873015873015873
+    },
+    "Logistic regression \u00b7 resize pooled detectors \u00b7 C=64": {
+      "tp": 8,
+      "fp": 3,
+      "fn": 1,
+      "tn": 4,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.7301587301587301,
+      "auc": 0.5873015873015873
+    }
+  },
+  "coverage": {
+    "Smaug 3-crop": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "SwinV2": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "Detectra": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "Community Forensics": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "dima806": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "DinoLizer": {
+      "scope": "local",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "TruFor": {
+      "scope": "tamper",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "MVSS-Net": {
+      "scope": "tamper",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "DFD-HR": {
+      "scope": "face",
+      "views_scored": 100,
+      "native_scored": 12,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "SBI (app)": {
+      "scope": "face",
+      "views_scored": 100,
+      "native_scored": 12,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "openfake": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "metaproof": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cpu",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "image_aigi": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "smaug_ai_fast": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cuda:0",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "image_aigi_swin": {
+      "scope": "whole",
+      "views_scored": 0,
+      "native_scored": 0,
+      "device": null,
+      "attempts": [
+        {
+          "reason": "missing or incomplete files: model.safetensors (SHA-256 mismatch), config.json (SHA-256 mismatch), preprocessor_config.json (SHA-256 mismatch)"
+        }
+      ],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "twind": {
+      "scope": "face",
+      "views_scored": 0,
+      "native_scored": 0,
+      "device": null,
+      "attempts": [
+        {
+          "reason": "TwinD checkpoint and SCRFD checkpoint absent from the local model directory"
+        }
+      ],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "clip_vit_b32": {
+      "scope": "caption contrast",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "clip_vit_l14": {
+      "scope": "caption contrast",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "blip_itm_base": {
+      "scope": "caption contrast",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "vilt_b32_itm": {
+      "scope": "caption contrast",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "diffusionprint_trufor": {
+      "scope": "local",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "iid_net": {
+      "scope": "local",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": 1024,
+      "checkpoint_sha256": null
+    },
+    "image_aigi_swin (local unpinned checkpoint)": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "Local Safetensors only. The bytes do not match the registered manifest.",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": "b25261b52954f721400260490d93f0c2a5afadd67ea002cbbec66082b8a0b037"
+    },
+    "pscc_net": {
+      "scope": "tamper",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": 384,
+      "checkpoint_sha256": null
+    },
+    "mantra_net": {
+      "scope": "tamper",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": 384,
+      "checkpoint_sha256": null
+    },
+    "fsd": {
+      "scope": "whole",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "Full FP64 checkpoint on original images. The FP32 trial was rejected because the raw statistic changed.",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "sbi_detector (full-frame control)": {
+      "scope": "face input control",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "efficientnet_ffpp (full-frame control)": {
+      "scope": "face input control",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "xception_ffpp (full-frame control)": {
+      "scope": "face input control",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "mesonet4 (full-frame control)": {
+      "scope": "face input control",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "sbi_detector": {
+      "scope": "face",
+      "views_scored": 35,
+      "native_scored": 12,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "efficientnet_ffpp": {
+      "scope": "face",
+      "views_scored": 35,
+      "native_scored": 12,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "xception_ffpp": {
+      "scope": "face",
+      "views_scored": 35,
+      "native_scored": 12,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "mesonet4": {
+      "scope": "face",
+      "views_scored": 35,
+      "native_scored": 12,
+      "device": "cuda",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "fsfm": {
+      "scope": "face",
+      "views_scored": 37,
+      "native_scored": 14,
+      "device": "cuda:0",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "gapl": {
+      "scope": "whole",
+      "views_scored": 144,
+      "native_scored": 16,
+      "device": "cuda:0",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "maskclip": {
+      "scope": "local",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda:0",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "relayformer": {
+      "scope": "tamper",
+      "views_scored": 48,
+      "native_scored": 16,
+      "device": "cuda:0",
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "Approach 5": {
+      "scope": "whole",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "CLIP head": {
+      "scope": "whole",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    },
+    "Approach 5 + CLIP": {
+      "scope": "whole",
+      "views_scored": 16,
+      "native_scored": 16,
+      "device": null,
+      "attempts": [],
+      "note": "",
+      "input_long_edge_cap": null,
+      "checkpoint_sha256": null
+    }
+  },
+  "stress": {
+    "Smaug 3-crop": {
+      "native": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "jpeg90": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mobile768": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "center80": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "left80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "right80": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      }
+    },
+    "SwinV2": {
+      "native": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "jpeg90": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 6,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5396825396825397
+      },
+      "jpeg60": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 8,
+        "tn": 6,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4841269841269841
+      },
+      "mobile768": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 8,
+        "tn": 6,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4841269841269841
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 6,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5396825396825397
+      },
+      "center80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "left80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "right80": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      }
+    },
+    "Detectra": {
+      "native": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "jpeg90": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "jpeg60": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mobile768": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "center80": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "left80": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "right80": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      }
+    },
+    "Community Forensics": {
+      "native": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "jpeg90": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "jpeg60": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "mobile768": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "small384": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "mirror": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "center80": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "left80": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "right80": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      }
+    },
+    "dima806": {
+      "native": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "jpeg90": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "jpeg60": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "mobile768": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "small384": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "mirror": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "center80": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "left80": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "right80": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      }
+    },
+    "openfake": {
+      "native": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "jpeg90": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "jpeg60": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mobile768": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "small384": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mirror": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "center80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "left80": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "right80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      }
+    },
+    "metaproof": {
+      "native": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5793650793650793
+      },
+      "jpeg90": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5793650793650793
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "mobile768": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "small384": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 7,
+        "tn": 5,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.46825396825396826
+      },
+      "mirror": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5793650793650793
+      },
+      "center80": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5793650793650793
+      },
+      "left80": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "right80": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 5,
+        "tn": 5,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5793650793650793
+      }
+    },
+    "image_aigi": {
+      "native": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "jpeg90": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "jpeg60": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "mobile768": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "small384": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "mirror": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "center80": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "left80": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 1,
+        "tn": 0,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      "right80": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 1,
+        "tn": 1,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5158730158730158
+      }
+    },
+    "smaug_ai_fast": {
+      "native": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 3,
+        "tn": 6,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7619047619047619
+      },
+      "jpeg90": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 5,
+        "tn": 6,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6507936507936507
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      },
+      "mobile768": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "center80": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 4,
+        "tn": 6,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7063492063492063
+      },
+      "left80": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "right80": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      }
+    },
+    "image_aigi_swin (local unpinned checkpoint)": {
+      "native": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "jpeg90": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 6,
+        "tn": 4,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.45238095238095233
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "mobile768": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "small384": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 4,
+        "tn": 4,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5634920634920635
+      },
+      "mirror": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 6,
+        "tn": 4,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.45238095238095233
+      },
+      "center80": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "left80": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 6,
+        "tn": 5,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5238095238095238
+      },
+      "right80": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 6,
+        "tn": 4,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.45238095238095233
+      }
+    },
+    "fsd": {
+      "native": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 6,
+        "tn": 6,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.5952380952380952
+      }
+    },
+    "gapl": {
+      "native": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "jpeg90": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "jpeg60": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "mobile768": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 7,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.5
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "center80": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 8,
+        "tn": 6,
+        "accuracy": 0.4375,
+        "balanced_accuracy": 0.4841269841269841
+      },
+      "left80": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "right80": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 6,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5396825396825397
+      }
+    },
+    "Smaug 3-crop with Arena cutoff 0.04814": {
+      "native": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "jpeg90": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mobile768": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "small384": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "mirror": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "center80": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 3,
+        "tn": 6,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7619047619047619
+      },
+      "left80": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      "right80": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 7,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8333333333333333
+      }
+    },
+    "W4 fixed 0.50": {
+      "native": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "jpeg90": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "jpeg60": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "mobile768": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 7,
+        "accuracy": 0.5625,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      "small384": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "tn": 7,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      "mirror": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "center80": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 7,
+        "accuracy": 0.6875,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      "left80": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 7,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "right80": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 4,
+        "tn": 7,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7777777777777778
+      }
+    }
+  },
+  "per_image": [
+    {
+      "name": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+      "label": "ai",
+      "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+      "fitted_score": 0.002152099972590804,
+      "fitted_prediction": 1,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "test (1).png",
+      "label": "ai",
+      "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+      "fitted_score": 0.8997650742530823,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "test (7).jpeg",
+      "label": "ai",
+      "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+      "fitted_score": 0.8346266746520996,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+      "label": "ai",
+      "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+      "fitted_score": 0.9013411998748779,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+      "label": "ai",
+      "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+      "fitted_score": 0.5063912868499756,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+      "label": "ai",
+      "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+      "fitted_score": 0.8756191730499268,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+      "label": "ai",
+      "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+      "fitted_score": 0.5618646144866943,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+      "label": "ai",
+      "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+      "fitted_score": 0.0022835000418126583,
+      "fitted_prediction": 1,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+      "label": "ai",
+      "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+      "fitted_score": 0.002311399905011058,
+      "fitted_prediction": 1,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "test (1).jpeg",
+      "label": "real",
+      "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+      "fitted_score": 0.4811824858188629,
+      "fitted_prediction": 1,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "test (2).jpeg",
+      "label": "real",
+      "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+      "fitted_score": 0.00010440000187372789,
+      "fitted_prediction": 0,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "test (3).jpeg",
+      "label": "real",
+      "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+      "fitted_score": 0.0003311999898869544,
+      "fitted_prediction": 0,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "test (4).jpeg",
+      "label": "real",
+      "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+      "fitted_score": 0.0004121999954804778,
+      "fitted_prediction": 0,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "test (5).jpeg",
+      "label": "real",
+      "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+      "fitted_score": 0.00017189999925903976,
+      "fitted_prediction": 0,
+      "heldout_prediction": 0
+    },
+    {
+      "name": "test (6).jpeg",
+      "label": "real",
+      "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+      "fitted_score": 0.00012599999899975955,
+      "fitted_prediction": 0,
+      "heldout_prediction": 1
+    },
+    {
+      "name": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+      "label": "real",
+      "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+      "fitted_score": 0.002091800095513463,
+      "fitted_prediction": 0,
+      "heldout_prediction": 1
+    }
+  ],
+  "vision_dispositions": {
+    "Qwen visual T=0 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen visual T=0.1 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=0.25 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=0.5 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=0.7 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=1 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen visual T=1.3 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen visual T=1.6 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen visual T=2 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen skeptical T=0 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen skeptical T=0.7 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen skeptical T=1.3 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=0.7 seed=7": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 1,
+      "correct_decided": 6
+    },
+    "Qwen visual T=1.3 seed=7": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 7
+    },
+    "Qwen neutral_prior T=0 seed=42": {
+      "valid": 16,
+      "decided": 0,
+      "uncertain": 16,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 0
+    },
+    "Qwen neutral_prior T=0.7 seed=42": {
+      "valid": 16,
+      "decided": 0,
+      "uncertain": 16,
+      "ai_caught": 0,
+      "real_flagged": 0,
+      "correct_decided": 0
+    },
+    "Qwen region_review T=0 seed=42": {
+      "valid": 16,
+      "decided": 16,
+      "uncertain": 0,
+      "ai_caught": 1,
+      "real_flagged": 0,
+      "correct_decided": 8
+    }
+  }
+}

@@ -1,0 +1,1442 @@
+[
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 2557172,
+    "view": "native"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\jpeg90.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "3bbd588c21d9ad290d5493d2d06b58442c9916a6697569095ae33434ff214b30",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 368683,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\jpeg60.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "f7a23345a44b448f199755c54dd8803472799b443afe47a27f9a7a3f39e4f2e3",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 169662,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\mobile768.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "81f5d4baf0023d0b61ed4829e24bdc31a74c8e4cd6bab729200fee45f19547ce",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 67595,
+    "view": "mobile768"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\small384.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "a25e04f7e3f21f17191c628b7fbd8cce969b1034f920b423628ac2381599745f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 26653,
+    "view": "small384"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\mirror.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "23c29ef524baa4bb48e60aa9d183a9e35fdf3c6d735c46580513110e3d5c4ab0",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 537596,
+    "view": "mirror"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\center80.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "6b4637984a7f9739a1c2d0af4aed1c4f929d7df78a8f09b3e6f5302f1d2ba4b8",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 343394,
+    "view": "center80"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\left80.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "377245bbdc5ce24c39c61b628b4dde02c8efebe2d0eef8edf7820a4192fa047a",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 370341,
+    "view": "left80"
+  },
+  {
+    "filename": "ChatGPT Image Aug 13, 2026, 11_42_12 PM.png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42\\right80.jpg",
+    "source_sha256": "1930d848452b17cd5fc5d563258669fb3f9f902c16ea6a10a9860d7ab081fd42",
+    "sha256": "26b759b4476a526cf1a8b51910bd7953924e35de21efd26f8894aca5f4cfc013",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 324759,
+    "view": "right80"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\test (1).png",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 1136371,
+    "view": "native"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\jpeg90.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "61b1a2b201d30f0df50eb1291bdbf4aee787b6a2b1a9c42af6192bd03759377f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 198932,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\jpeg60.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "06c33413bdb3bbf1e03628891054feadf1fe3d920a2c98e8fcb9b067f0984299",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 96461,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\mobile768.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "6dd9fa39b252e6a9130a865f14915e7b4e20c1e6b9696f2c364560f7298e6f49",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 48687,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\small384.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "eac5463b54f441e6385215b2000b7dfacef773ba97fae2a8b274bd4c02c7e2de",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 21036,
+    "view": "small384"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\mirror.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "9a06248bd4e91eba836ba84a92ed0e48a2ee54d296b6b9dffb4a946a0493884f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 279974,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\center80.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "835abe99cda3c85ae352eb31d2aaf1f34697c25be8b363e17ffc332f3a8b8cee",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 198355,
+    "view": "center80"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\left80.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "cc73dea4b10578d5417d6cc10a743c580e435e61f1133e9b98aa680384df6555",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 192693,
+    "view": "left80"
+  },
+  {
+    "filename": "test (1).png",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505\\right80.jpg",
+    "source_sha256": "a61ac7f3dd29153182a9a4678f49093093f60fc345b4435a9f7d92992a33a505",
+    "sha256": "ed2d06adc815d89fb02845b43d10f5a7982986ba65da48fb29af90e4f52e415d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 197364,
+    "view": "right80"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\test (7).jpeg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 188843,
+    "view": "native"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\jpeg90.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "cfec3828ac7aa972add22229c8f7111000604d224a4dfce3434dbdce8903131e",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 265425,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\jpeg60.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "f5c0f88cc0b7fcffc60850da17b898acb45c229c2d9161210df1a9176cd6154c",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 156932,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\mobile768.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "cbf703c5f9926b46870e1ef26c0abca6edcb78c1c061fdbd4874c76693271691",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 54019,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\small384.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "3d1188ae7fd4ada3ac42edebc1952571a2d301f1b07c915365dde5de99a78a89",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 19871,
+    "view": "small384"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\mirror.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "ae14eea176d5d8bccf8020a92671622d38b75b06dd4c4d8958aeaf5910031dbe",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 436361,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\center80.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "4c52d9633dfdc1517008c910e6ead9fc963fa781aa6e205576c767d8f88c70e7",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 278208,
+    "view": "center80"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\left80.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "b1211d43f319b2693bb85b1caa658c24ef2faee0192676341c0727fa9427fd78",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 237680,
+    "view": "left80"
+  },
+  {
+    "filename": "test (7).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68\\right80.jpg",
+    "source_sha256": "9a8cec957233b5c0a05205f3e074a90ded490389d40ab5c73c5b26318125ee68",
+    "sha256": "4365f44ffd29e561648def00aa9863f246f0ecca9fe54799c3cf43d06f9f08ef",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 270623,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 142010,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\jpeg90.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "64ada37277e25a8ead3ed97a8d61d84fe07f912e8e98e1d097130bf4905f37f8",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 205398,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\jpeg60.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "1c0dd8303975e41b228d798b985df04b7f31f14a1629826069fa489a3c1cefce",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 128030,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\mobile768.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "5178bc39c9387ee50dc996a3ff077523a7a0fbd4405edaedb70e371be34a7e46",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 77162,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\small384.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "6e36cfadc1d7f02cd708f732c278d2a084dd0edf6ff61ffc8f34f11054c88884",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 30318,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\mirror.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "ff6522d57da84743e87b4800b8a71132d3a87792bfcae3d2c64500fbd53ef685",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 276888,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\center80.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "93e0bc548d840b4a7be28d9020e9da378c5ae472cc8b7fede8c938d7ec490e9a",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 233086,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\left80.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "9c5c3ea1d4a3df7714b63f3eb81518d42bce3e5df0800e00d8dcf18f59679bb5",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 214276,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-03 at 2.04.53 AM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884\\right80.jpg",
+    "source_sha256": "7453b1c7b6ae5168c68dcd4a9e60e2d37a61ac6890cd62ff7d83513f31884884",
+    "sha256": "b1f9433298d034f8308857421c8c924899838b9cf1448b7b138def3274b03915",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 220709,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 185682,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\jpeg90.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "2d1bd546fd484f0cafe998b93d6a0105f898dcbb4158f200278b7f725e6dd27e",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 291646,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\jpeg60.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "be55e4f382936a5cbec3e24e78cbfdd823e81f3fbc8bb11e3123506fd4d2f4da",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 167604,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\mobile768.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "902b46b33b02fb574910f60fc339c88b34d6901ae561761bb66dfd9809f1278a",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 70342,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\small384.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "9af5bc67afdcb2e47053613a65733ba3b28c0844c35ee49f6ff2f97ca45bf617",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 21574,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\mirror.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "41534a20f47f3e583a25209a2f4a330a359d7fd97b6b4bcb1393b17e57814a6e",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 430187,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\center80.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "c17227903fa1335ae345d9cc1cac2762aec661a07c20d3d2d7ddf3af1112eb1f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 292652,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\left80.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "27856993667c5e00a6a59f23653fc70c30ee79f5e01441fe2638fe5c8b811833",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 273406,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.38.25 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3\\right80.jpg",
+    "source_sha256": "9bb4119d1f7dc5be1b9258f62f2468f3528b7f8823a529b2afb1dad54a84ffe3",
+    "sha256": "539f50496e145829ea1e408b7da1d4509124872379e3ecb9b70354049ded0ab9",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 298839,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 195759,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\jpeg90.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "bb6480369930dc161c68783eb6ea13b841cbdab410255fb9eb5df64ac594300c",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 272616,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\jpeg60.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "16614120e47c3ece302d52fe00ebc406b3a8a50ba5aaf05fc5b095bd7830ba3d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 164848,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\mobile768.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "c60df1c713d5fbc55009ebc9543bf61a0022f809e0aa4eb0722ec0076db9899d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 62271,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\small384.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "93b5aa9588364bd0f2bffbefcdc17d9166616ffeca9531385ad36298a4f56f48",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 25614,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\mirror.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "e2bc4eb475fd453a1057cd8aca14b7a9cd76539998206243f3af081ff439310c",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 446615,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\center80.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "377a74396d0f948efbef9f0a3f4cb74f0045980de16731bacb32447282646817",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 307638,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\left80.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "6b17f1481eb2456f2264531fc430f37979d6b5a88bb2d0033e7e0996f545a36d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 303708,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.50.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177\\right80.jpg",
+    "source_sha256": "e76ec246435238f0bddf08e2bf275f146c716454f8c721d331a8fe86ebc7d177",
+    "sha256": "076da21305eadd0e687bfd94c7f2816c1bf94260ba504b1009c05aa130046a2e",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 305477,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 261929,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\jpeg90.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "e8384f20ba370dd1130b3fecd3b49b02d3bca34be2f5b8b2c364e6061bd6e61f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 382356,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\jpeg60.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "ed8c6cb7d9fc2cb40878e08d62fb071237636e421873b1a9c7b97e2d6bdf224b",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 226827,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\mobile768.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "8f9f690d9f10f8d3177f45777001f2999263db760403b8dfa094adb32ae4c753",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 68730,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\small384.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "9d7a50596c68afe84a69decf953533ba2a49e7c227ebdd52485ed8c7bc7f395d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 21219,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\mirror.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "be576bb475cbe23d18fbfa4f1226d928a1aa40e35e4c0e33fb970f1d1895aeea",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 510747,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\center80.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "37f22957f0c27b3584a067ccdb7c9b13de384ab15c08cf76cf6bdf4dc1c70d81",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 365239,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\left80.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "a597e14c2fc48d7b0288dda2e285dc083bb3f5d1b05908a5f3307d06c08b2e94",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 311152,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 3.52.09 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3\\right80.jpg",
+    "source_sha256": "b782810d36ef26f0195a6d7cc7c488cd11058a96ca6f73eda5ac047ffd2f6cb3",
+    "sha256": "60b7f9d086b2027020651bcf88726a7348f0a2299a9d0c3a8e03d41ff72578ac",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 375875,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 171790,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\jpeg90.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "980ad43b32bf68f977f57717c92d9c77c26e060884f2f58c4b19cb24bbd8c752",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 244431,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\jpeg60.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "4174a6bfd60e511a8d0013cc84dc4b4054cb7761a4e7c12f44e59008f7214362",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 151910,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\mobile768.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "247779085d4a677c5d335ca624188c547c4005ec491d0a194adef1632f8c9530",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 53365,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\small384.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "d563dab07e681439073025f2a48340d61b7a40715ade92eecaa9729e53331678",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 21722,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\mirror.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "01bbf05c52d1a7138f7b6a9ad7963899a4a2ce541f4b0bd30278ef20718521b0",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 421515,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\center80.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "4886955bc3aa4974402d5989bf0e101d8c62c974eaa44814a07768cecdcbd41f",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 303145,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\left80.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "58382097227be5a8def17ce5e12ea26621b485afd85066042bacf06d1af9855d",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 236560,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.00.35 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79\\right80.jpg",
+    "source_sha256": "97c92a41fdf18ef11dcc8d23dc24d3ea9c35dd9f04f9f4182c01aeaefb2a0b79",
+    "sha256": "840e57b09895050e725852c786aee890dd127e332e97e8a1ebf77736ff517d9a",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 295061,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\ai\\WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 174858,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\jpeg90.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "0ff8cc6747c48ca0a99dfa50ecec67278c64f2d7eb6749e9d771008851df2fa2",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 249124,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\jpeg60.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "feb467cf5a0078f5d9a18f29a66c2cccfacc65fcd1eb27ceeb11e2015128ccef",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 154776,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\mobile768.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "ffcd17e8602a1aa05c0f9a706c20d9deb0d1417cbfdcd8cd964caec7563e592e",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 53708,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\small384.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "89a087b68c41a196c1eee269e5ab29f7e5fea443bab4e9c6a17401d853043646",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 21916,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\mirror.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "2d61ac6585448525aba0797caf3f52bc27e95d8a0b6c7ea83d129c52e07a2fa6",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 428429,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\center80.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "b7b36b17f6cfe89e7a98243f07f39a603f9f482bf3b450f492f695b670bd483a",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 308307,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\left80.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "09101bc110259092a7c1bbfde4da11a191650b0fcf2fda4bdf6fdc86580581c5",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 241576,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-12-04 at 4.02.24 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb\\right80.jpg",
+    "source_sha256": "e15e511483e5b18185be3955041e62232627fc23ddbe2c23ec6c60c6a1eed9eb",
+    "sha256": "2e0e070ccf559d538ce5f4e7ae36da662396200e789c838f677f809dc5a9a910",
+    "ground_truth": "ai",
+    "y_true": 1,
+    "size_bytes": 300209,
+    "view": "right80"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (1).jpeg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 435492,
+    "view": "native"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\jpeg90.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "01b3d06d87aafe7e812f3dfbc8d63800b5f4900c0762b8b6c3293494fa2cbe1b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 423813,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\jpeg60.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "92837316c6544e8ca4c9a90c1a4c21b4ddc645e29579b3b9d116f7cd67da84eb",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 157945,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\mobile768.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "b26df8318c408d15912295afe371db0952a8991ec175472a6b220ff3379f2a3f",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 51911,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\small384.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "76a3353a88a0ec815a2cdc445825dbd8be144c083fb888605696997f809b072b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 20057,
+    "view": "small384"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\mirror.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "1f715b777debbdeaf1ea18ccd845b2eca679d44241044919617dd177d8538e6f",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 566191,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\center80.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "652c915d58c86f3a97c10809460d355b9fe89b0fc08e3e8f1ce4bdb4bfb9f675",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 377142,
+    "view": "center80"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\left80.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "ee38c07c14bbcee78b915dd43849427e42a9a5e7bd4d4a20a65f9580f18a772b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 357824,
+    "view": "left80"
+  },
+  {
+    "filename": "test (1).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743\\right80.jpg",
+    "source_sha256": "9d850fdbdf8a7e97131b243746656026f541db1e52262a6bd922557b735c4743",
+    "sha256": "7896525ba44090ba64055f5bdfc4f52237e041c661d6b397a349eae7fd6ba26e",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 393623,
+    "view": "right80"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (2).jpeg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 523967,
+    "view": "native"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\jpeg90.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "16093b52c3f036ab836bd9e7bbf5771db4cdbeb1d1ead96530ef647b5b19d6ab",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 507789,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\jpeg60.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "6770b74bb5ebe130c64094346af9eca74be84ea66abbd21390b8684ca8bcf485",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 218910,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\mobile768.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "9e1798de85cb14970c463bb817ba474d4c6ba37db46edbc12cfa534b696900b2",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 66121,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\small384.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "a51410cfcaab37123cc75bcab49029d1657f16020f3c11e9a2b0343da1382e9b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 22023,
+    "view": "small384"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\mirror.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "7dee02138cd0d6e5dfe1353c001ae76bf3430c78faa7b17949777315df3d4a0f",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 668222,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\center80.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "d0d3c9fa8ac17e4c18e398667127e9e5d62f554d8a49dee0717f0590a46d86e9",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 442216,
+    "view": "center80"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\left80.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "17ceb5ec335612325b713154c7f21b1a828f7f9ceccf8263acb062030f9a360f",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 446881,
+    "view": "left80"
+  },
+  {
+    "filename": "test (2).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419\\right80.jpg",
+    "source_sha256": "7e63fd350865f218fcfd2b660f496a25ee1a3a7ae6578da452e75d9afd89e419",
+    "sha256": "905830d9a1bc592973767dde386287d5d9b703fec799dd162eafd82fcb2de80d",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 436698,
+    "view": "right80"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (3).jpeg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 191701,
+    "view": "native"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\jpeg90.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "5c68cbd34e7c0f932f7778893b75d4d1482b2a6f4c9172e50c195318ba0fa038",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 186899,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\jpeg60.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "d4b0976382ddf8190a83bfda2256cec5d02115e81863c76e57b522873273dcdb",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 78917,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\mobile768.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "accaec30f9faed4b66b57dcf9e77bb7c60781323a93ca0ddf74f50a1e72afd9b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 31538,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\small384.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "fb1927acc4d58e3a0a3c7a0375027ad7eb2524fd2eec6794f40b4f4375aaddf8",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 14691,
+    "view": "small384"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\mirror.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "849f982c2cece1eafdeb3a6b5facabd96d5861065cdcf71e6960853f3bd087de",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 250027,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\center80.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "8cec75db361c73715480f70cf1662c20efcfd6cd600f1ca039c55fbb0ec529ca",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 172661,
+    "view": "center80"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\left80.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "26b5a151c5f75fb5445b1db5264613fc7b90688da05323570c20bd0efecb6a23",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 171842,
+    "view": "left80"
+  },
+  {
+    "filename": "test (3).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46\\right80.jpg",
+    "source_sha256": "e120c391516335799bf4841c12998b1252e75d3d547a4555e82e18ca8eca3c46",
+    "sha256": "6e3cfbdcb6943b798880d74091e21e6181ee668e2f211fe3cd47b05c64720527",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 173467,
+    "view": "right80"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (4).jpeg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 241347,
+    "view": "native"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\jpeg90.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "35f2569e3f1bdddd2241a0e990518fd8d59b979e9cae22dcb87b5f690df1dd96",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 234599,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\jpeg60.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "e0ebd7ff7a5d08530823cd841c4954cab4eb3e3f0338727daed3a58de67e9c0a",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 104046,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\mobile768.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "53d105d1919131f5e9f4026d0c8ed5955eaf89a16672c602a410f42606b95193",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 57410,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\small384.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "7453be9955c8b5e3fb3b3274b4f51cdcd92ae87e429f0856dc6be94854d74daa",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 19215,
+    "view": "small384"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\mirror.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "73303598ce8500285a0ad703d2ef1b38b689ab9a84da4b441beea11dac4e6535",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 301553,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\center80.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "f9783e22e895c5d8379d057e901d7bada3c8de08b03dbc29838694428826ec6a",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 298263,
+    "view": "center80"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\left80.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "2b84904a26f28ebdc822e1add1f3794301caa4707e4931fc7f44a46b290e7b73",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 254466,
+    "view": "left80"
+  },
+  {
+    "filename": "test (4).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c\\right80.jpg",
+    "source_sha256": "9e10bbc7bad3d678fc9a0d208c402ff33351983cfa2080cd64ea2844fee4040c",
+    "sha256": "828dd44444e3a580d0e70af0ed1d7ee7ae86e5ef7e5dacde49f65ffcd7049b80",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 259053,
+    "view": "right80"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (5).jpeg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 199021,
+    "view": "native"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\jpeg90.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "a8617554de2c517bee18dda6560cc8cf70fc5b23598a15e2478b9f3e9265f180",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 283853,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\jpeg60.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "d51c8a497d43c81fc6ba78d7275d18e011a173b64b061fb3a4f55455987179c2",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 170711,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\mobile768.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "1c740e506f3fc9ababd26ed61418a1dde6d94c02b166e46e05238866551a6962",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 59029,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\small384.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "d0c72730bcc82a4e1d8decf062715a62f78cb43dc6578f3cfb64e7336e6329bd",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 21954,
+    "view": "small384"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\mirror.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "4ca309ba28811e15c1c7c0a2cbfbba22f2577545495b6fc4d0340dee1bc0c438",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 454683,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\center80.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "28c203070edabbd927f765fdfb9b8519d63e8f5fa18de8a9a90da07e47bb27a6",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 282654,
+    "view": "center80"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\left80.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "5eb7843a15dffd51fcc3f8c1f86b84cdeca7a5f2a3bad93c5082e943b44c1c6f",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 232345,
+    "view": "left80"
+  },
+  {
+    "filename": "test (5).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd\\right80.jpg",
+    "source_sha256": "910536717b2ab01c934be8f3c339f1c1e0b9afa501a5662114746f4088c045fd",
+    "sha256": "a6aaf910fd73ca89e924ab748531b6e336dc73b9f42e5fff125a8fcca698b124",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 289451,
+    "view": "right80"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\test (6).jpeg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 179994,
+    "view": "native"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\jpeg90.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "59febe5eb3bd5b6ae57ebd6d4729b9c9407fa3a956e2a4494202941f60646da9",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 242691,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\jpeg60.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "d48417b243a36503b68202d8071395d07b01a9dff7e497b5a8d26b3d55b2cee7",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 141472,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\mobile768.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "9b330889ba27d6a178539a3ddd8c22165e3f43eb667cdf610fc1f3eccfe212b4",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 51480,
+    "view": "mobile768"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\small384.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "593464ba334955c148b8e94bd675949bf49de8072f55792a0da59c35fbd766cd",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 22240,
+    "view": "small384"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\mirror.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "e335e41cd38ec096fb00aa1b43ccf4d6d1cb8bfbd5929a81a1533240a5c1003e",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 405774,
+    "view": "mirror"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\center80.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "71fa85f3af5d334d80e16cccefb9f97f5e52e55169e36b6028fa8ddfd346b02e",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 256340,
+    "view": "center80"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\left80.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "f623cbc6e612067582980afd6e76f9d3190ba63ef559bdf86074c326c35329f2",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 193434,
+    "view": "left80"
+  },
+  {
+    "filename": "test (6).jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce\\right80.jpg",
+    "source_sha256": "cb40606bc640fe7bca519b1987f04c75771c49b9c802218f357a904e817953ce",
+    "sha256": "48e53e57c686de7aae12b8e3609d7cf79db9d363bab40179928c218b00f259cc",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 270498,
+    "view": "right80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "C:\\Users\\bhavy\\Music\\Test folder\\real\\WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 167532,
+    "view": "native"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\jpeg90.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "0031a20bb8572614be7cf05867a0f7980352460f13db4e3e01eadce5847c732b",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 239286,
+    "view": "jpeg90"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\jpeg60.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "a7778d3a238e49ec5da5a11a60d5ca39c77c68bcfbbfcded416f4648f8f1d88c",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 142595,
+    "view": "jpeg60"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\mobile768.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "2551c82f15b8882f8955c8d5070914c318a1c378a53b9a2a69f0af9b3284d181",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 47845,
+    "view": "mobile768"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\small384.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "3527a81bdc6df6b60c0a98aba86704cd63c1460354c788591311111a3acd0836",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 18544,
+    "view": "small384"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\mirror.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "479efa0ae3254ba53735f33bece4614a62e051ed3c06e22684c4342eb61368cf",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 375739,
+    "view": "mirror"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\center80.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "20e87761096fd565c67f4c043fbda32327c8d26327d6e0804b1aaac627f836d7",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 218887,
+    "view": "center80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\left80.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "3d99f03f1d83920c6e5213a963af72a9803fe2f40bac35c6f052ffa0556a2c35",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 221377,
+    "view": "left80"
+  },
+  {
+    "filename": "WhatsApp Image 2026-11-24 at 3.48.17 PM.jpeg",
+    "path": "D:\\KalDrishti\\model_testing_and_scoring\\reports\\music_test_expanded_20261208\\views\\5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e\\right80.jpg",
+    "source_sha256": "5debe9845a94ada862905386cacddc643868b21e574f597f2de29b678124528e",
+    "sha256": "8a072a9091d25a1be6771116db0733c71b6f9caebc5a2496f820d426ba21d4e1",
+    "ground_truth": "real",
+    "y_true": 0,
+    "size_bytes": 244820,
+    "view": "right80"
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "run_id": "case_specific_image_forensics_20261208_202712",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "quick_limit": 30,
+  "acquire_summary": {
+    "magicbrush": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\magicbrush_edits\\metadata.csv",
+    "tiny_genimage": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\tiny_genimage_curated\\metadata.csv",
+    "opensdi": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\opensdi_curated\\metadata.csv",
+    "casia_v2": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\casia_v2_curated\\metadata.csv",
+    "copymove_controlled": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\copymove_controlled\\metadata.csv",
+    "background_benchmark": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\background_edits\\metadata.csv",
+    "outpainting_mixed": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\outpaint_and_mixed\\metadata.csv",
+    "reference_benchmark": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\reference_comparison\\metadata.csv",
+    "face_fullscene": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\fullscene_faces\\metadata.csv",
+    "whole_image_hard_negatives": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\whole_image_hard_negatives\\metadata.csv",
+    "provenance_c2pa": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\provenance_c2pa\\case_v_manifest.csv",
+    "context_ai_captions": "D:\\KalDrishti\\model_testing_and_scoring\\datasets\\context_ai_captions\\metadata.csv"
+  },
+  "asset_audit": {
+    "total_rows": 9375,
+    "by_case": {
+      "W": 2541,
+      "F": 1315,
+      "P": 1683,
+      "B": 387,
+      "T": 1748,
+      "E": 100,
+      "R": 160,
+      "V": 173,
+      "C": 1268
+    },
+    "by_dataset": {
+      "ai_detector_arena_v0_1": 2031,
+      "whole_image_hard_negatives": 60,
+      "tiny_genimage_curated": 450,
+      "face_manipulation_crops": 1288,
+      "face_fullscene_benchmark": 27,
+      "sagid_partial_ai_edit": 1000,
+      "magicbrush_curated": 563,
+      "opensdi_test_curated": 120,
+      "background_benchmark": 387,
+      "imd2020_traditional": 1233,
+      "casia_v2_curated": 395,
+      "copymove_controlled_suite": 120,
+      "outpainting_and_mixed": 100,
+      "reference_comparison_benchmark": 160,
+      "provenance_c2pa_suite": 173,
+      "newsclippings_balanced": 1200,
+      "context_ai_ocr_controls": 68
+    },
+    "shared_sha256_clusters": 677,
+    "external_arena_overlapping_shas": 2038
+  },
+  "split_audit": {
+    "total_clusters": 6336,
+    "by_case_split": {
+      "B": {
+        "holdout": 132,
+        "dev": 187,
+        "cal": 68
+      },
+      "C": {
+        "dev": 555,
+        "holdout": 427,
+        "cal": 266,
+        "external": 20
+      },
+      "E": {
+        "cal": 14,
+        "dev": 50,
+        "holdout": 36
+      },
+      "F": {
+        "dev": 791,
+        "cal": 190,
+        "holdout": 334
+      },
+      "P": {
+        "dev": 699,
+        "holdout": 577,
+        "cal": 287,
+        "external": 120
+      },
+      "R": {
+        "dev": 61,
+        "holdout": 70,
+        "cal": 29
+      },
+      "T": {
+        "holdout": 543,
+        "cal": 277,
+        "dev": 533,
+        "external": 395
+      },
+      "V": {
+        "external": 143,
+        "holdout": 10,
+        "dev": 14,
+        "cal": 6
+      },
+      "W": {
+        "holdout": 736,
+        "dev": 911,
+        "cal": 444,
+        "external": 450
+      }
+    },
+    "sha_cross_split_overlaps": [],
+    "group_cross_split_overlaps": [],
+    "leakage_free": true
+  },
+  "ready_models": [
+    "blip_itm_base",
+    "clip_vit_b32",
+    "clip_vit_l14",
+    "commfor_384",
+    "detectra_v1",
+    "dfd_hr",
+    "diffusionprint_trufor",
+    "dima806_ai_vs_real",
+    "dima806_deepfake",
+    "dinolizer_sliding",
+    "efficientnet_ffpp",
+    "fsd_v1_2_0",
+    "fsfm",
+    "gapl",
+    "gend",
+    "haywoodsloan_swinv2",
+    "iid_net",
+    "image_aigi_swin",
+    "mantra_net",
+    "mars_face",
+    "maskclip_20241109",
+    "mesonet4",
+    "metaproof_onnx",
+    "mvss_net",
+    "openfake_swinv2",
+    "organika_sdxl",
+    "prithiv_deepfake_v2",
+    "prithiv_siglip2",
+    "pscc_net",
+    "qwen3_vl_4b",
+    "ramadhan_xception",
+    "relayformer_dynamic",
+    "sbi_detector",
+    "smaug_1crop",
+    "smaug_3crop",
+    "spai",
+    "trufor_ph2",
+    "trufor_ph3",
+    "umm_maybe_ai",
+    "vilt_b32_itm",
+    "xception_ffpp"
+  ]
+}

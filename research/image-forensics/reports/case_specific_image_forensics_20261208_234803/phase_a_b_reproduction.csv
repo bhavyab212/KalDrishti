@@ -1,0 +1,9 @@
+legacy_id,status,our_id,gap_notes
+W1,reproduced_mapped,W1_App5_Semantic_5050 + W_App5_classical_RF_LR,None; reproduced on clean dev/cal/holdout
+W2,superseded,W_Quick_Ensemble,Dev+cal Platt + LogisticRegression replaces brittle inner grid
+W4,reproduced_mapped,W4_Smaug_SwinV2,Smaug 3-crop + SwinV2
+W5,reproduced_mapped,W5_GAPL_OpenFake,GAPL prototype + OpenFake SwinV2
+W6,documented_alias_fixed,spai / gapl,Corrected image_aigi alias & yaya_ai_source broken RoBERTa ckpt
+F1..F6,reproduced_fixed,"sbi_detector_crop, fsfm_crop, dfd_hr_crop, mars_face_crop, F_Forensic_Crop_Ensemble, F_YuNet_fsfm_max",Fixed FSFM polarity inversion; original yanzheliu/DFD-HR HF repo HTTP 401 gated -> used public vector-institute/mars-dfd-hr weights; F-X replaced by Case F vs B unaltered-face control
+P1..P6,reproduced_with_gap,"dinolizer_sliding, trufor_ph3, diffusionprint_trufor, relayformer_dynamic, P_Forensic_Loc_Ensemble",P2 OpenSDI MaskCLIP blocked: 2.88 GB HuggingFace download truncated at 991.6 MB / SideCLIP mismatch; B-Free blocked on grip.unina.it timeout
+T1..T6,reproduced_enhanced,"trufor_ph3, relayformer_dynamic, mvss_net, T_SIFT_RANSAC_CopyMove, T_JPEG_Grid_Inconsistency, T_ZeroOverlap_Forensic_Ensemble",TruFor IMD2020 training overlap isolated via zero-overlap ensemble + CASIA v2 + CopyMove controlled suite; Effort/Mesorch Google Drive WinError 10013 blocked

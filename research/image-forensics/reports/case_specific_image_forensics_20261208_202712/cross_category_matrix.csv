@@ -1,0 +1,9 @@
+source_case,detector_id,target_cohort,n,false_alarm_rate_at_cal,mean_score,p95_score
+W_on_W_hard_negative,smaug_3crop,screenshots_filters_upscales_minor_edits,1,0.0,0.0003,0.0003
+W_on_W_hard_negative,detectra_v1,screenshots_filters_upscales_minor_edits,1,0.0,0.0015,0.0015
+W_on_W_hard_negative,spai,screenshots_filters_upscales_minor_edits,1,0.0,0.0002,0.0002
+W_on_W_hard_negative,openfake_swinv2,screenshots_filters_upscales_minor_edits,1,0.0,0.0,0.0
+W_on_P_small_edit,smaug_3crop,real_photo_with_<5%_AI_edit,3,0.3333,0.3317,0.8751
+W_on_P_small_edit,detectra_v1,real_photo_with_<5%_AI_edit,3,0.3333,0.3319,0.896
+W_on_P_small_edit,spai,real_photo_with_<5%_AI_edit,3,0.3333,0.3333,0.9
+W_on_P_small_edit,openfake_swinv2,real_photo_with_<5%_AI_edit,3,0.6667,0.6352,0.9629

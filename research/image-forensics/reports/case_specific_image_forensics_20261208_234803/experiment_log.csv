@@ -1,0 +1,89 @@
+case_id,technique_id,description,holdout_auc,holdout_bacc,external_bacc
+W,smaug_3crop,Individual detector smaug_3crop,0.9898039186680375,0.9616713141369388,0.9032
+W,smaug_1crop,Individual detector smaug_1crop,0.9883061265246044,0.9538384159646152,0.9011
+W,detectra_v1,Individual detector detectra_v1,0.814606616912847,0.7241214801884629,0.9026
+W,commfor_384,Individual detector commfor_384,0.8927950650522561,0.8126909222701352,0.9741
+W,haywoodsloan_swinv2,Individual detector haywoodsloan_swinv2,0.9019482392621248,0.8165814835908549,0.6556
+W,openfake_swinv2,Individual detector openfake_swinv2,0.9843194106465284,0.9447850945643089,0.7429
+W,image_aigi_swin,Individual detector image_aigi_swin,0.4991383072360003,0.511446090577593,0.5392
+W,dima806_ai_vs_real,Individual detector dima806_ai_vs_real,0.4464825923268663,0.5739317598502948,0.3577
+W,umm_maybe_ai,Individual detector umm_maybe_ai,0.515425409951257,0.5222819695411949,0.5646
+W,organika_sdxl,Individual detector organika_sdxl,0.6127597097611669,0.5756736366393242,0.6508
+W,spai,Individual detector spai,0.8397880161835516,0.7641920428405535,0.8637
+W,gapl,Individual detector gapl,0.8888971072271243,0.822580048668999,0.946
+W,fsd_v1_2_0,Individual detector fsd_v1_2_0,0.7379196591690768,0.7452163107715294,0.654
+W,metaproof_onnx,Individual detector metaproof_onnx,0.7665663207568103,0.6958187560558879,0.6
+W,qwen3_vl_4b_vlm,Local Qwen3-VL 4B structured forensic screen,0.6875,0.75,nan
+W,W_App5_classical_RF_LR,Approach 5 classical + 3 detectors LR/RF,0.9730471379226178,0.9148440447044727,0.8804
+W,W_Quick_Ensemble,Quick ensemble fit on dev+cal,0.9893120511246385,0.958727505380957,0.9566
+W,W_Forensic_Ensemble,Forensic multi-family ensemble,0.997514774517563,0.9764754177175867,0.9259
+W,W1_App5_Semantic_5050,Phase B W1 reproduction,0.9807616920243493,0.9477289033202909,0.9397
+W,W4_Smaug_SwinV2,Phase B W4 Smaug + SwinV2 patches,0.983609346222975,0.9593673030125962,0.9053
+W,W5_GAPL_OpenFake,Phase B W5 Prototype + Feature stats,0.9831877454714901,0.9476179557541107,0.7603
+F,fsfm_crop,Face crop detector fsfm,0.7086179111349857,0.6549382242345176,nan
+F,gend_crop,Face crop detector gend,0.9054178497429207,0.8399969303967463,nan
+F,dfd_hr_crop,Face crop detector dfd_hr,0.8753741078965542,0.7793147110735937,nan
+F,mars_face_crop,Face crop detector mars_face,0.8545391758115264,0.7689164300514159,nan
+F,sbi_detector_crop,Face crop detector sbi_detector,0.4670976901235515,0.47868544240656896,nan
+F,efficientnet_ffpp_crop,Face crop detector efficientnet_ffpp,0.5892870846443097,0.5830903230757425,nan
+F,xception_ffpp_crop,Face crop detector xception_ffpp,0.32856265827641773,0.6395518379249482,nan
+F,ramadhan_xception_crop,Face crop detector ramadhan_xception,0.5853349704550687,0.5483078812063541,nan
+F,mesonet4_crop,Face crop detector mesonet4,0.5363364285166141,0.5784667331747372,nan
+F,dima806_deepfake_crop,Face crop detector dima806_deepfake,0.5250172665183025,0.5089594044969687,nan
+F,prithiv_deepfake_v2_crop,Face crop detector prithiv_deepfake_v2,0.5298902616836774,0.5136981045199908,nan
+F,prithiv_siglip2_crop,Face crop detector prithiv_siglip2,0.3610620827258077,0.5787161384391067,nan
+F,F_Forensic_Crop_Ensemble,Face Forensic Ensemble (FSFM+DFD-HR+SBI+GenD+SigLIP2),0.908449082956028,0.8520451231678305,nan
+F,F_YuNet_fsfm_max,End-to-end YuNet + face max pooling,0.9285714285714286,0.8035714285714286,nan
+P,trufor_ph3,Case P localizer trufor_ph3,0.6841456670193324,0.6366800519380591,0.5
+P,trufor_ph2,Case P localizer trufor_ph2,0.4750589112243916,0.5337477156872175,0.225
+P,diffusionprint_trufor,Case P localizer diffusionprint_trufor,0.2531679811484082,0.6979898047513706,0.7583
+P,iid_net,Case P localizer iid_net,0.5,0.5,0.4833
+P,pscc_net,Case P localizer pscc_net,0.4700514571511013,0.4722095315956526,0.5083
+P,mvss_net,Case P localizer mvss_net,0.5960072617101086,0.5771496585553525,0.275
+P,mantra_net,Case P localizer mantra_net,0.6606653361546599,0.6315223141290757,0.6417
+P,dinolizer_sliding,Case P localizer dinolizer_sliding,0.8857543041261903,0.8497282870058671,0.9667
+P,relayformer_dynamic,Case P localizer relayformer_dynamic,0.5376009906703857,0.5191942387227084,0.4333
+P,cross_smaug_3crop,Whole-image detector smaug_3crop on Case P,0.7093332211214772,0.6478731845724728,0.8333
+P,cross_detectra_v1,Whole-image detector detectra_v1 on Case P,0.760417668558238,0.6987532461286909,0.8083
+P,cross_spai,Whole-image detector spai on Case P,0.7196672478930544,0.6774556814879396,0.8571
+P,cross_openfake_swinv2,Whole-image detector openfake_swinv2 on Case P,0.6995828123497162,0.6464304607098201,0.975
+P,P_Forensic_Loc_Ensemble,Partial-AI localization ensemble,0.8937133307684909,0.8488265845917091,0.975
+B,fullimg_trufor_ph3,Case B full-image track: trufor_ph3,0.7708416433984843,0.6424012764260072,nan
+B,fullimg_diffusionprint_trufor,Case B full-image track: diffusionprint_trufor,0.5358994814519346,0.47407259672915836,nan
+B,fullimg_dinolizer_sliding,Case B full-image track: dinolizer_sliding,0.5516553649780613,0.49162345432788196,nan
+B,fullimg_relayformer_dynamic,Case B full-image track: relayformer_dynamic,0.6978460311128839,0.6621459912245713,nan
+B,fullimg_mvss_net,Case B full-image track: mvss_net,0.6527722377343439,0.611487834064619,nan
+B,fullimg_openfake_swinv2,Case B full-image track: openfake_swinv2,0.44236138811328274,0.47566812923813323,nan
+B,fullimg_smaug_3crop,Case B full-image track: smaug_3crop,0.3821300358994814,0.381332269644994,nan
+B,B_bg_pooling_trufor_ph3,Case B model_proposed_mask,0.6453928998803351,0.6759074591144795,nan
+B,B_boundary_band_trufor_ph3,Case B boundary_band,0.7197846031112883,0.6358197048264858,nan
+B,B_oracle_gt_trufor_ph3,Case B oracle_gt_mask,0.45113681691264457,0.5937375349022737,nan
+B,B_reference_diff,Case B with_reference,0.8356601515755883,0.8157159952134025,nan
+T,trufor_ph3,Case T localizer trufor_ph3,0.8679608867371639,0.8157886354949675,0.8605
+T,mvss_net,Case T localizer mvss_net,0.7307459548987132,0.6751337750031852,0.573
+T,pscc_net,Case T localizer pscc_net,0.4537122563383871,0.4943304879602497,0.4645
+T,mantra_net,Case T localizer mantra_net,0.6522009173143076,0.6049337495222322,0.4527
+T,relayformer_dynamic,Case T localizer relayformer_dynamic,0.766785577780609,0.7100426805962543,0.7279
+T,dinolizer_sliding,Case T localizer dinolizer_sliding,0.7088641865205758,0.6514922283093387,0.7171
+T,T_SIFT_RANSAC_CopyMove,Classical SIFT-RANSAC copy-move,0.5717527710536374,0.5601270862530259,0.6194
+T,T_JPEG_Grid_Inconsistency,Classical local JPEG 8x8 grid inconsistency,0.5433972480570773,0.5297091986240285,0.7222
+T,T_SIFT_on_CopyMove_Slice,SIFT-RANSAC evaluated specifically on copy-move + negatives,0.7055625590923417,0.6901197604790419,0.6833
+T,T_ZeroOverlap_Forensic_Ensemble,Zero-overlap Case T ensemble,0.822047394572557,0.7326490635749777,0.7739
+E,smaug_3crop,Case E detector smaug_3crop,0.9097222222222222,0.8333333333333333,nan
+E,detectra_v1,Case E detector detectra_v1,0.6805555555555556,0.6041666666666667,nan
+E,openfake_swinv2,Case E detector openfake_swinv2,0.8055555555555556,0.7291666666666667,nan
+E,trufor_ph3,Case E detector trufor_ph3,0.6979166666666667,0.4375,nan
+E,dinolizer_sliding,Case E detector dinolizer_sliding,0.5625,0.3958333333333333,nan
+E,spai,Case E detector spai,0.4305555555555556,0.4375,nan
+E,E_BorderCenter_Residual_Contrast,Border vs interior noise discontinuity with flat-padding abstention,0.47395833333333337,0.45833333333333337,nan
+E,E_Forensic_Ensemble,Case E outpainting & mixed ensemble,0.8402777777777778,0.6875,nan
+R,R_Homography_SIFT_AKAZE,Homography SIFT+AKAZE aligned diff + wrong-ref gate,0.803030303030303,0.84375,nan
+R,R_App_Affine_SIFT,Production SIFT-affine registration diff,0.8049242424242424,0.8541666666666667,nan
+R,R_dHash_Reference_Retrieval,Gallery candidate reference retrieval (n=60),0.9166666666666666,0.9371031746031746,nan
+V,C2PA_Node_ValidateCredentials,KalDrishti @contentauth/c2pa-node verification,nan,nan,1.0
+C,clip_vit_l14,Case C multimodal matcher clip_vit_l14,0.8674796747967479,0.7834651724895627,0.75
+C,clip_vit_b32,Case C multimodal matcher clip_vit_b32,0.7605581190947044,0.677785102175346,0.75
+C,blip_itm_base,Case C multimodal matcher blip_itm_base,0.7746209624258404,0.6935618545374642,1.0
+C,vilt_b32_itm,Case C multimodal matcher vilt_b32_itm,0.595825093386069,0.6021973192704899,0.5
+C,qwen3_vl_4b_context,Qwen3-VL multimodal caption + OCR verifier,0.6836734693877551,0.5714285714285714,1.0
+C,C_Multimodal_Ensemble,CLIP-L/14 + CLIP-B/32 + BLIP-ITM + ViLT fusion,0.8715007690617448,0.7830916282135794,0.75

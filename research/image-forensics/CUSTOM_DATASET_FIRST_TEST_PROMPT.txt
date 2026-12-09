@@ -1,0 +1,29 @@
+KALDRISHTI — REUSABLE CUSTOM DATASET MODEL EVALUATION PROMPT
+Version Date: 2026-11-23
+Harness Location: D:\KalDrishti\model_testing_and_scoring
+Target Dataset: D:\KalDrishti\custom_dataset\kaldrishti (20 ai-genrated, 25 original-image)
+Latest Benchmark Run Directory: D:\KalDrishti\model_testing_and_scoring\reports\custom_dataset_20261123_090753
+
+OBJECTIVE:
+Execute an offline, non-destructive, reproducible image forensics evaluation on the local custom dataset
+enforcing the 5.5 GiB VRAM ceiling on an NVIDIA GeForce RTX 3060 Laptop GPU.
+
+EXECUTION INSTRUCTIONS:
+1. Ensure the Python environment is activated and offline environment flags are set:
+   set HF_HUB_OFFLINE=1
+   set TRANSFORMERS_OFFLINE=1
+   set HF_DATASETS_OFFLINE=1
+
+2. Run the unified benchmark runner:
+   python D:\KalDrishti\model_testing_and_scoring\run_custom_dataset_benchmark.py
+
+3. Evaluation Protocol Guarantees:
+   - Primary AI-vs-Real Whole-Image Screening models (Smaug, SwinV2, Detectra, CommFor, ViT dima806, FSD)
+     are scored against valid ground truth using official default thresholds.
+   - Cross-Task models (TruFor, MVSS-Net, IID-Net, PSCC-Net, ManTra-Net, SBI, EfficientNet FF++, Xception, MesoNet)
+     are evaluated strictly as exploratory diagnostics without claiming intended task accuracy.
+   - Context/multimodal models (CLIP, BLIP, ViLT, CSCL, SNIFFER, DEFAME) requiring captions are recorded
+     as NOT TESTABLE due to missing text metadata.
+   - Sequential batch size 1 execution with memory tracking and automated fallback.
+   - All results, metrics, confusion counts, subgroup tables, and README reports are saved in a new
+     timestamped directory under reports/custom_dataset_YYYYMMDD_HHMMSS/.

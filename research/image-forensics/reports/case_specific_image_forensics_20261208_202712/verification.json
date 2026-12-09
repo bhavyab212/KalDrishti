@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": {
+    "required_files_present": true,
+    "missing_files": [],
+    "split_sha_leaks": 0,
+    "split_group_leaks": 0,
+    "leaderboard_rows_recomputed": 58,
+    "leaderboard_mismatches": 0,
+    "report_html_bytes": 2499045,
+    "report_has_no_nan_strings": false
+  },
+  "errors": []
+}
