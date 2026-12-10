@@ -1,0 +1,4 @@
+LIBRARY "kaldrishti_menu"
+EXPORTS
+    DllCanUnloadNow     PRIVATE
+    DllGetClassObject   PRIVATE
