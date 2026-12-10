@@ -10,7 +10,7 @@ from urllib.parse import quote, urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-QUICK = ("screen", "swin")
+QUICK = ("screen", "detectra", "commfor")
 
 
 def digest(path):

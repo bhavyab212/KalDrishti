@@ -10,7 +10,7 @@ import { imageFinding } from '../dist-main/image-routing.js';
 import { fitsGpuPair, imageValidation } from '../dist-main/image-gpu.js';
 import { visionDigest, visionModel } from '../dist-main/image-scene.js';
 
-test('image routing persists its specialist, keeps blend disagreement, and exports scene findings', async t => {
+test('image routing persists its specialist, reports missing benchmark inputs, and exports scene findings', async t => {
   const scratch = await mkdtemp(path.join(os.tmpdir(), 'kd-image-routing-'));
   const workerPath = path.resolve('worker/analyze.py');
   const store = new Workspace(scratch, workerPath, process.env.KALDRISHTI_TEST_PYTHON || 'py');
@@ -18,7 +18,7 @@ test('image routing persists its specialist, keeps blend disagreement, and expor
     const file = path.resolve('tests/fixtures/c2pa-ca.jpg');
     const digest = await sha256(file);
     const pack = path.join(scratch, 'manifest.json');
-    await writeFile(pack, JSON.stringify({ schema: 1, profiles: Object.fromEntries(['tamper', 'screen', 'swin'].map(check => [check, {
+    await writeFile(pack, JSON.stringify({ schema: 1, profiles: Object.fromEntries(['tamper', 'screen', 'detectra', 'commfor'].map(check => [check, {
       root: path.dirname(file), files: { [path.basename(file)]: digest },
     }])) }));
     store.saveSettings({ packPath: pack, useGpu: false });
@@ -28,7 +28,7 @@ test('image routing persists its specialist, keeps blend disagreement, and expor
     t.mock.method(WorkerClient.prototype, 'run', async check => {
       calls.push(check);
       return { state: 'completed', summary: check + ' completed',
-        score: check === 'screen' ? 0.95 : check === 'swin' ? 0.2 : undefined };
+        score: check === 'screen' ? 0.95 : undefined };
     });
     t.mock.method(globalThis, 'fetch', async (url, init) => {
       if (url.endsWith('/api/tags')) return Response.json({ models: [{ name: visionModel, digest: visionDigest }] });
@@ -46,11 +46,11 @@ test('image routing persists its specialist, keeps blend disagreement, and expor
       latest = store.getRun(record.id, initial.id);
     }
     assert.equal(latest.state, 'complete', JSON.stringify(latest.tasks.map(task => [task.check, task.state, task.reason])));
-    assert.deepEqual(calls, ['inspect', 'screen', 'swin', 'tamper']);
+    assert.deepEqual(calls, ['inspect', 'screen', 'detectra', 'commfor', 'tamper']);
     assert.equal(latest.imageRoutes[evidence.id].inputSha256, digest);
     assert.deepEqual(latest.imageRoutes[evidence.id].choices.filter(item => item.selected).map(item => item.check), ['tamper']);
     assert.equal(latest.tasks.find(item => item.check === 'synthesis').state, 'inconclusive');
-    assert.ok(latest.tasks.find(item => item.check === 'synthesis').observation.score > 0.5);
+    assert.equal(latest.tasks.find(item => item.check === 'synthesis').observation.score, undefined);
     assert.equal(imageFinding(latest.tasks).title, 'Inconclusive');
     assert.equal(imageFinding(latest.tasks, true).title, 'Review suggested');
     const output = await store.exportRun(record.id, latest.id, scratch, true);
@@ -102,31 +102,31 @@ test('paired image workers keep the successful peer and retry an out-of-memory w
     const input = path.resolve('tests/fixtures/c2pa-ca.jpg');
     const pack = path.join(scratch, 'manifest.json');
     const fileHash = await sha256(input);
-    await writeFile(pack, JSON.stringify({schema: 1, profiles: Object.fromEntries(['screen', 'swin'].map(check => [check, {
+    await writeFile(pack, JSON.stringify({schema: 1, profiles: Object.fromEntries(['screen', 'detectra'].map(check => [check, {
       root: path.dirname(input), files: { [path.basename(input)]: fileHash },
     }]))}));
     await writeFile(path.join(scratch, 'image-validation.json'), JSON.stringify({
       schema: 1, librarySha256: await sha256(pack), workerSha256: await sha256(worker),
-      pairs: [{ gpu: memory.uuid, checks: ['screen', 'swin'], peaksMiB: [32, 32],
+      pairs: [{ gpu: memory.uuid, checks: ['screen', 'detectra'], peaksMiB: [32, 32],
         speedGain: 0.2, p95Increase: 0, equivalent: true, maxSide: 4000 }],
     }));
     store.saveSettings({ packPath: pack, useGpu: true });
     const item = store.create('GPU retry fixture');
     const { evidence } = await store.add(item.id, input, 'questioned');
     t.mock.method(globalThis, 'fetch', async () => Response.json({ models: [] }));
-    let swinRunning = false;
-    let swinCalls = 0;
+    let peerRunning = false;
+    let peerCalls = 0;
     const screenCalls = [];
     t.mock.method(WorkerClient.prototype, 'run', async (check, inputPath, output, reference, signal, forensic, mediaKind, options) => {
-      if (check === 'swin') {
-        swinCalls++;
-        swinRunning = true;
+      if (check === 'detectra') {
+        peerCalls++;
+        peerRunning = true;
         await sleep(80);
-        swinRunning = false;
+        peerRunning = false;
       }
       if (check === 'screen') {
         await sleep(12);
-        screenCalls.push({ useGpu: options.useGpu ?? true, swinRunning });
+        screenCalls.push({ useGpu: options.useGpu ?? true, peerRunning });
         if (options.useGpu !== false) return { state: 'failed', summary: 'CUDA out of memory' };
       }
       return { state: 'completed', summary: 'Check completed', score: 0.1 };
@@ -138,13 +138,13 @@ test('paired image workers keep the successful peer and retry an out-of-memory w
       latest = store.getRun(item.id, run.id);
     }
     assert.equal(latest.tasks.find(task => task.check === 'screen').state, 'completed');
-    assert.equal(latest.tasks.find(task => task.check === 'synthesis').state, 'completed');
-    assert.equal(swinCalls, 1);
+    assert.equal(latest.tasks.find(task => task.check === 'synthesis').state, 'inconclusive');
+    assert.equal(peerCalls, 1);
     assert.deepEqual(latest.tasks.find(task => task.check === 'screen').memoryRetries.map(retry => retry.nextDevice), ['GPU', 'CPU']);
     assert.deepEqual(screenCalls, [
-      { useGpu: true, swinRunning: true },
-      { useGpu: true, swinRunning: false },
-      { useGpu: false, swinRunning: false },
+      { useGpu: true, peerRunning: true },
+      { useGpu: true, peerRunning: false },
+      { useGpu: false, peerRunning: false },
     ]);
   } finally {
     store.close();
@@ -161,7 +161,7 @@ test('Forensic keeps specialist cross-checks while Quick remains a bounded basel
   ];
   const selected = (mode, eligible) => selectImageChecks(mode, 'automatic', true, tasks, eligible, new Set())
     .filter(choice => choice.selected).map(choice => choice.check);
-  assert.deepEqual(selected('case', () => true), ['tamper', 'mvss', 'generative', 'faces', 'sbi', 'compare']);
+  assert.deepEqual(selected('case', () => true), ['tamper', 'mvss', 'generative', 'faces', 'gend', 'sbi', 'compare']);
   assert.deepEqual(selected('quick', () => true), ['compare']);
   assert.ok(!selected('case', check => check !== 'sbi').includes('sbi'));
   const scores = { screen: 0.9, swin: 0.7, detectra: 0.12, commfor: 0.2, dima: 0.1 };

@@ -1,4 +1,4 @@
-import { techniques } from './analysis-catalog.js';
+import { synthesisFlagged, techniques } from './analysis-catalog.js';
 import type { Check, ImageFocus, ImageRoute, Task } from './contracts.js';
 
 export const imageFocusOptions: Record<ImageFocus, string> = {
@@ -29,13 +29,16 @@ export function selectImageChecks(mode: 'quick' | 'case', focus: ImageFocus, has
   if (face && (mode === 'case' || released.has('faces'))) {
     if (!reasons.has('faces')) reasons.set('faces', 'YuNet found an eligible face crop.');
   }
-  if (face && mode === 'case') reasons.set('sbi', 'Score the same eligible face crops as DFD-HR.');
+  if (face && mode === 'case') {
+    reasons.set('gend', 'Run the benchmarked GenD model on the eligible face proposals.');
+    reasons.set('sbi', 'Score the same eligible face crops as DFD-HR.');
+  }
   const chosen = new Set([...reasons.keys()].filter(eligible).slice(0, mode === 'quick' ? 1 : undefined));
   const choices: ImageRoute['choices'] = [];
-  for (const check of ['tamper', 'mvss', 'generative', 'faces', 'sbi', 'compare'] as const) {
+  for (const check of ['tamper', 'mvss', 'generative', 'faces', 'gend', 'sbi', 'compare'] as const) {
     choices.push({ check, selected: chosen.has(check), reason: chosen.has(check) ? reasons.get(check)!
       : reasons.has(check) ? (eligible(check) ? 'Available in a focused Forensic run.' : 'Required input or checkpoint unavailable.')
-      : (check === 'faces' || check === 'sbi') && !face ? 'No eligible face crop was recorded.'
+      : (check === 'faces' || check === 'gend' || check === 'sbi') && !face ? 'No eligible face crop was recorded.'
       : suggestions.includes(check) ? 'Suggested by scene review. Automatic use awaits validation.'
       : 'No applicable input or trigger for this check.' });
   }
@@ -49,10 +52,10 @@ export function imageFinding(tasks: Task[], sceneReleased = false) {
   const captionConflict = scene?.state === 'completed' && sceneData?.captionFit === 'conflict';
   const sceneLead = scene?.state === 'completed' && (sceneData?.anomaly === true || captionConflict);
   const sceneTitle = captionConflict ? 'Caption needs review' : 'Scene needs review';
-  const synthesisFlag = synthesis?.state === 'completed' && (synthesis.observation?.score ?? 0) >= 0.5;
-  const specialistFlag = tasks.some(task => ['tamper', 'mvss', 'generative', 'faces', 'sbi'].includes(task.check) &&
+  const synthesisFlag = synthesisFlagged(synthesis);
+  const specialistFlag = tasks.some(task => ['tamper', 'mvss', 'generative', 'faces', 'gend', 'sbi'].includes(task.check) &&
     task.state === 'completed' && task.observation?.metadata?.flagged === true);
-  const followUps = tasks.filter(task => ['tamper', 'mvss', 'generative', 'faces', 'sbi', 'compare'].includes(task.check) &&
+  const followUps = tasks.filter(task => ['tamper', 'mvss', 'generative', 'faces', 'gend', 'sbi', 'compare'].includes(task.check) &&
     task.state === 'completed' && task.observation);
   const review = synthesisFlag || specialistFlag || (sceneLead && sceneReleased);
   const title = review ? 'Review suggested' : synthesis?.state === 'completed'
@@ -77,21 +80,24 @@ export function imageMeasurements(tasks: Task[]) {
     const value = values[key];
     return typeof value === 'number' && Number.isFinite(value) ? [{ label, value: value.toPrecision(5) }] : [];
   });
-  const geometry = observation?.metadata?.evaluatedSize;
+  const geometry = observation?.metadata?.measurementSize || observation?.metadata?.evaluatedSize;
   const grid = Array.isArray(geometry) ? geometry.join(' × ') + ' px' : '';
   return { rows, grid, status: observation?.metadata?.physicalMeasurementStatus };
 }
 
 export function imageBlendDetails(tasks: Task[]) {
   return (tasks.find(task => task.check === 'synthesis')?.observation?.blends || []).map(blend => ({
-    id: blend.id, label: blend.label, value: blend.score?.toFixed(3) || 'Unavailable',
-    inputs: blend.inputs.map(input => techniques[input.check].name + ' · ' + (input.weight * 100).toFixed(1) +
-      '% weight · ' + (input.score?.toFixed(3) || input.state || 'no score')),
+    id: blend.id, label: blend.label,
+    value: blend.score == null ? 'Unavailable' : blend.score.toFixed(3) +
+      (blend.cutoff == null ? '' : ' · cutoff ' + blend.cutoff.toFixed(3)),
+    inputs: blend.inputs.map(input => (input.feature || techniques[input.check].name) +
+      (input.weight == null ? '' : ' · ' + (input.weight * 100).toFixed(1) + '% weight') +
+      ' · ' + (input.score?.toPrecision(4) || (input.state === 'completed' ? 'no benchmark-matched score' : input.state) || 'no score')),
   }));
 }
 
 export function imageFindingsHtml(tasks: Task[], route: ImageRoute | undefined, released: boolean | undefined,
-  escape: (value: string) => string, print = false) {
+  escape: (value: string) => string, includeAssessment = true) {
   const finding = imageFinding(tasks, released);
   const scene = '<p><strong>' + (finding.sceneLead ? finding.sceneTitle : 'Scene review') + '</strong> · ' + escape(finding.sceneSummary) + '</p>';
   const alternatives = finding.scene?.observation?.metadata?.alternatives;
@@ -108,7 +114,8 @@ export function imageFindingsHtml(tasks: Task[], route: ImageRoute | undefined, 
   const blends = imageBlendDetails(tasks).map(blend => '<h4>' + escape(blend.id + ' · ' + blend.label + ' · ' + blend.value) +
     '</h4><ul>' + blend.inputs.map(input => '<li>' + escape(input) + '</li>').join('') + '</ul>').join('');
   const details = (finding.scene && !(finding.sceneLead && released) ? scene + sceneDetails : '') + choices + blends + numbers;
-  return '<p class="summary"><strong>' + escape(finding.title) + '</strong><br>' + escape(finding.summary) + '</p>' +
+  const summary = includeAssessment ? '<p class="summary"><strong>' + escape(finding.title) + '</strong><br>' + escape(finding.summary) + '</p>' +
     (finding.sceneLead && released ? scene + sceneDetails : finding.scene?.state === 'unavailable' ? '<p>Scene review unavailable</p>' : '') +
-    followUps + (details ? print ? '<div>' + details + '</div>' : '<details><summary>Details</summary>' + details + '</details>' : '');
+    followUps : '';
+  return summary + (details ? '<details><summary>Analysis methods and coverage</summary>' + details + '</details>' : '');
 }

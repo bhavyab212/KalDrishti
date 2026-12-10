@@ -413,9 +413,9 @@ export function EvidenceInspector({
 
   const isRegistered = comp.status === 'registered';
   const exhibitHasVisual = exhibitState.status === 'ready' && Boolean(exhibitState.artifact || exhibitState.faces.length);
-  const isNonCompareExhibit =
-    exhibitHasVisual && exhibitState.status === 'ready' && exhibitState.task.check !== 'compare';
-  const showRegisteredLayers = isRegistered && layer !== 'exhibit';
+  const isExplicitExhibit = exhibitHasVisual && exhibitState.status === 'ready' &&
+    (exhibitState.task.check !== 'compare' || exhibitState.artifact?.name === 'measured-regions.png');
+  const showRegisteredLayers = isRegistered && layer !== 'exhibit' && layer !== 'default';
 
   // Reset viewport navigation when inspected target changes.
   useEffect(() => {
@@ -425,22 +425,19 @@ export function EvidenceInspector({
     setNaturalSize(null);
   }, [evidence?.id, reference?.id, exhibit?.artifact?.id]);
 
-  // Keep selected layer valid for current state; prioritize explicit non-compare exhibits when clicked.
+  // Open the exact exhibit when the examiner selects a marked finding.
   useEffect(() => {
-    if (isNonCompareExhibit) {
+    if (isExplicitExhibit) {
       setWipeEnabled(false);
       setLayer('exhibit');
-    } else if (isRegistered) {
-      setWipeEnabled(true);
-      setLayer('questioned');
-    } else if (exhibitHasVisual) {
+    } else if (exhibitHasVisual && !isRegistered) {
       setWipeEnabled(false);
       setLayer('exhibit');
     } else {
       setWipeEnabled(false);
       setLayer('default');
     }
-  }, [isRegistered, isNonCompareExhibit, exhibitHasVisual, evidence?.id, reference?.id, exhibit?.task.id, exhibit?.artifact?.id]);
+  }, [isRegistered, isExplicitExhibit, exhibitHasVisual, evidence?.id, reference?.id, exhibit?.task.id, exhibit?.artifact?.id]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -486,8 +483,8 @@ export function EvidenceInspector({
   }, [showRegisteredLayers, comp, naturalSize, evidence]);
 
   const fitZoom = useMemo(() => {
-    const availW = Math.max(120, stageSize.width - 28);
-    const availH = Math.max(120, stageSize.height - 28);
+    const availW = Math.max(1, stageSize.width - 28);
+    const availH = Math.max(1, stageSize.height - 28);
     return clamp(Math.min(availW / gridDimensions.width, availH / gridDimensions.height, 1), MIN_ZOOM, MAX_ZOOM);
   }, [stageSize, gridDimensions]);
 
@@ -957,13 +954,18 @@ export function EvidenceInspector({
         <div className="ei-controls">
           {isRegistered && (
             <div className="ei-segmented" role="group" aria-label="Comparison layers">
+              <button type="button" className="ei-btn" aria-pressed={layer === 'default'}
+                onClick={() => { setWipeEnabled(false); setLayer('default'); }}>
+                <FileImage size={14} />
+                <span>Original</span>
+              </button>
               <button
                 type="button"
                 className="ei-btn"
                 aria-pressed={showingWipe}
                 disabled={!canWipe}
                 onClick={() => {
-                  if (layer === 'exhibit') {
+                  if (layer === 'exhibit' || layer === 'default') {
                     setLayer('questioned');
                     setWipeEnabled(true);
                   } else {
@@ -1015,7 +1017,7 @@ export function EvidenceInspector({
                   <span>Overlap</span>
                 </button>
               )}
-              {isNonCompareExhibit && (
+              {isExplicitExhibit && (
                 <button
                   type="button"
                   className="ei-btn"
@@ -1200,7 +1202,9 @@ export function EvidenceInspector({
           {showRegisteredLayers
             ? `Working grid ${comp.registered.alignedGrid[0]}×${comp.registered.alignedGrid[1]} px · Overlap ${(comp.registered.overlapRatio * 100).toFixed(1)}%`
             : evidence
-              ? `Source ${evidence.width}×${evidence.height} px · Working view ${gridDimensions.width}×${gridDimensions.height} px`
+              ? gridDimensions.width === evidence.width && gridDimensions.height === evidence.height
+                ? `Original · ${evidence.width} × ${evidence.height} px`
+                : `Original ${evidence.width} × ${evidence.height} px · Working view ${gridDimensions.width} × ${gridDimensions.height} px`
               : 'Ready'}
         </span>
       </div>

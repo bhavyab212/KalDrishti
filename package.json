@@ -1,7 +1,7 @@
 {
   "name": "kaldrishti-rebuild",
   "productName": "KalDrishti",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "dist-main/main.js",
   "scripts": {
@@ -10,7 +10,7 @@
     "build": "node scripts/brand-electron.mjs && tsc -p tsconfig.main.json && tsc --noEmit && vite build",
     "build:extension": "node vite.extension.config.mjs",
     "start": "electron .",
-    "test": "npm run build && npm run build:extension && node --test tests/image-routing.mjs tests/examination.mjs tests/workspace.mjs tests/c2pa.mjs tests/source-service.mjs tests/meeting-store.mjs tests/meeting-triage.mjs tests/meeting-bridge.mjs tests/meeting-ipc.mjs tests/meeting-ui.mjs tests/case-history.mjs tests/extension-adapters.mjs tests/meeting-e2e.mjs",
+    "test": "npm run build && npm run build:extension && node --test tests/image-routing.mjs tests/examination.mjs tests/workspace.mjs tests/c2pa.mjs tests/source-service.mjs tests/meeting-store.mjs tests/meeting-triage.mjs tests/meeting-bridge.mjs tests/meeting-ipc.mjs tests/meeting-ui.mjs tests/case-history.mjs tests/reports-catalog.mjs tests/extension-adapters.mjs tests/meeting-e2e.mjs",
     "test:meeting": "npm run build && npm run build:extension && node --test tests/meeting-store.mjs tests/meeting-triage.mjs tests/meeting-bridge.mjs tests/meeting-ipc.mjs tests/meeting-ui.mjs tests/extension-adapters.mjs tests/meeting-e2e.mjs",
     "test:desktop": "npm run build && node tests/desktop.mjs",
     "package:win": "npm run build && electron-builder --win nsis"

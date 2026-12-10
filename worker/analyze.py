@@ -28,6 +28,14 @@ def result(state, summary, **fields):
     return dict(state=state, summary=summary, **fields)
 
 
+def emit_stage(stage, detail):
+    """Emit structured live stage progress to stderr for Electron worker streaming."""
+    try:
+        print(f"KD_STAGE:{json.dumps({'stage': stage, 'detail': detail})}", file=sys.stderr, flush=True)
+    except Exception:
+        pass
+
+
 def _peak_ram_mb():
     try:
         if sys.platform == "win32":
@@ -153,6 +161,73 @@ def _save_compare_artifacts(output, image, target, warped, valid, adjusted):
     return files
 
 
+def _comparison_controls(target, source, transform, valid, adjusted, output):
+    """Compare observed regions with plausible reprocessing of the selected reference."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    height, width = target.shape[:2]
+    # Exclude warp edges where resampling can mix valid pixels with padding.
+    interior = cv2.erode(valid.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+    floor = 0.035
+    minimum_area = max(24, int(interior.sum() * 0.0005))
+    report = {'version': 2, 'residualFloor': floor, 'minimumRegionPixels': minimum_area,
+              'observedMeanResidual': round(float(adjusted[valid].mean()), 6),
+              'examinedRatio': round(float(interior.mean()), 6), 'controls': [], 'regions': []}
+    observed = cv2.blur(adjusted, (5, 5))
+    binary = (interior & (observed >= floor)).astype(np.uint8)
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(binary)
+    regions = [index for index in range(1, len(stats)) if stats[index, cv2.CC_STAT_AREA] >= minimum_area]
+    if not regions:
+        report['outcome'] = 'below_measurement_floor'
+        return report, []
+
+    source_height, source_width = source.shape[:2]
+    resized = cv2.resize(source, (max(1, source_width // 2), max(1, source_height // 2)), interpolation=cv2.INTER_AREA)
+    resized = cv2.resize(resized, (source_width, source_height), interpolation=cv2.INTER_LINEAR)
+    variants = [('resize_half', resized)]
+    for quality in (70, 90):
+        ok, encoded = cv2.imencode('.jpg', cv2.cvtColor(source, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, quality])
+        decoded = cv2.imdecode(encoded, cv2.IMREAD_COLOR) if ok else None
+        if decoded is not None:
+            variants.append((f'jpeg_quality_{quality}', cv2.cvtColor(decoded, cv2.COLOR_BGR2RGB)))
+    target_float = target.astype(np.float32)
+    control_maps = []
+    for name, candidate in variants:
+        aligned = cv2.warpAffine(candidate, transform, (width, height))
+        delta = target_float - aligned
+        residual = np.abs(delta - np.median(delta[interior], axis=0)).mean(axis=2) / 255
+        report['controls'].append({'name': name, 'meanResidual': round(float(residual[interior].mean()), 6)})
+        control_maps.append((name, cv2.blur(residual, (5, 5))))
+
+    retained = sorted(regions, key=lambda index: stats[index, cv2.CC_STAT_AREA], reverse=True)[:12]
+    report['omittedRegionCount'] = len(regions) - len(retained)
+    for index in retained:
+        x, y, w, h, pixels = (int(n) for n in stats[index])
+        mask = labels[y:y+h, x:x+w] == index
+        measurements = []
+        for name, residual in control_maps:
+            value = float(np.percentile(residual[y:y+h, x:x+w][mask], 75))
+            measurements.append({'name': name, 'residualP75': round(value, 6)})
+        compatible = next((value['name'] for value in measurements if value['residualP75'] < floor), None)
+        state = 'control_compatible' if compatible else 'persists' if len(control_maps) == 3 else 'control_unavailable'
+        report['regions'].append({
+            'box': [x, y, w, h], 'pixels': pixels, 'state': state,
+            'compatibleControl': compatible, 'measurements': measurements,
+        })
+    report['outcome'] = ('persists' if any(region['state'] == 'persists' for region in report['regions'])
+                         else 'unresolved')
+    exhibit = target.copy()
+    for index, region in zip(retained, report['regions']):
+        x, y, w, h = region['box']
+        color = (238, 85, 38) if region['state'] == 'persists' else (255, 216, 83)
+        cv2.rectangle(exhibit, (x, y), (x+w-1, y+h-1), color, 2)
+    Image.fromarray(exhibit).save(output / 'measured-regions.png')
+    report['artifact'] = 'measured-regions.png'
+    return report, [{'file': 'measured-regions.png', 'kind': 'map'}]
+
+
 def compare(data, image, geometry):
     import cv2
     import numpy as np
@@ -196,7 +271,9 @@ def compare(data, image, geometry):
             **({"questionedSha256": q_sha} if q_sha else {}),
             **({"referenceSha256": r_sha} if r_sha else {}),
         }
-        return result("completed", "The decoded reference and questioned image match on the comparison grid.",
+        identical_bytes = bool(q_sha and r_sha and q_sha == r_sha)
+        registered['comparisonOutcome'] = 'identical_bytes' if identical_bytes else 'matching_working_grid'
+        return result("completed", "The reference and questioned files have identical bytes." if identical_bytes else "The decoded images match on the comparison grid.",
                       coverage="Full comparison grid", files=files,
                       metadata={"geometry": geometry, "alignment": "identity", "comparisonGrid": [width, height],
                                 "alignedGrid": [width, height], "referenceGrid": [width, height],
@@ -255,10 +332,18 @@ def compare(data, image, geometry):
         **({"questionedSha256": q_sha} if q_sha else {}),
         **({"referenceSha256": r_sha} if r_sha else {}),
     }
-    return result("completed", "Measured differences within the registered reference overlap.",
+    registered['comparisonOutcome'] = 'registered_difference'
+    controls, control_files = _comparison_controls(target, source, transform, valid, adjusted, output)
+    registered['controls'] = controls
+    summaries = {
+        'persists': 'Differences persisted in the marked regions after the tested processing controls.',
+        'unresolved': 'The marked differences remain inconclusive after the processing controls.',
+        'below_measurement_floor': 'No localized region exceeded the comparison measurement floor.',
+    }
+    return result("completed", summaries[controls['outcome']],
                   detail="A median color offset was estimated and removed. Differences may still include resampling, compression, perspective or actual content changes.",
                   coverage=f"{valid.mean():.0%} of the comparison grid",
-                  files=files, metadata={"geometry": geometry, "alignment": "affine-sift", "alignedGrid": [width, height],
+                  files=files + control_files, metadata={"geometry": geometry, "alignment": "affine-sift", "alignedGrid": [width, height],
                   "referenceGrid": [ref_width, ref_height], "referenceToTarget": transform.tolist(),
                   "inliers": support, "candidateMatches": len(good), "colorOffset": offset.tolist(),
                   "registeredComparison": registered})
@@ -287,7 +372,7 @@ def overlay(output, image, values, prefix, valid=None):
     return [{"file": name, "kind": "overlay"}]
 
 
-def smaug(root, image, device):
+def smaug(root, image, device, center_only=False, benchmark=False):
     short = min(image.size)
     if short < 32 or max(image.size) / short > 12:
         return result("inconclusive", "Image geometry is outside this screening profile’s crop range.",
@@ -299,9 +384,11 @@ def smaug(root, image, device):
     from PIL import Image
     from sentence_transformers import SentenceTransformer
 
+    emit_stage("warming", f"Loading & warming Smaug weights on {device.upper()}…")
     model = SentenceTransformer(str(root), local_files_only=True, trust_remote_code=False, device=device,
                                 config_kwargs={"audio_config": None},
                                 model_kwargs={"torch_dtype": torch.bfloat16 if device.startswith("cuda") else torch.float32})
+    emit_stage("processing", "Preparing 528 px image crops for Smaug…")
     processor = model[0].processor.image_processor
     processor.max_soft_tokens = processor.image_seq_length = 140
     if short > 576:
@@ -311,17 +398,28 @@ def smaug(root, image, device):
     w, h = image.size
     dx, dy = w - 528, h - 528
     positions = [(x, dy // 2) for x in (0, dx // 2, dx)] if w >= h else [(dx // 2, y) for y in (0, dy // 2, dy)]
+    if center_only:
+        positions = [positions[1]]
+    emit_stage("inference", f"Running Smaug inference across {len(positions)} crop(s)…")
     with torch.inference_mode():
         logits = model.encode([{"image": image.crop((x, y, x + 528, y + 528))} for x, y in positions],
-                              batch_size=3, convert_to_tensor=True, show_progress_bar=False)
-        if logits.numel() != 3:
+                              batch_size=len(positions), convert_to_tensor=True, show_progress_bar=False)
+        if logits.numel() != len(positions):
             raise ValueError("The whole-image model did not return one logit per crop.")
         score = torch.sigmoid(logits.float().mean()).item()
+        crop_scores = torch.sigmoid(logits.float()).flatten().tolist()
+        benchmark_scores = {"smaug_1crop": crop_scores[len(positions) // 2]}
+        if not center_only:
+            benchmark_scores["smaug_3crop"] = score
+    emit_stage("postprocess", "Recording calibrated Smaug synthesis scores…")
+    view = "One center crop" if center_only else "Three crops along the longer side"
     return result("completed", "Whole-image synthesis model output recorded.",
-                  detail="Smaug averages the logits from three crops. Resizing, small source dimensions, and recompression can reduce the available signal.",
-                  score=score, semantics="Sigmoid of average artificial-image logit; uncalibrated.",
-                  coverage="Three crops along the longer side after short-side resizing.",
-                  metadata={"profile": "Smaug three-crop", "evaluatedSize": [w, h], "cropOrigins": positions, "cropSize": [528, 528], "cropScores": torch.sigmoid(logits.float()).flatten().tolist()})
+                  detail="Resizing, small source dimensions, and recompression can reduce the available signal.",
+                  score=score, semantics="Sigmoid of mean artificial-image logit",
+                  coverage=view + " after short-side resizing.",
+                  metadata={"profile": "Smaug center-crop" if center_only else "Smaug three-crop",
+                            "evaluatedSize": [w, h], "cropOrigins": positions, "cropSize": [528, 528], "cropScores": crop_scores,
+                            **({"benchmarkScores": benchmark_scores} if benchmark else {})})
 
 
 def trufor(root, image, output, device):
@@ -341,6 +439,7 @@ def trufor(root, image, output, device):
     cfg.freeze()
     np_scalar = np.core.multiarray.scalar
     torch.serialization.add_safe_globals([codecs.encode, np_scalar, np.dtype, type(np.dtype("float32")), type(np.dtype("float64"))])
+    emit_stage("warming", f"Loading TruFor localization weights on {device.upper()}…")
     checkpoint = torch.load(root / "trufor.pth.tar", map_location="cpu", weights_only=True)
     state = checkpoint.get("state_dict", checkpoint.get("model", checkpoint))
     model = myEncoderDecoder(cfg=cfg)
@@ -351,11 +450,13 @@ def trufor(root, image, output, device):
     if min(evaluated.size) < 32:
         return result("inconclusive", "The image is too narrow for the TruFor profile.")
     tensor = torch.from_numpy(np.array(evaluated)).permute(2, 0, 1).float()[None].to(device) / 255.0
+    emit_stage("inference", f"Running TruFor manipulation map inference ({evaluated.width}×{evaluated.height})…")
     with torch.inference_mode():
         logits, reliability_logits, detection, _ = model(tensor)
         mask = torch.softmax(logits, 1)[0, 1].cpu().numpy().astype(np.float32)
         reliability = torch.sigmoid(reliability_logits)[0, 0].cpu().numpy().astype(np.float32)
         score = torch.sigmoid(detection).item()
+    emit_stage("postprocess", "Rendering TruFor anomaly overlay…")
     np.save(output / "anomaly.npy", mask, allow_pickle=False)
     np.save(output / "reliability.npy", reliability, allow_pickle=False)
     files = overlay(output, image, mask, "tamper")
@@ -367,7 +468,7 @@ def trufor(root, image, output, device):
                   metadata={"profile": "TruFor Phase 3 (research)", "evaluatedSize": list(evaluated.size)}, files=files)
 
 
-def dinolizer(root, image, output, device):
+def dinolizer(root, image, output, device, sliding=False):
     import numpy as np
     import timm
     import torch
@@ -377,6 +478,7 @@ def dinolizer(root, image, output, device):
     from networks.LORA import LoRA_ViT_timm
     from networks.wrapper5crops import Wrapper5crops
 
+    emit_stage("warming", f"Loading DinoLizer backbone & LoRA adapter on {device.upper()}…")
     model = Wrapper5crops(timm.create_model("vit_base_patch14_reg4_dinov2.lvd142m", num_classes=1, pretrained=False), 504, return_features=True)
     model.model = LoRA_ViT_timm(vit_model=model.model, r=64, alpha=64, num_classes=0)
     weights = torch.load(root / "dinolizer.ckpt", map_location="cpu", weights_only=True)["state_dict"]
@@ -387,10 +489,16 @@ def dinolizer(root, image, output, device):
     model.to(device).eval()
     preproc = transforms.Compose([transforms.Resize((504, 504)), transforms.ToTensor(),
                                   transforms.Normalize([.485, .456, .406], [.229, .224, .225])])
+    if sliding:
+        from benchmark_checks import dinolizer_sliding
+        emit_stage("inference", f"Running overlapping DinoLizer diffusion scan on {device.upper()}…")
+        return dinolizer_sliding(model, image, output, device, overlay)
+    emit_stage("inference", f"Running DinoLizer diffusion inference on {device.upper()}…")
     with torch.inference_mode():
         _, features = model(preproc(image)[None].to(device))
         logits = model.cls_head(features[:, 5:, :])
         mask = logits.softmax(-1)[0, :, 2].reshape(36, 36).cpu().numpy().astype(np.float32)
+    emit_stage("postprocess", "Generating generative edit diffusion overlay…")
     np.save(output / "diffusion.npy", mask, allow_pickle=False)
     files = overlay(output, image, mask, "generative") + [{"file": "diffusion.npy", "kind": "map"}]
     return result("completed", "Generative edit response map recorded.",
@@ -439,6 +547,11 @@ def face_screen(check, root, image, output, device):
         model.load_state_dict({key[4:]: value for key, value in checkpoint.items() if key.startswith("net.")})
         size = 380
         mean, std = [.485, .456, .406], [.229, .224, .225]
+    elif check == "gend":
+        from benchmark_checks import load_gend
+        model = load_gend(root)
+        size = 224
+        mean, std = [.48145466, .4578275, .40821073], [.26862954, .26130258, .27577711]
     else:
         import yaml
         from safetensors.torch import load_file
@@ -463,7 +576,14 @@ def face_screen(check, root, image, output, device):
             continue
         crop = preproc(image.crop(bounds))[None].to(device)
         with torch.inference_mode():
-            logits = model(crop) if check == "sbi" else model(crop[:, None], torch.ones((1, 1), dtype=torch.bool, device=device)).logits
+            if check == "gend":
+                gend_pixels = image.crop(bounds).resize((224, 224), Image.Resampling.BICUBIC)
+                gend_input = transforms.functional.normalize(transforms.functional.to_tensor(gend_pixels), mean, std)
+                logits = model(gend_input[None].to(device))
+            elif check == "sbi":
+                logits = model(crop)
+            else:
+                logits = model(crop[:, None], torch.ones((1, 1), dtype=torch.bool, device=device)).logits
             score = logits.softmax(-1)[0, 1].item()
         faces.append({"id": f"Face {len(faces) + 1}",
                       "box": [bounds[0] / image.width, bounds[1] / image.height,
@@ -471,7 +591,7 @@ def face_screen(check, root, image, output, device):
                       "score": score, "proposalScore": proposal_score})
 
     files = []
-    if check == "faces":
+    if check in {"faces", "gend", "sbi"}:
         preview = image.copy()
         preview.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
         pen = ImageDraw.Draw(preview)
@@ -483,9 +603,11 @@ def face_screen(check, root, image, output, device):
             pen.text((bounds[0] + 3, bounds[1] + 3), face["id"], fill="white", stroke_width=2, stroke_fill="black")
         preview.save(output / "examined-face-crops.jpg", quality=93)
         files.append({"file": "examined-face-crops.jpg", "kind": "map"})
-    profile = "SBI EfficientNet-B4" if check == "sbi" else "DFD-HR still-image adaptation"
-    detail = ("The EfficientNet classifier looks for cues learned from self-blended training images."
-              if check == "sbi" else "The video architecture receives one frame per crop in this still-image profile.")
+    profile, detail = {
+        "sbi": ("SBI EfficientNet-B4", "The classifier screens for cues learned from self-blended training images."),
+        "faces": ("DFD-HR still-image adaptation", "The video architecture receives one still per crop."),
+        "gend": ("GenD CLIP-L/14 LinearNorm", "The normalized classifier scores YuNet proposals. Benchmark accuracy measured on supplied crops does not establish the accuracy of automatic proposals."),
+    }[check]
     return result("completed", f"Scored {len(faces)} proposed face crop(s).",
                   detail=detail + " Faces outside the proposal set remain unassessed.",
                   faces=faces, semantics="Softmax face-manipulation class score per crop; uncalibrated.",
@@ -678,15 +800,19 @@ def main(data):
         )
         return reply
 
+    emit_stage("preparing", "Decoding & verifying preserved image geometry…")
     image, geometry = read_image(input_path)
     geometry.update(orientedSize=list(image.size), coordinateSpace="EXIF-oriented image; face boxes use normalized x, y, width, height", mediaKind="image")
     if check == "inspect":
+        emit_stage("processing", "Hashing & extracting image stream metadata…")
         return inspect(data, image, geometry)
     if check == "compare":
+        emit_stage("processing", "Aligning & comparing against selected reference…")
         return compare(data, image, geometry)
     if check == "physical":
+        emit_stage("processing", "Measuring physical & compression continuity signals…")
         from benchmark_checks import physical
-        reply = physical(image, output, geometry)
+        reply = physical(image, output, geometry, source_path=input_path if data.get("imageBenchmark") else None)
         reply.setdefault("metadata", {}).update(
             geometry=geometry, device="cpu",
             benchmarkAdapterSha256=hashlib.sha256(Path(__file__).with_name("benchmark_checks.py").read_bytes()).hexdigest(),
@@ -695,9 +821,26 @@ def main(data):
     profile = data.get("profile")
     if not profile:
         return result("unavailable", "The local model profile is unavailable.")
+    emit_stage("warming", "Initializing local PyTorch inference runtime…")
     import torch
     torch.set_num_threads(min(4, torch.get_num_threads()))
     device = "cuda:0" if data.get("useGpu") and torch.cuda.is_available() else "cpu"
+    _check_labels = {
+        "screen": "Smaug",
+        "swin": "Haywood Sloan SwinV2",
+        "openfake": "OpenFake SwinV2",
+        "detectra": "Detectra",
+        "commfor": "Community Forensics",
+        "dima": "dima806 ViT",
+        "tamper": "TruFor",
+        "generative": "DinoLizer",
+        "spai": "SPAI",
+        "mvss": "MVSS-Net CASIA",
+        "faces": "DFD-HR",
+        "sbi": "Self-Blended Images (SBI)",
+        "gend": "GenD",
+    }
+    emit_stage("warming", f"Preparing {_check_labels.get(check, check)} execution environment on {device.upper()}…")
     root = Path(profile["root"])
     started = time.perf_counter()
     if device.startswith("cuda"):
@@ -705,15 +848,20 @@ def main(data):
             torch.cuda.reset_peak_memory_stats(device)
         except Exception:
             pass
-    from benchmark_checks import classify, mvss
-    adapters = {"screen": lambda: smaug(root, image, device),
+    from benchmark_checks import classify, mvss, spai
+    benchmark = bool(data.get("imageBenchmark"))
+    forensic = bool(data.get("forensic"))
+    adapters = {"screen": lambda: smaug(root, image, device, center_only=benchmark and not forensic, benchmark=benchmark),
                 "tamper": lambda: trufor(root, image, output, device),
-                "generative": lambda: dinolizer(root, image, output, device),
+                "generative": lambda: dinolizer(root, image, output, device, sliding=benchmark and forensic),
+                "spai": lambda: spai(root, image, device, input_path),
                 "faces": lambda: face_screen(check, root, image, output, device),
+                "gend": lambda: face_screen(check, root, image, output, device),
                 "sbi": lambda: face_screen(check, root, image, output, device),
                 "mvss": lambda: mvss(root, image, output, device, overlay)}
-    if check in {"swin", "detectra", "commfor", "dima"}:
-        adapters[check] = lambda: classify(check, root, image, device, data.get("forensic", False))
+    if check in {"swin", "openfake", "detectra", "commfor", "dima"}:
+        adapters[check] = lambda: classify(check, root, image, device, forensic,
+                                          source_path=input_path if benchmark else None)
     fallback = False
     try:
         reply = adapters[check]()

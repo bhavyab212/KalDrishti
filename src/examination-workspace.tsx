@@ -9,6 +9,7 @@ import { CredentialDetails } from './credential-details';
 import { EvidenceInspector } from './evidence-inspector';
 import { assessImage } from './examination';
 import { ImageFindings } from './image-findings';
+import { MatrixPulse } from './matrix-loader';
 import { imageFinding } from './image-routing';
 import { techniques } from './analysis-catalog';
 import {
@@ -520,7 +521,7 @@ export function ExaminationWorkspaceView({
     t => t.check === 'compare' && (!selectedReference || !t.referenceId || t.referenceId === selectedReference.id),
   );
   const activeExhibit: InspectExhibitState | undefined =
-    inspectedExhibit || (active ? { task: active } : tasks[0] ? { task: tasks[0] } : undefined);
+    inspectedExhibit || (active && active.check !== "inspect" ? { task: active } : undefined);
 
   const imageAssessment =
     evKind === 'image'
@@ -593,11 +594,11 @@ export function ExaminationWorkspaceView({
         </div>
       </header>
 
-      <section className={`ew-assessment-banner tone-${bannerTone}`} aria-live="polite" aria-label="Quick screening assessment">
+      {evKind !== 'image' && <section className={`ew-assessment-banner tone-${bannerTone}`} aria-live="polite" aria-label="Quick screening assessment">
         <div className="ew-assessment-main">
           <span className={`ew-assessment-icon tone-${bannerTone}`} aria-hidden="true">
             {isRunning ? (
-              <LoaderCircle className="spin" size={20} />
+              <MatrixPulse size={18} tone="blue" />
             ) : bannerTone === 'amber' || bannerTone === 'rose' ? (
               <AlertTriangle size={20} />
             ) : (
@@ -608,7 +609,7 @@ export function ExaminationWorkspaceView({
             <small>{isRunning ? 'LOCAL SCREENING RUNNING' : 'ASSESSMENT SUMMARY'}</small>
             <strong>
               {isRunning
-                ? 'Analyzing preserved evidence'
+                ? <span className="kd-shimmer-text">Analyzing preserved evidence</span>
                 : imageAssessment
                   ? imageAssessment.title
                   : displayState(run.state)}
@@ -640,213 +641,215 @@ export function ExaminationWorkspaceView({
           </div>
           <StatusChip value={run.state} />
         </div>
-      </section>
+      </section>}
 
       {evKind === 'image' ? (
         <>
-          <section className="panel ew-ref-bar" aria-label="Reference comparison controls">
-            <div className="ew-ref-controls">
-              <label>
-                <SplitSquareHorizontal size={15} aria-hidden="true" />
-                <span>Reference copy</span>
-                <select
-                  aria-label="Select reference image"
-                  value={selectedReference?.id || ''}
-                  onChange={event => setReferenceId(event.target.value)}
-                >
-                  <option value="">None selected</option>
-                  {references.map(refItem => (
-                    <option key={refItem.id} value={refItem.id}>
-                      {refItem.name} ({short(refItem.sha256)})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button type="button" className="secondary small" disabled={busy || running} onClick={onAddReference}>
-                <Plus size={14} /> Add reference copy
-              </button>
-            </div>
-            {selectedReference && (
-              <button
-                type="button"
-                className="secondary small"
-                disabled={busy || running}
-                onClick={() => onAnalyzeWithReference(selectedReference.id)}
-              >
-                <SplitSquareHorizontal size={14} /> Run comparison with reference
-              </button>
-            )}
-          </section>
+          <ImageFindings
+            mediaSlot={
+              <div className="ew-main-col">
+                <EvidenceInspector
+                  api={api}
+                  caseId={caseRecord.id}
+                  evidence={evidence}
+                  reference={selectedReference}
+                  comparison={compareTask}
+                  exhibit={activeExhibit}
+                  onAnalyzeWithReference={() => {
+                    const targetRef = selectedReference?.id;
+                    if (targetRef) onAnalyzeWithReference(targetRef);
+                    else onAddReference();
+                  }}
+                  busy={busy || running}
+                />
 
-          <div className="ew-grid">
-            <div className="ew-main-col">
-              <EvidenceInspector
-                api={api}
-                caseId={caseRecord.id}
-                evidence={evidence}
-                reference={selectedReference}
-                comparison={compareTask}
-                exhibit={activeExhibit}
-                onAnalyzeWithReference={() => {
-                  const targetRef = selectedReference?.id;
-                  if (targetRef) onAnalyzeWithReference(targetRef);
-                  else onAddReference();
-                }}
-                busy={busy || running}
-              />
-
-              <details className="panel ew-tools-panel" open={!!prepared || sidecars.length > 0 || sourceResults.length > 0}>
-                <summary>
-                  <ShieldCheck size={16} aria-hidden="true" /> Preserved file hash, C2PA sidecar &amp; online source verification
-                </summary>
-                <div className="ew-tools-body">
-                  <div className="ew-subcard">
-                    <h3><FileCheck size={15} aria-hidden="true" /> Preserved file hash</h3>
-                    <code className="full-hash">{evidence.sha256}</code>
-                    <div className="actions">
-                      <button type="button" className="secondary small" onClick={copyHash}>
-                        {copiedSha ? <CheckIcon size={14} /> : <Copy size={14} />} {copiedSha ? 'Copied SHA-256' : 'Copy SHA-256'}
-                      </button>
-                    </div>
+                <details className="panel ew-tool-disclosure" open={!!selectedReference || undefined}>
+                  <summary><SplitSquareHorizontal size={16} aria-hidden="true" /> Compare with a reference</summary>
+                  <div className="ew-tool-content">
+                  <div className="ew-ref-controls">
+                    <label>
+                      <SplitSquareHorizontal size={15} aria-hidden="true" />
+                      <span>Reference copy</span>
+                      <select
+                        aria-label="Select reference image"
+                        value={selectedReference?.id || ''}
+                        onChange={event => setReferenceId(event.target.value)}
+                      >
+                        <option value="">None selected</option>
+                        {references.map(refItem => (
+                          <option key={refItem.id} value={refItem.id}>
+                            {refItem.name} ({short(refItem.sha256)})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="button" className="secondary small" disabled={busy || running} onClick={onAddReference}>
+                      <Plus size={14} /> Add reference copy
+                    </button>
                   </div>
+                  {selectedReference && (
+                    <button
+                      type="button"
+                      className="secondary small"
+                      disabled={busy || running}
+                      onClick={() => onAnalyzeWithReference(selectedReference.id)}
+                    >
+                      <SplitSquareHorizontal size={14} /> Run comparison with reference
+                    </button>
+                  )}
+                  </div>
+                </details>
 
-                  <div className="ew-tools-split">
-                    <div className="ew-subcard">
-                      <h3><ShieldCheck size={15} aria-hidden="true" /> Content Credentials Sidecar</h3>
-                      <p className="cw-muted-p">Validate an examiner-supplied <code>.c2pa</code> file offline against <b>{evidence.name}</b>.</p>
+                <details className="panel ew-tools-panel" open={!!prepared || undefined}>
+                  <summary>
+                    <ShieldCheck size={16} aria-hidden="true" /> File and source tools
+                  </summary>
+                  <div className="ew-tools-body">
+                    <details className="ew-subcard">
+                      <summary><FileCheck size={15} aria-hidden="true" /> File fingerprint</summary>
+                      <code className="full-hash">{evidence.sha256}</code>
                       <div className="actions">
-                        <button type="button" className="secondary small" disabled={busy} onClick={() => void onValidateSidecar()}>
-                          Select and validate sidecar
+                        <button type="button" className="secondary small" onClick={copyHash}>
+                          {copiedSha ? <CheckIcon size={14} /> : <Copy size={14} />} {copiedSha ? 'Copied SHA-256' : 'Copy SHA-256'}
                         </button>
                       </div>
-                      {sidecars.map(check => (
-                        <details key={check.id} className="qa-tech-details">
-                          <summary>{check.result.summary} · {dates.format(new Date(check.at))}</summary>
-                          <CredentialDetails value={check.result} />
-                        </details>
-                      ))}
-                    </div>
+                    </details>
 
-                    <div className="ew-subcard">
-                      <h3><Search size={15} aria-hidden="true" /> Online Source Verification</h3>
-                      <p className="cw-muted-p">Review provider, request type, locale, and outgoing payload before sending any lookup.</p>
-                      <div className="actions">
-                        <select
-                          aria-label="Search provider"
-                          value={`${searchProvider}:${searchMode}`}
-                          onChange={e => {
-                            const [prov, mode] = e.target.value.split(':') as ['serper' | 'brave', 'text' | 'news'];
-                            setSearchProvider(prov);
-                            setSearchMode(mode);
-                          }}
-                        >
-                          <option value="serper:text">Serper · Web (Primary)</option>
-                          <option value="serper:news">Serper · News (Primary)</option>
-                          <option value="brave:text">Brave Search · Web</option>
-                        </select>
-                        {searchProvider === 'serper' && (
-                          <>
-                            <input className="cw-inline-input" style={{ width: 64 }} aria-label="Search region gl" placeholder="gl" value={searchGl} onChange={e => setSearchGl(e.target.value)} maxLength={2} />
-                            <input className="cw-inline-input" style={{ width: 64 }} aria-label="Search language hl" placeholder="hl" value={searchHl} onChange={e => setSearchHl(e.target.value)} maxLength={8} />
-                          </>
-                        )}
+                    <div className="ew-tools-split">
+                      <div className="ew-subcard">
+                        <h3><ShieldCheck size={15} aria-hidden="true" /> Content Credentials Sidecar</h3>
+                        <p className="cw-muted-p">Check a separate <code>.c2pa</code> file against this image.</p>
+                        <div className="actions">
+                          <button type="button" className="secondary small" disabled={busy} onClick={() => void onValidateSidecar()}>
+                            Select and validate sidecar
+                          </button>
+                        </div>
+                        {sidecars.map(check => (
+                          <details key={check.id} className="qa-tech-details">
+                            <summary>{check.result.summary} · {dates.format(new Date(check.at))}</summary>
+                            <CredentialDetails value={check.result} />
+                          </details>
+                        ))}
                       </div>
-                      <div className="actions">
-                        <input className="cw-inline-input" aria-label="Text search query" placeholder="Enter a claim or search terms" value={query} onChange={e => setQuery(e.target.value)} />
-                        <button
-                          type="button"
-                          className="secondary small"
-                          disabled={busy || !query.trim()}
-                          onClick={() => void onPrepareSearch(searchProvider === 'serper' ? searchMode : 'text', { provider: searchProvider, gl: searchGl, hl: searchHl })}
-                        >
-                          Prepare text search
-                        </button>
-                        <button type="button" className="secondary small" disabled={busy} onClick={() => void onPrepareSearch('image')}>
-                          Prepare image search
-                        </button>
-                      </div>
-                      {prepared && prepared.caseId === caseRecord.id && prepared.evidenceId === evidence.id && (
-                        <div className="search-consent">
-                          <b>Review request to {prepared.provider}</b>
-                          <p>Type: <b>{prepared.requestType || 'web'}</b>{prepared.locale ? <> · Locale: <b>{prepared.locale}</b></> : null} · Destination: <code>{prepared.destination}</code></p>
-                          <p>Payload SHA-256: <code>{prepared.sha256}</code></p>
-                          <p>Outgoing payload: <code>{prepared.payload}</code></p>
-                          {prepared.note && <small>{prepared.note}</small>}
-                          <div className="actions">
-                            <button type="button" className="secondary small" onClick={() => void onCancelSearch(prepared.id)}>Cancel</button>
-                            <button type="button" className="primary small" disabled={busy} onClick={() => void onSubmitSearch(prepared.id)}>Send search request</button>
-                          </div>
+
+                      <div className="ew-subcard">
+                        <h3><Search size={15} aria-hidden="true" /> Online Source Verification</h3>
+                        <p className="cw-muted-p">Review the request before sending it.</p>
+                        <div className="actions">
+                          <select
+                            aria-label="Search provider"
+                            value={`${searchProvider}:${searchMode}`}
+                            onChange={e => {
+                              const [prov, mode] = e.target.value.split(':') as ['serper' | 'brave', 'text' | 'news'];
+                              setSearchProvider(prov);
+                              setSearchMode(mode);
+                            }}
+                          >
+                            <option value="serper:text">Serper · Web (Primary)</option>
+                            <option value="serper:news">Serper · News (Primary)</option>
+                            <option value="brave:text">Brave Search · Web</option>
+                          </select>
+                          {searchProvider === 'serper' && (
+                            <>
+                              <input className="cw-inline-input" style={{ width: 64 }} aria-label="Search region gl" placeholder="gl" value={searchGl} onChange={e => setSearchGl(e.target.value)} maxLength={2} />
+                              <input className="cw-inline-input" style={{ width: 64 }} aria-label="Search language hl" placeholder="hl" value={searchHl} onChange={e => setSearchHl(e.target.value)} maxLength={8} />
+                            </>
+                          )}
                         </div>
-                      )}
-                      <details className="qa-tech-details">
-                        <summary>Add a candidate source manually</summary>
-                        <div className="actions" style={{ marginTop: 8 }}>
-                          <button type="button" className="secondary small" onClick={() => void onOpenSource('https://lens.google.com/')}>Open Google Lens</button>
-                          <button type="button" className="secondary small" onClick={() => void onOpenSource('https://search.brave.com/')}>Open Brave Search</button>
+                        <div className="actions">
+                          <input className="cw-inline-input" aria-label="Text search query" placeholder="Enter a claim or search terms" value={query} onChange={e => setQuery(e.target.value)} />
+                          <button
+                            type="button"
+                            className="secondary small"
+                            disabled={busy || !query.trim()}
+                            onClick={() => void onPrepareSearch(searchProvider === 'serper' ? searchMode : 'text', { provider: searchProvider, gl: searchGl, hl: searchHl })}
+                          >
+                            Prepare text search
+                          </button>
+                          <button type="button" className="secondary small" disabled={busy} onClick={() => void onPrepareSearch('image')}>
+                            Prepare image search
+                          </button>
                         </div>
-                        <div className="actions" style={{ marginTop: 8 }}>
-                          <input className="cw-inline-input" aria-label="Candidate source URL" placeholder="https://example.com/article" value={manualUrl} onChange={e => setManualUrl(e.target.value)} />
-                          <input className="cw-inline-input" aria-label="Candidate source note" placeholder="Examiner note" value={manualNote} onChange={e => setManualNote(e.target.value)} />
-                          <button type="button" className="secondary small" disabled={busy || !manualUrl} onClick={() => void onAddManualSource()}>Add candidate</button>
-                        </div>
-                      </details>
-                      {sourceResults.map((res, idx) => (
-                        <div key={res.at + idx} className="cw-src-list">
-                          <b>{res.provider}{res.requestType ? ` (${res.requestType})` : ''}{res.locale ? ` · ${res.locale}` : ''} · {dates.format(new Date(res.at))}</b>
-                          {res.candidates.length === 0 && <p className="cw-muted-p">No candidate URLs returned for this query.</p>}
-                          {res.candidates.map(c => (
-                            <div key={c.url} className="cw-src-row">
-                              <div><b>{c.title}</b><small>{c.url}{c.source ? ` · ${c.source}` : ''}{c.date ? ` · ${c.date}` : ''}</small></div>
-                              <div className="actions">
-                                <button type="button" className="secondary small" onClick={() => void onOpenSource(c.url)}>Open source</button>
-                                <button type="button" className="secondary small" disabled={!selectedReference || !res.id || busy} onClick={() => res.id && void onLinkSource(res.id, c.url)}>Link reference</button>
-                              </div>
+                        {prepared && prepared.caseId === caseRecord.id && prepared.evidenceId === evidence.id && (
+                          <div className="search-consent">
+                            <b>Review request to {prepared.provider}</b>
+                            <p>Type: <b>{prepared.requestType || 'web'}</b>{prepared.locale ? <> · Locale: <b>{prepared.locale}</b></> : null} · Destination: <code>{prepared.destination}</code></p>
+                            <p>Payload SHA-256: <code>{prepared.sha256}</code></p>
+                            <p>Outgoing payload: <code>{prepared.payload}</code></p>
+                            {prepared.note && <small>{prepared.note}</small>}
+                            <div className="actions">
+                              <button type="button" className="secondary small" onClick={() => void onCancelSearch(prepared.id)}>Cancel</button>
+                              <button type="button" className="primary small" disabled={busy} onClick={() => void onSubmitSearch(prepared.id)}>Send search request</button>
                             </div>
-                          ))}
-                        </div>
-                      ))}
+                          </div>
+                        )}
+                        <details className="qa-tech-details">
+                          <summary>Add a candidate source manually</summary>
+                          <div className="actions" style={{ marginTop: 8 }}>
+                            <button type="button" className="secondary small" onClick={() => void onOpenSource('https://lens.google.com/')}>Open Google Lens</button>
+                            <button type="button" className="secondary small" onClick={() => void onOpenSource('https://search.brave.com/')}>Open Brave Search</button>
+                          </div>
+                          <div className="actions" style={{ marginTop: 8 }}>
+                            <input className="cw-inline-input" aria-label="Candidate source URL" placeholder="https://example.com/article" value={manualUrl} onChange={e => setManualUrl(e.target.value)} />
+                            <input className="cw-inline-input" aria-label="Candidate source note" placeholder="Examiner note" value={manualNote} onChange={e => setManualNote(e.target.value)} />
+                            <button type="button" className="secondary small" disabled={busy || !manualUrl} onClick={() => void onAddManualSource()}>Add candidate</button>
+                          </div>
+                        </details>
+                        {sourceResults.map((res, idx) => (
+                          <div key={res.at + idx} className="cw-src-list">
+                            <b>{res.provider}{res.requestType ? ` (${res.requestType})` : ''}{res.locale ? ` · ${res.locale}` : ''} · {dates.format(new Date(res.at))}</b>
+                            {res.candidates.length === 0 && <p className="cw-muted-p">No candidate URLs returned for this query.</p>}
+                            {res.candidates.map(c => (
+                              <div key={c.url} className="cw-src-row">
+                                <div><b>{c.title}</b><small>{c.url}{c.source ? ` · ${c.source}` : ''}{c.date ? ` · ${c.date}` : ''}</small></div>
+                                <div className="actions">
+                                  <button type="button" className="secondary small" onClick={() => void onOpenSource(c.url)}>Open source</button>
+                                  <button type="button" className="secondary small" disabled={!selectedReference || !res.id || busy} onClick={() => res.id && void onLinkSource(res.id, c.url)}>Link reference</button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </details>
-            </div>
-
-            <div className="ew-side-col">
-              <ImageFindings
-                evidence={evidence}
-                run={run}
-                tasks={tasks}
-                references={references}
-                sources={sourceResults}
-                sidecars={sidecars}
-                onSelect={task => {
-                  onSelectTask(task);
-                  setInspectedExhibit({ task });
-                }}
-                onInspect={finding => {
-                  if (finding.referenceId) setReferenceId(finding.referenceId);
-                  const next = normalizeInspectExhibit(finding, tasks);
-                  if (next) {
-                    onSelectTask(next.task);
-                    setInspectedExhibit(next);
-                  }
-                }}
-                onReview={async input => {
-                  const nextRun = await api.saveFindingReview(caseRecord.id, run.id, input);
-                  onRunUpdated(nextRun);
-                }}
-                onCompare={(_finding, refId) => {
-                  const targetRef = refId || selectedReference?.id;
-                  if (targetRef) {
-                    setReferenceId(targetRef);
-                    onAnalyzeWithReference(targetRef);
-                  } else {
-                    onAddReference();
-                  }
-                }}
-              />
-            </div>
-          </div>
+                </details>
+              </div>
+            }
+            api={api}
+            caseId={caseRecord.id}
+            evidence={evidence}
+            run={run}
+            tasks={tasks}
+            references={references}
+            sources={sourceResults}
+            sidecars={sidecars}
+            onSelect={task => {
+              onSelectTask(task);
+              setInspectedExhibit({ task });
+            }}
+            onInspect={finding => {
+              if (finding.referenceId) setReferenceId(finding.referenceId);
+              const next = normalizeInspectExhibit(finding, tasks);
+              if (next) {
+                onSelectTask(next.task);
+                setInspectedExhibit(next);
+              }
+            }}
+            onReview={async input => {
+              const nextRun = await api.saveFindingReview(caseRecord.id, run.id, input);
+              onRunUpdated(nextRun);
+            }}
+            onCompare={(_finding, refId) => {
+              const targetRef = refId || selectedReference?.id;
+              if (targetRef) {
+                setReferenceId(targetRef);
+                onAnalyzeWithReference(targetRef);
+              } else {
+                onAddReference();
+              }
+            }}
+          />
         </>
       ) : (
         <div className="ew-grid">

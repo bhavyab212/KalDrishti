@@ -4,16 +4,17 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Activity, AlertCircle, AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown,
-  Award, BadgeCheck, Bell, Bot, Calendar, Check as CheckIcon, ChevronDown, ChevronRight, ChevronUp, Circle,
+  Award, BadgeCheck, Bell, Bookmark, Bot, Calendar, Check as CheckIcon, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle,
   CircleCheck, CircleHelp, CircleX, Clock, Code, Copy, Cpu, Database, Download, EllipsisVertical, Equal, FileAudio, FileCheck,
-  FileImage, FileSpreadsheet, FileText, Filter, Fingerprint, FolderOpen, FolderPlus, History,
-  Images, Info, Layers, LayoutGrid, Link, List, LoaderCircle, Lock,
-  PauseCircle, Pencil, Play, Plug, Plus, Radio, ScanFace, ScanLine, Search, Settings as SettingsIcon, Shield, ShieldCheck,
+  FileImage, FileSpreadsheet, FileText, Filter, Fingerprint, Flag, FolderOpen, FolderPlus, History,
+  Images, Image as ImageIcon, Info, Layers, LayoutGrid, Link, List, LoaderCircle, Lock,
+  PauseCircle, Pencil, Play, Plug, Plus, Radio, RotateCcw, ScanFace, ScanLine, Search, Settings as SettingsIcon, Shield, ShieldCheck,
   SlidersHorizontal, Sparkles, SplitSquareHorizontal, Square, SquareCheck, Star, Tag, Terminal, Upload, Users, Video,
   X, Zap
 } from 'lucide-react';
 import { type Artifact, type BatchImportResult, type CaseMetadataInput, type CasePriority, type CaseRecord, type CaseStatus, type CaseTeamMember, type CaseType, type Check, type Evidence, type MediaKind, type MeetingAlertPayload, type MeetingMonitorState, type MeetingSensitivity, type PlanRow, type ProfileStatus, type Role, type Run, type SearchKind, type SearchProvider, type Settings, type StagedCaseFile, type SystemMetrics, type Task, type WorkspaceAPI, type PreparedSearch, type SearchResult, type SidecarCheck } from './contracts';
 import { credentialStateBadge } from './credential-badge';
+import { MatrixPulse } from './matrix-loader';
 import { CredentialDetails } from './credential-details';
 import { techniques } from './analysis-catalog';
 import { CaseWorkspaceView, type CaseTab } from './case-workspace';
@@ -30,6 +31,22 @@ import {
   type RunTimeFilter,
   type RunTypeFilter,
 } from './case-history-helpers';
+import {
+  CASE_REPORT_CATEGORIES,
+  CASE_REPORT_HERO_BANNERS,
+  QUICK_REPORT_CATEGORIES,
+  QUICK_REPORT_HERO_BANNERS,
+  filterCaseReportItems,
+  filterQuickReportItems,
+  resolveCaseReportStatus,
+  summarizeCaseCategoryCounts,
+  summarizeQuickCategoryCounts,
+  type CaseReportSort,
+  type CaseReportStatus,
+  type QuickReportSort,
+  type QuickVerdictKey,
+  type ReportEvidenceKind,
+} from './reports-catalog-helpers';
 import './style.css';
 
 declare global { interface Window { workspace: WorkspaceAPI } }
@@ -196,6 +213,9 @@ const checkIcons: Record<Check, ReactNode> = {
   credentials: <Award size={16} />,
   screen: <Bot size={16} />,
   swin: <Sparkles size={16} />,
+  openfake: <Sparkles size={16} />,
+  spai: <Activity size={16} />,
+  gend: <ScanFace size={16} />,
   detectra: <Search size={16} />,
   commfor: <Users size={16} />,
   dima: <Cpu size={16} />,
@@ -461,9 +481,17 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
   const [selectedRunId, setSelectedRunId] = useState('');
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [metrics, setMetrics] = useState<SystemMetrics>();
+  const [liveNowMs, setLiveNowMs] = useState(() => Date.now());
   const logRef = useRef<HTMLDivElement>(null);
 
   const item = runs.find(r => r.id === selectedRunId) || runs[0];
+
+  useEffect(() => {
+    if (item?.state !== 'running') return;
+    setLiveNowMs(Date.now());
+    const id = window.setInterval(() => setLiveNowMs(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, [item?.state]);
 
   useEffect(() => {
     let alive = true;
@@ -477,7 +505,7 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [item?.events.length]);
+  }, [item?.events.length, item?.liveUpdates?.length]);
 
   const record = item ? records.find(entry => entry.id === item.caseId) : undefined;
   const primaryEvidence = item && record
@@ -500,20 +528,26 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
     item.state !== 'running' ? 'done' : (synthesisTask?.state === 'running' || allNonSynthesisResolved) ? 'active' : 'pending',
   ];
 
-  // Build chronological log lines strictly from run creation + real RunEvents
+  // Build chronological log lines strictly from run creation + real RunEvents + live worker stage updates
   const logLines = item ? [
-    { at: item.createdAt, text: `Starting ${item.mode === 'quick' ? 'quick' : 'forensic'} pipeline (${total} checks)`, tone: 'info' },
-    ...item.events.map(ev => {
+    { at: item.createdAt, order: 0, text: `Starting ${item.mode === 'quick' ? 'quick' : 'forensic'} pipeline (${total} checks)`, tone: 'info' },
+    ...item.events.map((ev, idx) => {
       const task = item.tasks.find(t => t.id === ev.taskId);
       const name = task ? techniques[task.check].name : 'Check';
-      if (ev.state === 'running') return { at: ev.at, text: `Running ${name}…`, tone: 'active' };
+      if (ev.state === 'running') return { at: ev.at, order: idx + 1, text: `Running ${name}…`, tone: 'active' };
       if (ev.state === 'completed') {
         const dur = task?.elapsedMs != null ? ` (${(task.elapsedMs / 1000).toFixed(1)}s)` : '';
-        return { at: ev.at, text: `${name} completed${dur}`, tone: 'ok' };
+        return { at: ev.at, order: idx + 1, text: `${name} completed${dur}`, tone: 'ok' };
       }
-      return { at: ev.at, text: `${name}: ${displayState(ev.state).toLowerCase()}`, tone: 'warn' };
+      return { at: ev.at, order: idx + 1, text: `${name}: ${displayState(ev.state).toLowerCase()}`, tone: 'warn' };
     }),
-  ] : [];
+    ...(item.liveUpdates || []).map((upd, idx) => ({
+      at: upd.at,
+      order: 1000 + idx,
+      text: `${techniques[upd.check].name} · ${upd.detail}`,
+      tone: 'active',
+    })),
+  ].sort((a, b) => a.at.localeCompare(b.at) || a.order - b.order) : [];
 
   return <div className="page live-page">
     <div className="history-hero">
@@ -566,11 +600,11 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
           ].map((step, index) => <li key={step.label} className={`live-step step-${step.state} step-idx-${index}`}>
             <span className="step-icon" aria-hidden="true">
               {step.state === 'done' ? <CircleCheck size={18} />
-                : step.state === 'active' ? <LoaderCircle size={18} className="spin" />
+                : step.state === 'active' ? <MatrixPulse size={16} tone="white" />
                 : <FileText size={16} />}
             </span>
             <span className="step-copy">
-              <b>{step.label}</b>
+              <b className={step.state === 'active' ? 'kd-shimmer-inverse' : undefined}>{step.label}</b>
               <small>{step.sub}</small>
             </span>
           </li>)}
@@ -601,10 +635,10 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
                 const isExpanded = expandedTaskId === task.id;
                 const evName = record?.evidence.find(entry => entry.id === task.evidenceId)?.name || short(task.evidenceId);
                 return <Fragment key={task.id}>
-                  <tr className={`live-task-row${isExpanded ? ' expanded' : ''}`} onClick={() => setExpandedTaskId(isExpanded ? null : task.id)}>
+                  <tr className={`live-task-row${isExpanded ? ' expanded' : ''}${task.state === 'running' ? ` state-running glow-${task.liveStage === 'warming' ? 'amber' : 'blue'}` : ''}`} onClick={() => setExpandedTaskId(isExpanded ? null : task.id)}>
                     <td className="col-step-dot">
                       {task.state === 'completed' ? <CircleCheck size={18} className="task-dot-done" />
-                        : task.state === 'running' ? <LoaderCircle size={18} className="spin task-dot-run" />
+                        : task.state === 'running' ? <MatrixPulse size={15} tone={task.liveStage === 'warming' ? 'amber' : 'blue'} />
                         : task.state === 'cancelled' || task.state === 'failed' ? <CircleX size={18} className="task-dot-bad" />
                         : <Circle size={18} className="task-dot-wait" />}
                     </td>
@@ -613,12 +647,38 @@ function LiveView({ runs, records, settings, onOpen, onCancel, onQuick, onCases,
                         <span className="live-check-icon" aria-hidden="true">{checkIcons[task.check]}</span>
                         <div className="live-check-copy">
                           <b>{techniques[task.check].name}</b>
-                          <small>{techniques[task.check].method}</small>
+                          <small className={task.state === 'running' && task.liveDetail ? 'live-detail-sub' : undefined}>
+                            {task.state === 'running' && task.liveDetail ? task.liveDetail : techniques[task.check].method}
+                          </small>
                         </div>
                       </div>
                     </td>
-                    <td><Status value={task.state} /></td>
-                    <td className="live-time-cell">{task.elapsedMs != null ? (task.elapsedMs / 1000).toFixed(1) + ' sec' : '—'}</td>
+                    <td>
+                      <div className="live-status-stack">
+                        <Status value={task.state} />
+                        {task.state === 'running' && task.liveStage && (
+                          <span className={`live-stage-pill stage-${task.liveStage}`}>
+                            <span className={task.liveStage === 'warming' ? 'kd-shimmer-amber' : 'kd-shimmer-text'}>
+                              {task.liveStage === 'warming' ? 'Warming model'
+                                : task.liveStage === 'inference' ? 'Running inference'
+                                : task.liveStage === 'processing' ? 'Processing'
+                                : task.liveStage === 'verifying' ? 'Verifying'
+                                : task.liveStage === 'postprocess' ? 'Post-processing'
+                                : task.liveStage === 'aggregating' ? 'Aggregating'
+                                : task.liveStage === 'starting' ? 'Starting'
+                                : 'Preparing'}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="live-time-cell">
+                      {task.elapsedMs != null
+                        ? (task.elapsedMs / 1000).toFixed(1) + ' sec'
+                        : task.state === 'running' && task.startedAt
+                          ? <span className="kd-live-timer">{`${Math.max(0, (liveNowMs - Date.parse(task.startedAt)) / 1000).toFixed(1)}s`}</span>
+                          : '—'}
+                    </td>
                     <td className="col-expand">
                       <button type="button" className="icon ghost small-chevron" aria-expanded={isExpanded} aria-label={`Inspect ${techniques[task.check].name}`}>
                         {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -1057,7 +1117,400 @@ function DashboardView({ records, runs, settings, busy, running, onNewCase, onQu
   </div>;
 }
 
-function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindings, onViewReport }: {
+interface HeroSlide {
+  title: string;
+  subtitle: string;
+  banner: string;
+}
+
+interface FacetOption {
+  id: string;
+  label: string;
+  count: number;
+  icon?: ReactNode;
+}
+
+interface FacetGroup {
+  title: string;
+  options: FacetOption[];
+  selected: readonly string[];
+  onToggle: (id: string) => void;
+}
+
+interface CatalogCardItem {
+  id: string;
+  code: string;
+  badgeLabel: string;
+  badgeTone: 'rose' | 'amber' | 'green' | 'blue' | 'slate';
+  primaryKind: ReportEvidenceKind;
+  evidenceKinds: ReportEvidenceKind[];
+  caseId?: string;
+  evidence?: Evidence;
+  exhibits: Evidence[];
+  title: string;
+  starred: boolean;
+  onToggleStar?: () => void;
+  tags: string[];
+  evidenceCount: number;
+  dateLabel: string;
+  checksDone: number;
+  checksTotal: number;
+  progressTone: 'green' | 'blue' | 'amber';
+  statusLabel: string;
+  disabledSecondary: boolean;
+  disabledPrimary: boolean;
+  secondaryLabel: string;
+  primaryLabel: string;
+  onSecondary: () => void;
+  onPrimary: () => void;
+}
+
+function HeroForensicArt({ src }: { src: string }) {
+  return <img key={src} className="rc-hero-art" src={src} alt="" aria-hidden="true" draggable={false} />;
+}
+
+function ReportCatalogCard({ card }: { card: CatalogCardItem }) {
+  const exhibits = card.exhibits.length ? card.exhibits : card.evidence ? [card.evidence] : [];
+  const [mediaIdx, setMediaIdx] = useState(0);
+  const safeIdx = exhibits.length ? ((mediaIdx % exhibits.length) + exhibits.length) % exhibits.length : 0;
+  const activeExhibit = exhibits[safeIdx];
+  const activeKind: ReportEvidenceKind = activeExhibit ? classifyEvidenceKind(activeExhibit) : card.primaryKind;
+  const kindsToShow: ReportEvidenceKind[] = card.evidenceKinds.length ? card.evidenceKinds : [card.primaryKind];
+  const hasMultipleMedia = exhibits.length > 1;
+  const pct = card.checksTotal > 0 ? Math.round((card.checksDone / card.checksTotal) * 100) : 0;
+
+  return (
+    <article className="rc-card">
+      <div className="rc-card-media" title={activeExhibit?.name || card.title}>
+        {activeExhibit?.preview || !exhibits.length ? (
+          <RunThumbnail caseId={card.caseId} evidence={activeExhibit} />
+        ) : (
+          <div className="rc-card-media-fallback">
+            <ReportMediaKindIcon kind={activeKind} size={26} />
+            <span className="rc-card-media-fallback-fmt">{(activeExhibit.format || activeKind).toUpperCase()}</span>
+            <span className="rc-card-media-fallback-name">{activeExhibit.name}</span>
+          </div>
+        )}
+        <div className="rc-card-media-scrim" aria-hidden="true" />
+        <div className="rc-card-top-bar">
+          <span className="rc-card-code">{card.code}</span>
+          <span className={`rc-card-flag tone-${card.badgeTone}`}>
+            <Flag size={11} aria-hidden="true" />
+            <span>{card.badgeLabel}</span>
+          </span>
+        </div>
+
+        {hasMultipleMedia && (
+          <>
+            <button
+              type="button"
+              className="rc-card-nav-arrow left"
+              aria-label={`Previous media preview for ${card.title}`}
+              title="Previous media"
+              onClick={e => {
+                e.stopPropagation();
+                setMediaIdx(i => (i - 1 + exhibits.length) % exhibits.length);
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              className="rc-card-nav-arrow right"
+              aria-label={`Next media preview for ${card.title}`}
+              title="Next media"
+              onClick={e => {
+                e.stopPropagation();
+                setMediaIdx(i => (i + 1) % exhibits.length);
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </>
+        )}
+
+        <div className="rc-card-kind-strip" aria-label={`Media types: ${kindsToShow.join(', ')}`}>
+          {kindsToShow.map(kind => {
+            const count = exhibits.filter(e => classifyEvidenceKind(e) === kind).length;
+            const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1);
+            const active = kindsToShow.length > 1 && kind === activeKind;
+            return (
+              <button
+                key={kind}
+                type="button"
+                className={`rc-card-kind-btn${active ? ' active' : ''}`}
+                title={count > 0 ? `${kindLabel} (${count})` : kindLabel}
+                aria-label={count > 0 ? `Preview ${kindLabel} media (${count})` : kindLabel}
+                onClick={e => {
+                  e.stopPropagation();
+                  const firstOfKind = exhibits.findIndex(ex => classifyEvidenceKind(ex) === kind);
+                  if (firstOfKind >= 0) setMediaIdx(firstOfKind);
+                }}
+              >
+                <ReportMediaKindIcon kind={kind} size={14} multiple={count > 1} />
+              </button>
+            );
+          })}
+        </div>
+
+        {hasMultipleMedia && (
+          <span className="rc-card-media-count" title={activeExhibit?.name || ''}>
+            {safeIdx + 1} / {exhibits.length}
+          </span>
+        )}
+      </div>
+      <div className="rc-card-body">
+        <div className="rc-card-title-row">
+          <h3 title={card.title}>{card.title}</h3>
+          {card.onToggleStar && (
+            <button type="button" className={`icon ghost rc-bookmark-btn${card.starred ? ' active' : ''}`} aria-label={card.starred ? `Remove bookmark for ${card.title}` : `Bookmark ${card.title}`} onClick={card.onToggleStar}>
+              <Bookmark size={16} fill={card.starred ? '#2563eb' : 'none'} />
+            </button>
+          )}
+        </div>
+        <div className="rc-card-tags">
+          {card.tags.slice(0, 3).map(tag => <span key={tag} className="rc-tag-chip">{tag}</span>)}
+        </div>
+        <div className="rc-card-meta">
+          <span><FileText size={13} aria-hidden="true" />{card.evidenceCount} Evidence</span>
+          <span><Calendar size={13} aria-hidden="true" />{card.dateLabel}</span>
+        </div>
+        <div className="rc-card-progress">
+          <div className="rc-card-progress-top">
+            <span><CheckIcon size={13} aria-hidden="true" />{card.checksDone}/{card.checksTotal} checks</span>
+            <b>{pct}%</b>
+          </div>
+          <div className="progress-track"><span className={`progress-fill fill-${card.progressTone}`} style={{ width: `${pct}%` }} /></div>
+        </div>
+        <div className="rc-card-actions">
+          <button type="button" className="secondary small" disabled={card.disabledSecondary} onClick={card.onSecondary}>{card.secondaryLabel}</button>
+          <button type="button" className="primary small" disabled={card.disabledPrimary} onClick={card.onPrimary}>
+            <span>{card.primaryLabel}</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ReportMediaKindIcon({ kind, size = 14, multiple = false }: { kind: ReportEvidenceKind; size?: number; multiple?: boolean }) {
+  if (kind === 'video') return <Video size={size} aria-hidden="true" />;
+  if (kind === 'audio') return <FileAudio size={size} aria-hidden="true" />;
+  if (kind === 'document') return <FileText size={size} aria-hidden="true" />;
+  if (kind === 'other') return <LayoutGrid size={size} aria-hidden="true" />;
+  return multiple ? <Images size={size} aria-hidden="true" /> : <ImageIcon size={size} aria-hidden="true" />;
+}
+
+function ReportsCatalogShell({
+  slides,
+  ctaLabel,
+  ctaIcon,
+  ctaDisabled,
+  onCta,
+  categories,
+  categoryCounts,
+  activeCategory,
+  onSelectCategory,
+  facetGroups,
+  onClearFilters,
+  hasActiveFilters,
+  resultCountLabel,
+  queryText,
+  setQueryText,
+  searchPlaceholder,
+  sortBy,
+  setSortBy,
+  sortOptions,
+  viewMode,
+  setViewMode,
+  items,
+  emptyTitle,
+  emptyBody,
+}: {
+  slides: readonly HeroSlide[];
+  ctaLabel: string;
+  ctaIcon: ReactNode;
+  ctaDisabled: boolean;
+  onCta: () => void;
+  categories: ReadonlyArray<{ id: string; label: string; icon: ReactNode; unit: string }>;
+  categoryCounts: Record<string, number>;
+  activeCategory: string;
+  onSelectCategory: (id: string) => void;
+  facetGroups: readonly FacetGroup[];
+  onClearFilters: () => void;
+  hasActiveFilters: boolean;
+  resultCountLabel: string;
+  queryText: string;
+  setQueryText: (v: string) => void;
+  searchPlaceholder: string;
+  sortBy: string;
+  setSortBy: (v: string) => void;
+  sortOptions: ReadonlyArray<{ value: string; label: string }>;
+  viewMode: 'grid' | 'list';
+  setViewMode: (v: 'grid' | 'list') => void;
+  items: readonly CatalogCardItem[];
+  emptyTitle: string;
+  emptyBody: string;
+}) {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const currentSlide = slides[slideIdx % slides.length] || slides[0];
+
+  return <div className="page rc-page">
+    <section className="rc-hero" aria-label={`${slides[0].title} overview`}>
+      <HeroForensicArt src={currentSlide.banner} />
+      <button type="button" className="rc-hero-arrow left" aria-label="Previous highlight" onClick={() => setSlideIdx(i => (i - 1 + slides.length) % slides.length)}>
+        <ChevronLeft size={16} />
+      </button>
+      <div className="rc-hero-content">
+        <h1>{currentSlide.title}</h1>
+        <p>{currentSlide.subtitle}</p>
+        <div className="rc-hero-actions">
+          <button type="button" className="rc-hero-cta" disabled={ctaDisabled} onClick={onCta}>
+            {ctaIcon}<span>{ctaLabel}</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" className="rc-hero-arrow right" aria-label="Next highlight" onClick={() => setSlideIdx(i => (i + 1) % slides.length)}>
+        <ChevronRight size={16} />
+      </button>
+      <div className="rc-hero-dots" role="tablist" aria-label="Highlights">
+        {slides.map((s, idx) => (
+          <button key={s.title} type="button" role="tab" aria-selected={idx === slideIdx} aria-label={`Slide ${idx + 1}: ${s.title}`} className={idx === slideIdx ? 'active' : ''} onClick={() => setSlideIdx(idx)} />
+        ))}
+      </div>
+    </section>
+
+    <div className="rc-cat-strip" role="tablist" aria-label="Report categories">
+      {categories.map(cat => {
+        const count = categoryCounts[cat.id] ?? 0;
+        const active = activeCategory === cat.id;
+        return (
+          <button key={cat.id} type="button" role="tab" aria-selected={active} className={`rc-cat-card${active ? ' active' : ''}`} onClick={() => onSelectCategory(cat.id)}>
+            <span className="rc-cat-icon" aria-hidden="true">{cat.icon}</span>
+            <span className="rc-cat-copy">
+              <b>{cat.label}</b>
+              <small>{count} {cat.unit}</small>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+
+    <div className="rc-layout">
+      <aside className="panel rc-filters-panel" aria-label="Report filters">
+        <div className="rc-filters-head">
+          <h2>Filters</h2>
+          <SlidersHorizontal size={15} aria-hidden="true" />
+        </div>
+        {facetGroups.map(group => (
+          <fieldset key={group.title} className="rc-facet-group">
+            <legend>{group.title}</legend>
+            {group.options.map(opt => {
+              const checked = group.selected.includes(opt.id);
+              return (
+                <label key={opt.id} className={`rc-facet-row${checked ? ' checked' : ''}`}>
+                  <input type="checkbox" checked={checked} onChange={() => group.onToggle(opt.id)} />
+                  {opt.icon && <span className="rc-facet-ico" aria-hidden="true">{opt.icon}</span>}
+                  <span className="rc-facet-label">{opt.label} ({opt.count})</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+        <button type="button" className="rc-clear-btn" disabled={!hasActiveFilters} onClick={onClearFilters}>
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>Clear All</span>
+        </button>
+      </aside>
+
+      <div className="rc-results-col">
+        <div className="rc-results-bar">
+          <strong className="rc-results-count">{resultCountLabel}</strong>
+          <div className="rc-results-controls">
+            <label className="search rc-search">
+              <Search size={15} />
+              <input aria-label={`Search ${slides[0].title}`} placeholder={searchPlaceholder} value={queryText} onChange={e => setQueryText(e.target.value)} />
+            </label>
+            <label className="filter-pill rc-sort-pill">
+              <span className="rc-sort-prefix">Sort by:</span>
+              <select aria-label="Sort reports" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
+            </label>
+            <div className="view-toggle" role="group" aria-label="Reports layout view">
+              <button type="button" aria-label="Grid view" aria-pressed={viewMode === 'grid'} className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}><LayoutGrid size={15} /></button>
+              <button type="button" aria-label="List view" aria-pressed={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}><List size={15} /></button>
+            </div>
+          </div>
+        </div>
+
+        {items.length ? (viewMode === 'grid' ? (
+          <div className="rc-cards-grid">
+            {items.map(card => <ReportCatalogCard key={card.id} card={card} />)}
+          </div>
+        ) : (
+          <section className="panel history-table-card">
+            <div className="table-scroll">
+              <table className="history-table">
+                <thead>
+                  <tr>
+                    <th>REPORT</th>
+                    <th>STATUS</th>
+                    <th>CHECKS</th>
+                    <th>DATE</th>
+                    <th className="col-actions"><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map(card => {
+                    const pct = card.checksTotal > 0 ? Math.round((card.checksDone / card.checksTotal) * 100) : 0;
+                    return (
+                      <tr key={card.id}>
+                        <td>
+                          <div className="run-cell">
+                            <RunThumbnail caseId={card.caseId} evidence={card.evidence} />
+                            <div className="run-cell-text">
+                              <b>{card.title}</b>
+                              <small>{card.code} · {card.tags.slice(0, 2).join(' · ')}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span className={`qa-pill tone-${card.badgeTone}`}>{card.statusLabel}</span></td>
+                        <td className="checks-cell"><b>{card.checksDone} / {card.checksTotal}</b> <small>({pct}%)</small></td>
+                        <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{card.dateLabel}</span></td>
+                        <td className="col-actions">
+                          <div className="row-actions">
+                            <button type="button" className="secondary small" disabled={card.disabledSecondary} onClick={card.onSecondary}>{card.secondaryLabel}</button>
+                            <button type="button" className="primary small" disabled={card.disabledPrimary} onClick={card.onPrimary}>
+                              <span>{card.primaryLabel}</span>
+                              <ArrowRight size={13} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )) : (
+          <section className="panel">
+            <div className="empty-list">
+              <div className="empty-icon"><ShieldCheck size={28} /></div>
+              <h3>{emptyTitle}</h3>
+              <p>{emptyBody}</p>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </div>;
+}
+
+function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindings, onViewReport, onToggleStar }: {
   runs: Run[];
   records: CaseRecord[];
   busy: boolean;
@@ -1065,15 +1518,24 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
   onNewCase: () => void;
   onOpenFindings: (record: CaseRecord, run: Run) => void;
   onViewReport: (record: CaseRecord, run: Run) => void;
+  onToggleStar: (record: CaseRecord) => void;
 }) {
   const [queryText, setQueryText] = useState('');
-  const [reviewFilter, setReviewFilter] = useState<'all' | 'draft' | 'reviewed'>('all');
-  const [verdictFilter, setVerdictFilter] = useState('all');
+  const [category, setCategory] = useState('all');
+  const [statuses, setStatuses] = useState<CaseReportStatus[]>([]);
+  const [priorities, setPriorities] = useState<CasePriority[]>([]);
+  const [evidenceTypes, setEvidenceTypes] = useState<ReportEvidenceKind[]>([]);
+  const [sortBy, setSortBy] = useState<CaseReportSort>('newest');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const toggleItem = <T extends string>(setter: React.Dispatch<React.SetStateAction<T[]>>, value: T) => {
+    setter(prev => (prev.includes(value) ? prev.filter(x => x !== value) : [...prev, value]));
+  };
 
   const evaluated = runs.map(item => {
     const record = records.find(c => c.id === item.caseId);
     const draft = record?.reportDraftsByRun?.[item.id] ?? (Object.keys(record?.reportDraftsByRun || {}).length ? undefined : record?.reportDraft);
-    const revState = draft?.status || 'draft';
+    const revState: 'draft' | 'reviewed' = draft?.status === 'reviewed' ? 'reviewed' : 'draft';
     const peak = Math.max(0, ...item.tasks.map(t => t.observation?.score ?? 0));
     const hasScore = item.tasks.some(t => t.observation?.score != null);
     const questioned = record?.evidence.filter(ev => ev.role === 'questioned' && item.tasks.some(task => task.evidenceId === ev.id)) || [];
@@ -1090,154 +1552,198 @@ function CaseReportsView({ runs, records, busy, running, onNewCase, onOpenFindin
       : assessments.some(a => a.inconclusive) ? 'Inconclusive'
       : assessments.length ? 'No signal flagged by completed checks' : undefined;
     const flagged = imageStatus ? imageStatus === 'Review suggested' : hasScore && peak >= 0.5;
-    return { item, record, draft, revState, peak, hasScore, flagged, imageStatus };
+    const exhibits = record?.evidence || [];
+    const evidenceKinds = Array.from(new Set(exhibits.map(classifyEvidenceKind)));
+    const primaryKind: ReportEvidenceKind = evidenceKinds[0] || 'image';
+    const reportStatus = resolveCaseReportStatus({
+      revState,
+      runState: item.state,
+      findingReviewCount: item.findingReviews?.length || 0,
+      hasNote: Boolean(draft?.dispositionNote?.trim() || draft?.executiveSummary?.trim()),
+    });
+    const priority: CasePriority = record?.priority || 'medium';
+    const caseCode = record?.code || `KD-CASE-${short(item.caseId)}`;
+    const reportCode = `KD-RPT-${short(item.id).slice(0, 6)}`;
+    const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
+    const cat = record?.category || 'General Forensics';
+    return {
+      id: item.id,
+      caseId: item.caseId,
+      item,
+      record,
+      title: record?.title || short(item.caseId),
+      code: caseCode,
+      reportCode,
+      category: cat,
+      priority,
+      reportStatus,
+      evidenceKinds: evidenceKinds.length ? evidenceKinds : (['image'] as ReportEvidenceKind[]),
+      primaryKind,
+      flagged,
+      sortDate: draft?.updatedAt || item.createdAt,
+      checksDone: done,
+      checksTotal: item.tasks.length || 1,
+      searchHaystack: exhibits.map(e => e.name).join(' '),
+      imageStatus,
+      exhibits,
+    };
   });
 
-  const q = queryText.trim().toLowerCase();
-  const filtered = evaluated.filter(({ item, record, revState, flagged }) => {
-    if (reviewFilter !== 'all' && revState !== reviewFilter) return false;
-    if (verdictFilter === 'flagged' && !flagged) return false;
-    if (verdictFilter === 'clear' && flagged) return false;
-    if (!q) return true;
-    return `KD-RPT-${short(item.id)}`.toLowerCase().includes(q)
-      || (record?.code || '').toLowerCase().includes(q)
-      || (record?.title || '').toLowerCase().includes(q)
-      || (record?.evidence.some(e => e.name.toLowerCase().includes(q)) ?? false);
+  const categoryCounts = summarizeCaseCategoryCounts(evaluated);
+  const filtered = filterCaseReportItems(evaluated, {
+    category,
+    statuses,
+    priorities,
+    evidenceTypes,
+    query: queryText,
+    sortBy,
   });
 
-  const reviewedCount = evaluated.filter(x => x.revState === 'reviewed').length;
-  const draftCount = evaluated.filter(x => x.revState !== 'reviewed').length;
+  const draftCount = evaluated.filter(x => x.reportStatus === 'draft').length;
+  const underReviewCount = evaluated.filter(x => x.reportStatus === 'under_review').length;
+  const completedCount = evaluated.filter(x => x.reportStatus === 'completed').length;
   const flaggedCount = evaluated.filter(x => x.flagged).length;
 
-  return <div className="page cr-registry-page">
-    <div className="cr-registry-hero">
-      <div className="cr-registry-hero-copy">
-        <span className="cr-hero-badge" aria-hidden="true"><ShieldCheck size={24} /></span>
-        <div>
-          <span className="cr-kicker"><Layers size={11} /> FORMAL CASE EXAMINATIONS · COURT &amp; LAB DOSSIERS</span>
-          <h1>Case Examination Reports</h1>
-          <p>Multi-evidence forensic investigation dossiers with SHA-256 chain of custody, examiner disposition sign-off, and A4 PDF export.</p>
-        </div>
-      </div>
-      <div className="cr-registry-actions">
-        <button type="button" className="primary" disabled={busy || running} onClick={onNewCase}>
-          <Plus size={16} /> New Case
-        </button>
-      </div>
-    </div>
+  const slides: HeroSlide[] = [
+    {
+      title: 'Case Reports',
+      subtitle: 'Browse and manage all forensic case examinations, reports and examiner dispositions.',
+      banner: CASE_REPORT_HERO_BANNERS[0].banner,
+    },
+    {
+      title: `${draftCount + underReviewCount} Pending Review`,
+      subtitle: `${draftCount} awaiting initial review and ${underReviewCount} actively under examiner disposition.`,
+      banner: CASE_REPORT_HERO_BANNERS[1].banner,
+    },
+    {
+      title: `${flaggedCount} Signal Flagged`,
+      subtitle: `${completedCount} dossiers signed off with SHA-256 chain of custody and A4 PDF export readiness.`,
+      banner: CASE_REPORT_HERO_BANNERS[2].banner,
+    },
+  ];
 
-    <div className="cr-kpi-strip">
-      <div className="cr-kpi-tile">
-        <div><small>Examination Dossiers</small><strong>{evaluated.length}</strong></div>
-        <span className="cr-kpi-ico tone-indigo"><FolderOpen size={18} /></span>
-      </div>
-      <div className="cr-kpi-tile">
-        <div><small>Reviewed &amp; Signed-Off</small><strong>{reviewedCount}</strong></div>
-        <span className="cr-kpi-ico tone-green"><CircleCheck size={18} /></span>
-      </div>
-      <div className="cr-kpi-tile">
-        <div><small>Drafts Awaiting Review</small><strong>{draftCount}</strong></div>
-        <span className="cr-kpi-ico tone-amber"><Clock size={18} /></span>
-      </div>
-      <div className="cr-kpi-tile">
-        <div><small>Flagged Anomalies</small><strong>{flaggedCount}</strong></div>
-        <span className="cr-kpi-ico tone-rose"><AlertTriangle size={18} /></span>
-      </div>
-    </div>
+  const catIcons: Record<string, ReactNode> = {
+    all: <FolderOpen size={18} />,
+    'General Forensics': <Fingerprint size={18} />,
+    'Media Verification': <Play size={18} />,
+    'CCTV / Video Forensics': <Video size={18} />,
+    'Deepfake Investigation': <ScanFace size={18} />,
+    'Document Tampering': <FileText size={18} />,
+    other: <LayoutGrid size={18} />,
+  };
 
-    <div className="history-toolbar">
-      <label className="search history-search">
-        <Search size={16} />
-        <input aria-label="Search case reports" placeholder="Search case ID, report ID, title, or exhibit..." value={queryText} onChange={event => setQueryText(event.target.value)} />
-      </label>
-      <div className="toolbar-controls">
-        <label className="filter-pill">
-          <SlidersHorizontal size={14} aria-hidden="true" />
-          <select aria-label="Filter report review state" value={reviewFilter} onChange={event => setReviewFilter(event.target.value as 'all' | 'draft' | 'reviewed')}>
-            <option value="all">All Review States</option>
-            <option value="draft">Draft — Review Required</option>
-            <option value="reviewed">Reviewed &amp; Signed-Off</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <label className="filter-pill">
-          <Tag size={14} aria-hidden="true" />
-          <select aria-label="Filter case report assessment" value={verdictFilter} onChange={event => setVerdictFilter(event.target.value)}>
-            <option value="all">All Verdicts</option>
-            <option value="flagged">Signal Flagged</option>
-            <option value="clear">Not Flagged</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-      </div>
-    </div>
+  const facetGroups: FacetGroup[] = [
+    {
+      title: 'Case Status',
+      selected: statuses,
+      onToggle: id => toggleItem(setStatuses, id as CaseReportStatus),
+      options: [
+        { id: 'draft', label: 'Draft — Review Required', count: draftCount },
+        { id: 'under_review', label: 'Under Review', count: underReviewCount },
+        { id: 'completed', label: 'Completed', count: completedCount },
+      ],
+    },
+    {
+      title: 'Priority',
+      selected: priorities,
+      onToggle: id => toggleItem(setPriorities, id as CasePriority),
+      options: [
+        { id: 'high', label: 'High', count: evaluated.filter(x => x.priority === 'high').length, icon: <Flag size={13} className="rc-flag-rose" /> },
+        { id: 'medium', label: 'Medium', count: evaluated.filter(x => x.priority === 'medium').length, icon: <Flag size={13} className="rc-flag-amber" /> },
+        { id: 'low', label: 'Low', count: evaluated.filter(x => x.priority === 'low').length, icon: <Flag size={13} className="rc-flag-green" /> },
+      ],
+    },
+    {
+      title: 'Evidence Type',
+      selected: evidenceTypes,
+      onToggle: id => toggleItem(setEvidenceTypes, id as ReportEvidenceKind),
+      options: [
+        { id: 'image', label: 'Image', count: evaluated.filter(x => x.evidenceKinds.includes('image')).length, icon: <Images size={13} /> },
+        { id: 'video', label: 'Video', count: evaluated.filter(x => x.evidenceKinds.includes('video')).length, icon: <Video size={13} /> },
+        { id: 'audio', label: 'Audio', count: evaluated.filter(x => x.evidenceKinds.includes('audio')).length, icon: <FileAudio size={13} /> },
+        { id: 'document', label: 'Document', count: evaluated.filter(x => x.evidenceKinds.includes('document')).length, icon: <FileText size={13} /> },
+        { id: 'other', label: 'Other', count: evaluated.filter(x => x.evidenceKinds.includes('other')).length, icon: <LayoutGrid size={13} /> },
+      ],
+    },
+  ];
 
-    {filtered.length ? <div className="cr-dossier-grid">
-      {filtered.map(({ item, record, draft, revState, peak, hasScore, flagged, imageStatus }) => {
-        const caseCode = record?.code || `KD-CASE-${short(item.caseId)}`;
-        const rptCode = `KD-RPT-${short(item.id).slice(0, 6)}`;
-        const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
-        const lead = record?.team?.[0]?.name || 'KalDrishti Examiner';
-        const excerpt = draft?.dispositionNote || draft?.executiveSummary || record?.description || 'Forensic pipeline complete. Open Findings to inspect exhibits or Open Report to record examiner disposition and export A4 PDF.';
-        const exhibits = record?.evidence || [];
-        return <article key={item.id} className={`cr-dossier-card${flagged ? ' is-flagged' : revState === 'reviewed' ? ' is-reviewed' : ''}`}>
-          <div className="cr-dossier-top">
-            <div className="cr-dossier-ids">
-              <span className="cr-dossier-code">{caseCode}</span>
-              <span className="cr-dossier-rpt">{rptCode}</span>
-              {record?.category && <span className="case-cat cat-indigo">{record.category}</span>}
-              {record?.priority && <span className={`case-pri pri-${record.priority}`}>{record.priority}</span>}
-            </div>
-            <span className={`qa-pill tone-${revState === 'reviewed' ? 'green' : 'amber'}`}>
-              {revState === 'reviewed' ? 'Reviewed · Signed-Off' : 'Draft — Review Required'}
-            </span>
-          </div>
+  const cards: CatalogCardItem[] = filtered.map(entry => {
+    const catMeta = CASE_CATEGORY_META[entry.category] || { short: entry.category, tone: 'slate' };
+    const progTone: 'green' | 'blue' | 'amber' = entry.item.state === 'complete' ? 'green' : entry.item.state === 'running' ? 'blue' : 'amber';
+    const priTone: 'rose' | 'amber' | 'green' = entry.priority === 'high' ? 'rose' : entry.priority === 'low' ? 'green' : 'amber';
+    const priLabel = entry.priority === 'high' ? 'High' : entry.priority === 'low' ? 'Low' : 'Medium';
+    const kindLabel = entry.primaryKind.charAt(0).toUpperCase() + entry.primaryKind.slice(1);
+    const statusLabel = entry.reportStatus === 'completed' ? 'Completed' : entry.reportStatus === 'under_review' ? 'Under Review' : 'Draft — Review Required';
+    return {
+      id: entry.id,
+      code: entry.code,
+      badgeLabel: priLabel,
+      badgeTone: priTone,
+      primaryKind: entry.primaryKind,
+      evidenceKinds: entry.evidenceKinds,
+      caseId: entry.record?.id,
+      evidence: entry.exhibits[0],
+      exhibits: entry.exhibits,
+      title: entry.title,
+      starred: !!entry.record?.starred,
+      onToggleStar: entry.record ? () => onToggleStar(entry.record!) : undefined,
+      tags: [catMeta.short, entry.flagged ? 'Flagged' : 'Forensic', kindLabel],
+      evidenceCount: entry.exhibits.length,
+      dateLabel: shortDate.format(new Date(entry.sortDate)),
+      checksDone: entry.checksDone,
+      checksTotal: entry.checksTotal,
+      progressTone: progTone,
+      statusLabel,
+      disabledSecondary: !entry.record,
+      disabledPrimary: !entry.record || entry.item.state === 'running',
+      secondaryLabel: 'View Details',
+      primaryLabel: 'Open Report',
+      onSecondary: () => { if (entry.record) onOpenFindings(entry.record, entry.item); },
+      onPrimary: () => { if (entry.record) onViewReport(entry.record, entry.item); },
+    };
+  });
 
-          <div className="cr-dossier-head">
-            <h2>{record?.title || short(item.caseId)}</h2>
-            <div className="cr-dossier-meta">
-              <span><Users size={13} /> Lead: {lead}</span>
-              <span><Calendar size={13} /> {dates.format(new Date(draft?.updatedAt || item.createdAt))}</span>
-              <span><CheckIcon size={13} /> {done} / {item.tasks.length} checks</span>
-            </div>
-          </div>
+  const hasFilters = category !== 'all' || statuses.length > 0 || priorities.length > 0 || evidenceTypes.length > 0 || queryText.trim().length > 0;
 
-          <p className="cr-dossier-excerpt">{excerpt}</p>
-
-          <div className="cr-dossier-exhibits">
-            <div className="cr-dossier-thumbs">
-              {exhibits.slice(0, 3).map(ev => (
-                <div key={ev.id} className="cr-exhibit-chip" title={`${ev.name} (${ev.role})`}>
-                  <RunThumbnail caseId={record?.id} evidence={ev} />
-                  <small>{ev.name}</small>
-                </div>
-              ))}
-              {exhibits.length > 3 && <span className="qa-meta-chip">+{exhibits.length - 3} more</span>}
-            </div>
-            <div className="cr-dossier-signal">
-              <span className={`qa-pill tone-${flagged ? 'rose' : hasScore ? 'green' : 'slate'}`}>
-                {imageStatus || (hasScore ? `${flagged ? 'Anomaly Flagged' : 'Clear'} · ${(peak * 100).toFixed(1)}%` : displayState(item.state))}
-              </span>
-            </div>
-          </div>
-
-          <div className="cr-dossier-foot">
-            <div className="actions">
-              <button type="button" className="secondary small" disabled={!record} onClick={() => record && onOpenFindings(record, item)}>
-                Open Findings
-              </button>
-            </div>
-            <button type="button" className="primary small" disabled={!record || item.state === 'running'} onClick={() => record && onViewReport(record, item)}>
-              <FileText size={13} /> Open Report
-            </button>
-          </div>
-        </article>;
-      })}
-    </div> : <section className="panel"><div className="empty-list"><div className="empty-icon"><ShieldCheck size={28} /></div><h3>No case examination reports yet</h3><p>Open a Case Workspace and run Forensic Analysis to populate formal investigation dossiers here.</p></div></section>}
-  </div>;
+  return <ReportsCatalogShell
+    slides={slides}
+    ctaLabel="New Case"
+    ctaIcon={<Plus size={16} />}
+    ctaDisabled={busy || running}
+    onCta={onNewCase}
+    categories={CASE_REPORT_CATEGORIES.map(c => ({
+      id: c.id,
+      label: c.label,
+      icon: catIcons[c.id] || <FolderOpen size={18} />,
+      unit: (categoryCounts[c.id] ?? 0) === 1 ? 'Case' : 'Cases',
+    }))}
+    categoryCounts={categoryCounts}
+    activeCategory={category}
+    onSelectCategory={setCategory}
+    facetGroups={facetGroups}
+    onClearFilters={() => { setCategory('all'); setStatuses([]); setPriorities([]); setEvidenceTypes([]); setQueryText(''); }}
+    hasActiveFilters={hasFilters}
+    resultCountLabel={`Showing ${cards.length} Case ${cards.length === 1 ? 'Report' : 'Reports'}`}
+    queryText={queryText}
+    setQueryText={setQueryText}
+    searchPlaceholder="Search ID, title, or exhibit..."
+    sortBy={sortBy}
+    setSortBy={v => setSortBy(v as CaseReportSort)}
+    sortOptions={[
+      { value: 'newest', label: 'Newest First' },
+      { value: 'oldest', label: 'Oldest First' },
+      { value: 'priority', label: 'Priority (High–Low)' },
+      { value: 'checks', label: 'Checks Completed' },
+    ]}
+    viewMode={viewMode}
+    setViewMode={setViewMode}
+    items={cards}
+    emptyTitle={evaluated.length ? 'No matching case reports' : 'No case examination reports yet'}
+    emptyBody={evaluated.length ? 'Adjust your category selection or filter checkboxes.' : 'Open a Case Workspace and run Forensic Analysis to populate formal investigation dossiers here.'}
+  />;
 }
 
-function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResult, onViewReport }: {
+function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResult, onViewReport, onToggleStar }: {
   runs: Run[];
   records: CaseRecord[];
   busy: boolean;
@@ -1245,121 +1751,210 @@ function QuickReportsView({ runs, records, busy, running, onNewQuick, onOpenResu
   onNewQuick: () => void;
   onOpenResult: (record: CaseRecord, item: Run) => void;
   onViewReport: (record: CaseRecord, item: Run) => void;
+  onToggleStar: (record: CaseRecord) => void;
 }) {
   const [queryText, setQueryText] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [verdictFilter, setVerdictFilter] = useState('all');
+  const [category, setCategory] = useState('all');
+  const [statuses, setStatuses] = useState<string[]>([]);
+  const [verdicts, setVerdicts] = useState<QuickVerdictKey[]>([]);
+  const [evidenceTypes, setEvidenceTypes] = useState<ReportEvidenceKind[]>([]);
+  const [sortBy, setSortBy] = useState<QuickReportSort>('newest');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const toggleItem = <T extends string>(setter: React.Dispatch<React.SetStateAction<T[]>>, value: T) => {
+    setter(prev => (prev.includes(value) ? prev.filter(x => x !== value) : [...prev, value]));
+  };
+
   const quickRuns = runs.filter(r => r.mode === 'quick');
-  const filtered = quickRuns.filter(item => {
+  const evaluated = quickRuns.map(item => {
     const record = records.find(c => c.id === item.caseId);
     const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
     const evRefs = record?.evidence.filter(e => e.role === 'reference') || [];
-    const kind = ev ? classifyEvidenceKind(ev) : 'image';
-    const status = ev && kind === 'image'
+    const primaryKind: ReportEvidenceKind = ev ? classifyEvidenceKind(ev) : 'image';
+    const result = ev && primaryKind === 'image'
       ? readImageAssessment(assessImage({ evidence: ev, run: item, references: evRefs }), item.tasks.filter(t => t.evidenceId === ev.id), item.sceneReleased)
       : undefined;
-    const verdict = status?.flagged ? 'flagged' : status?.inconclusive ? 'inconclusive' : 'clear';
-    const matchesSearch = ((record?.title || '') + ' ' + item.id + ' ' + short(item.id)).toLowerCase().includes(queryText.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || item.state === statusFilter;
-    const matchesVerdict = verdictFilter === 'all' || verdict === verdictFilter;
-    return matchesSearch && matchesStatus && matchesVerdict;
+    const verdict: QuickVerdictKey = result?.flagged ? 'flagged' : result?.inconclusive ? 'inconclusive' : 'clear';
+    const peakScore = Math.max(0, ...item.tasks.map(t => t.observation?.score ?? 0));
+    const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
+    const evidenceKinds = Array.from(new Set((record?.evidence || []).map(classifyEvidenceKind)));
+    return {
+      id: item.id,
+      caseId: item.caseId,
+      item,
+      record,
+      ev,
+      result,
+      title: ev?.name || record?.title || short(item.caseId),
+      reportCode: `KD-RPT-${short(item.id).slice(0, 6)}`,
+      primaryKind,
+      evidenceKinds: evidenceKinds.length ? evidenceKinds : [primaryKind],
+      runState: item.state,
+      verdict,
+      peakScore,
+      createdAt: item.createdAt,
+      checksDone: done,
+      checksTotal: item.tasks.length || 1,
+      searchHaystack: `${record?.title || ''} ${ev?.name || ''}`,
+    };
   });
 
-  return <div className="page qa-page">
-    <div className="history-hero qa-screening-hero">
-      <div className="hero-title-group">
-        <span className="hero-badge qa-badge-quick" aria-hidden="true"><Zap size={22} /></span>
-        <div>
-          <span className="hero-kicker qa-kicker-teal"><Zap size={11} /> RAPID SINGLE-IMAGE SCREENING LOG</span>
-          <h1>Quick Screening Reports</h1>
-          <p>Lightweight whole-image W4 screening (Smaug + SwinV2) and Content Credentials logs. Formal multi-evidence dossiers live under Cases → Case Reports.</p>
-        </div>
-      </div>
-      <button type="button" className="primary" disabled={busy || running} onClick={onNewQuick}><Zap size={16} /> New Quick Screening</button>
-    </div>
+  const categoryCounts = summarizeQuickCategoryCounts(evaluated);
+  const filtered = filterQuickReportItems(evaluated, {
+    category,
+    statuses,
+    verdicts,
+    evidenceTypes,
+    query: queryText,
+    sortBy,
+  });
 
-    <div className="history-toolbar">
-      <label className="search history-search">
-        <Search size={16} />
-        <input aria-label="Search quick reports" placeholder="Search screening ID, filename, or image..." value={queryText} onChange={event => setQueryText(event.target.value)} />
-      </label>
-      <div className="toolbar-controls">
-        <label className="filter-pill">
-          <SlidersHorizontal size={14} aria-hidden="true" />
-          <select aria-label="Filter report status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
-            <option value="all">All Run States</option>
-            <option value="complete">Finished</option>
-            <option value="partial">Limited coverage</option>
-            <option value="running">Running</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-        <label className="filter-pill">
-          <Tag size={14} aria-hidden="true" />
-          <select aria-label="Filter report assessment" value={verdictFilter} onChange={event => setVerdictFilter(event.target.value)}>
-            <option value="all">All Verdicts</option>
-            <option value="flagged">Signal Flagged</option>
-            <option value="clear">Not Flagged</option>
-            <option value="inconclusive">Inconclusive</option>
-          </select>
-          <ChevronDown size={14} className="pill-chevron" aria-hidden="true" />
-        </label>
-      </div>
-    </div>
+  const flaggedCount = evaluated.filter(x => x.verdict === 'flagged').length;
+  const clearCount = evaluated.filter(x => x.verdict === 'clear').length;
+  const inconclusiveCount = evaluated.filter(x => x.verdict === 'inconclusive').length;
 
-    <section className="panel history-table-card">
-      {filtered.length ? <div className="table-scroll">
-        <table className="history-table">
-          <thead>
-            <tr>
-              <th>IMAGE / SCREENING RUN</th>
-              <th>FINDING</th>
-              <th>SCREENING CHECKS</th>
-              <th>RUN STATE</th>
-              <th>SCREENED AT</th>
-              <th className="col-actions"><span className="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map(item => {
-              const record = records.find(c => c.id === item.caseId);
-              const ev = record?.evidence.find(e => e.id === item.tasks[0]?.evidenceId) || record?.evidence.find(e => e.role === 'questioned') || record?.evidence[0];
-              const evRefs = record?.evidence.filter(e => e.role === 'reference') || [];
-              const kind = ev ? classifyEvidenceKind(ev) : 'image';
-              const result = ev && kind === 'image'
-                ? readImageAssessment(assessImage({ evidence: ev, run: item, references: evRefs }), item.tasks.filter(t => t.evidenceId === ev.id), item.sceneReleased)
-                : undefined;
-              const tone = ev?.mediaKind === 'audio' ? 'slate' : result?.tone || 'slate';
-              const verdictLabel = ev?.mediaKind === 'audio' ? 'Speech screening' : item.state === 'running' ? 'In progress' : result?.title || displayState(item.state);
-              const done = item.tasks.filter(t => !['queued', 'running'].includes(t.state)).length;
-              return <tr key={item.id}>
-                <td>
-                  <div className="run-cell">
-                    <RunThumbnail caseId={record?.id} evidence={ev} />
-                    <div className="run-cell-text">
-                      <b>{ev?.name || record?.title || short(item.caseId)}</b>
-                      <small>Screening KD-RPT-{short(item.id).slice(0, 6)}</small>
-                    </div>
-                  </div>
-                </td>
-                <td><span className={`qa-pill tone-${tone}`}>{verdictLabel}</span></td>
-                <td className="checks-cell"><b>{done} / {item.tasks.length}</b></td>
-                <td><Status value={item.state} /></td>
-                <td className="date-cell"><Calendar size={14} aria-hidden="true" /><span>{dates.format(new Date(item.createdAt))}</span></td>
-                <td className="col-actions">
-                  <div className="row-actions">
-                    <button type="button" className="secondary small" disabled={!record} onClick={() => record && onOpenResult(record, item)}>Result</button>
-                    <button type="button" className="qa-full-report-btn small" disabled={!record || item.state === 'running'} onClick={() => record && onViewReport(record, item)}>Quick Report <ArrowRight size={13} /></button>
-                  </div>
-                </td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-      </div> : <div className="empty-list"><div className="empty-icon"><Zap size={28} /></div><h3>No quick screening reports yet</h3><p>Run Quick Analysis on a single image to review W4 synthesis scores here.</p></div>}
-    </section>
-  </div>;
+  const slides: HeroSlide[] = [
+    {
+      title: 'Quick Reports',
+      subtitle: 'Review single-file screening findings and Content Credentials.',
+      banner: QUICK_REPORT_HERO_BANNERS[0].banner,
+    },
+    {
+      title: `${flaggedCount} Signal Flagged`,
+      subtitle: `${flaggedCount} rapid screenings flagged for closer forensic review alongside ${inconclusiveCount} inconclusive runs.`,
+      banner: QUICK_REPORT_HERO_BANNERS[1].banner,
+    },
+    {
+      title: `${clearCount} Not Flagged`,
+      subtitle: 'Screen an image with the calibrated three-model recipe and check its Content Credentials.',
+      banner: QUICK_REPORT_HERO_BANNERS[2].banner,
+    },
+  ];
+
+  const catIcons: Record<string, ReactNode> = {
+    all: <Zap size={18} />,
+    image: <Images size={18} />,
+    video: <Video size={18} />,
+    audio: <FileAudio size={18} />,
+    document: <FileText size={18} />,
+    flagged: <AlertTriangle size={18} />,
+    clear: <CircleCheck size={18} />,
+  };
+
+  const facetGroups: FacetGroup[] = [
+    {
+      title: 'Run Status',
+      selected: statuses,
+      onToggle: id => toggleItem(setStatuses, id),
+      options: [
+        { id: 'complete', label: 'Finished', count: evaluated.filter(x => x.runState === 'complete').length },
+        { id: 'partial', label: 'Limited Coverage', count: evaluated.filter(x => x.runState === 'partial').length },
+        { id: 'running', label: 'Running', count: evaluated.filter(x => x.runState === 'running').length },
+        { id: 'cancelled', label: 'Cancelled', count: evaluated.filter(x => x.runState === 'cancelled' || x.runState === 'interrupted').length },
+      ],
+    },
+    {
+      title: 'Assessment',
+      selected: verdicts,
+      onToggle: id => toggleItem(setVerdicts, id as QuickVerdictKey),
+      options: [
+        { id: 'flagged', label: 'Signal Flagged', count: flaggedCount, icon: <Flag size={13} className="rc-flag-rose" /> },
+        { id: 'inconclusive', label: 'Inconclusive', count: inconclusiveCount, icon: <Flag size={13} className="rc-flag-amber" /> },
+        { id: 'clear', label: 'Not Flagged', count: clearCount, icon: <Flag size={13} className="rc-flag-green" /> },
+      ],
+    },
+    {
+      title: 'Evidence Type',
+      selected: evidenceTypes,
+      onToggle: id => toggleItem(setEvidenceTypes, id as ReportEvidenceKind),
+      options: [
+        { id: 'image', label: 'Image', count: evaluated.filter(x => x.evidenceKinds.includes('image')).length, icon: <Images size={13} /> },
+        { id: 'video', label: 'Video', count: evaluated.filter(x => x.evidenceKinds.includes('video')).length, icon: <Video size={13} /> },
+        { id: 'audio', label: 'Audio', count: evaluated.filter(x => x.evidenceKinds.includes('audio')).length, icon: <FileAudio size={13} /> },
+        { id: 'document', label: 'Document', count: evaluated.filter(x => x.evidenceKinds.includes('document')).length, icon: <FileText size={13} /> },
+        { id: 'other', label: 'Other', count: evaluated.filter(x => x.evidenceKinds.includes('other')).length, icon: <LayoutGrid size={13} /> },
+      ],
+    },
+  ];
+
+  const cards: CatalogCardItem[] = filtered.map(entry => {
+    const verdictTone: 'rose' | 'amber' | 'green' | 'blue' =
+      entry.runState === 'running' ? 'blue'
+        : entry.verdict === 'flagged' ? 'rose'
+          : entry.verdict === 'inconclusive' ? 'amber' : 'green';
+    const verdictBadge = entry.runState === 'running' ? 'Running'
+      : entry.verdict === 'flagged' ? 'Flagged'
+        : entry.verdict === 'inconclusive' ? 'Inconclusive' : 'Clear';
+    const progTone: 'green' | 'blue' | 'amber' = entry.runState === 'complete' ? 'green' : entry.runState === 'running' ? 'blue' : 'amber';
+    const kindLabel = entry.primaryKind.charAt(0).toUpperCase() + entry.primaryKind.slice(1);
+    const summaryLabel = entry.ev?.mediaKind === 'audio' ? 'Speech Screening' : entry.result?.title || displayState(entry.runState);
+    return {
+      id: entry.id,
+      code: entry.reportCode,
+      badgeLabel: verdictBadge,
+      badgeTone: verdictTone,
+      primaryKind: entry.primaryKind,
+      evidenceKinds: entry.evidenceKinds,
+      caseId: entry.record?.id,
+      evidence: entry.ev,
+      exhibits: entry.record?.evidence?.length ? entry.record.evidence : entry.ev ? [entry.ev] : [],
+      title: entry.title,
+      starred: !!entry.record?.starred,
+      onToggleStar: entry.record ? () => onToggleStar(entry.record!) : undefined,
+      tags: ['Quick', kindLabel, entry.ev?.format?.toUpperCase() || 'Evidence'],
+      evidenceCount: entry.record?.evidence.length || 1,
+      dateLabel: shortDate.format(new Date(entry.createdAt)),
+      checksDone: entry.checksDone,
+      checksTotal: entry.checksTotal,
+      progressTone: progTone,
+      statusLabel: summaryLabel,
+      disabledSecondary: !entry.record,
+      disabledPrimary: !entry.record || entry.runState === 'running',
+      secondaryLabel: 'View Details',
+      primaryLabel: 'Quick Report',
+      onSecondary: () => { if (entry.record) onOpenResult(entry.record, entry.item); },
+      onPrimary: () => { if (entry.record) onViewReport(entry.record, entry.item); },
+    };
+  });
+
+  const hasFilters = category !== 'all' || statuses.length > 0 || verdicts.length > 0 || evidenceTypes.length > 0 || queryText.trim().length > 0;
+
+  return <ReportsCatalogShell
+    slides={slides}
+    ctaLabel="New Quick Screening"
+    ctaIcon={<Zap size={16} />}
+    ctaDisabled={busy || running}
+    onCta={onNewQuick}
+    categories={QUICK_REPORT_CATEGORIES.map(c => ({
+      id: c.id,
+      label: c.label,
+      icon: catIcons[c.id] || <Zap size={18} />,
+      unit: (categoryCounts[c.id] ?? 0) === 1 ? 'Report' : 'Reports',
+    }))}
+    categoryCounts={categoryCounts}
+    activeCategory={category}
+    onSelectCategory={setCategory}
+    facetGroups={facetGroups}
+    onClearFilters={() => { setCategory('all'); setStatuses([]); setVerdicts([]); setEvidenceTypes([]); setQueryText(''); }}
+    hasActiveFilters={hasFilters}
+    resultCountLabel={`Showing ${cards.length} Quick ${cards.length === 1 ? 'Report' : 'Reports'}`}
+    queryText={queryText}
+    setQueryText={setQueryText}
+    searchPlaceholder="Search report ID, file, or case..."
+    sortBy={sortBy}
+    setSortBy={v => setSortBy(v as QuickReportSort)}
+    sortOptions={[
+      { value: 'newest', label: 'Newest First' },
+      { value: 'oldest', label: 'Oldest First' },
+      { value: 'signal', label: 'Highest Signal' },
+      { value: 'checks', label: 'Checks Completed' },
+    ]}
+    viewMode={viewMode}
+    setViewMode={setViewMode}
+    items={cards}
+    emptyTitle={evaluated.length ? 'No matching quick reports' : 'No quick screening reports yet'}
+    emptyBody={evaluated.length ? 'Adjust your category selection or filter checkboxes.' : 'Run Quick Analysis on an image to see its screening results here.'}
+  />;
 }
 
 type EvidenceCategory = 'image' | 'video' | 'audio' | 'document' | 'other';
@@ -3055,8 +3650,12 @@ function App() {
         <button type="button" className={screen === 'case-reports-list' || screen === 'quick-reports' ? 'nav nav-parent active-parent' : 'nav nav-parent'} aria-expanded={reportsOpen} onClick={() => setReportsOpen(open => !open)}><FileText size={17} strokeWidth={1.9} /><span>Reports</span></button>
         {reportsOpen && (
           <div className="nav-tree">
-            <button type="button" className={screen === 'case-reports-list' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('case-reports-list'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Case Reports</span>{caseRuns.length > 0 && <span className="nav-badge">{caseRuns.length}</span>}</button>
-            <button type="button" className={screen === 'quick-reports' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('quick-reports'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Quick Reports</span>{quickRuns.length > 0 && <span className="nav-badge">{quickRuns.length}</span>}</button>
+            <div className="nav-tree-row">
+              <button type="button" className={screen === 'case-reports-list' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('case-reports-list'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Case Reports</span>{caseRuns.length > 0 && <span className="nav-badge">{caseRuns.length}</span>}</button>
+            </div>
+            <div className="nav-tree-row">
+              <button type="button" className={screen === 'quick-reports' ? 'nav nav-tree-item active' : 'nav nav-tree-item'} onClick={() => { setReportsOpen(true); setScreen('quick-reports'); void refresh().catch(errorMessage); }}><FileText size={15} strokeWidth={1.85} /><span>Quick Reports</span>{quickRuns.length > 0 && <span className="nav-badge">{quickRuns.length}</span>}</button>
+            </div>
           </div>
         )}
 
@@ -3513,6 +4112,10 @@ function App() {
         onNewCase={newCase}
         onOpenFindings={(record, item) => void perform(() => openCase(record, 'workbench', item.id, false, 'findings'))}
         onViewReport={(record, item) => { void perform(() => openCase(record, 'case-report', item.id)); }}
+        onToggleStar={record => void perform(async () => {
+          const updated = await api.updateCaseMeta(record.id, { starred: !record.starred });
+          setRecords(list => list.map(item => item.id === updated.id ? updated : item));
+        })}
       />}
       {screen === 'quick-reports' && <QuickReportsView
         runs={runs}
@@ -3522,6 +4125,10 @@ function App() {
         onNewQuick={() => void perform(async () => { await launchQuick(); })}
         onOpenResult={(record, item) => void perform(async () => { await openCase(record, 'quick', item.id); })}
         onViewReport={(record, item) => { void perform(() => openCase(record, 'case-report', item.id)); }}
+        onToggleStar={record => void perform(async () => {
+          const updated = await api.updateCaseMeta(record.id, { starred: !record.starred });
+          setRecords(list => list.map(item => item.id === updated.id ? updated : item));
+        })}
       />}
       {(screen === 'settings' || screen === 'integrations') && <div className="page secondary-page">
         <div className="page-heading"><div><h1>{screen === 'integrations' ? 'Integrations' : 'Settings'}</h1><p>Manage local runtimes and model availability.</p></div></div>
@@ -3532,8 +4139,8 @@ function App() {
         </section>
         <section className="panel settings-card"><h2>Model library</h2><p>{profiles.filter(p => p.available).length} of {profiles.length} local analysis profiles present. Quick screening uses Smaug + SwinV2 for images and Pella v2 for speech. Forensic Analysis runs the applicable checks.</p><div className="setting-row"><div><b>Manifest</b><p>{settings?.packPath || 'No library configured'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('pack'); await config(); })}>Choose manifest</button></div>
           <div className="model-inventory">{profiles.map(profile => <div className="setting-row" key={profile.check}><div><b>{profile.name}</b><p>{techniques[profile.check].scope} · {techniques[profile.check].method}</p>{profile.reason && <p>{profile.reason}</p>}</div><span className={'status ' + (profile.available ? 'status-completed' : 'status-unavailable')}><i />{profile.available ? 'Files present' : 'Unavailable'}</span></div>)}</div>
-          <h3>Combined techniques</h3><div className="setting-row"><div><b>W4 · Smaug + SwinV2</b><p>Quick and forensic. Weighted synthetic-image screening using both model outputs.</p></div></div>
-          <div className="setting-row"><div><b>W1 · Forensic / semantic cross-check</b><p>Forensic. Combines SwinV2, Detectra, Community Forensics and dima806 ViT.</p></div></div>
+          <h3>Combined techniques</h3><div className="setting-row"><div><b>Quick image screening</b><p>Smaug center crop, Detectra, and Community Forensics use the saved benchmark recipe.</p></div></div>
+          <div className="setting-row"><div><b>Forensic image screening</b><p>Smaug, SPAI, Detectra, Community Forensics and OpenFake combine with ten pixel measurements. Face and local-edit findings retain separate coverage.</p></div></div>
           <div className="setting-row"><div><b>Physical and robustness diagnostics</b><p>Forensic. SwinV2 JPEG-75 sensitivity, local residual, 2D spectrum and JPEG recompression maps.</p></div></div>
         </section>
         {screen === 'integrations' && <><section className="panel settings-card"><h2>Content Credentials</h2><div className="setting-row"><div><b>Trust anchors</b><p>{settings?.trustAnchors || 'Official C2PA and separately labeled legacy trust lists'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('trust'); await config(); })}>Choose PEM file</button></div><p>Inspect original media or pair it with a local .c2pa sidecar. Offline verification reports the file binding, signer trust, and attribution separately.</p>

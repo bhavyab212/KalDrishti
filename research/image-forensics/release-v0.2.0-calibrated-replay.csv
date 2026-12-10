@@ -1,0 +1,5 @@
+recipe,cohort,images_scored,balanced_accuracy,roc_auc
+KD_W_Quick_Replay,holdout,736,0.956338,0.989312
+KD_W_Quick_Replay,external,450,0.959788,0.992475
+KD_W_Forensic_Replay,holdout,736,0.971586,0.997515
+KD_W_Forensic_Replay,external,450,0.955026,0.993933

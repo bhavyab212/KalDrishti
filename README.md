@@ -1,6 +1,6 @@
 <p align="center">
   <img src="./docs/readme-banner.svg" alt="KalDrishti · Digital Forensics Workstation · Preserve, Examine, Report" width="100%">
-  <a href="https://github.com/bhavyab212/KalDrishti/releases/tag/v0.1.0"><strong>Download v0.1.0</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/bhavyab212/KalDrishti/releases/tag/v0.2.0"><strong>Download v0.2.0</strong></a> &nbsp;·&nbsp;
   <a href="#install-on-windows"><strong>Install</strong></a> &nbsp;·&nbsp;
   <a href="#add-detector-models"><strong>Add models</strong></a> &nbsp;·&nbsp;
   <a href="#screen-by-screen"><strong>App walkthrough</strong></a> &nbsp;·&nbsp;
@@ -33,12 +33,12 @@ KalDrishti is a local Windows workstation for multimedia evidence authentication
 
 ### Install the desktop app on a fresh PC
 
-1. On **Windows 11 x64**, download the [installer](https://github.com/bhavyab212/KalDrishti/releases/download/v0.1.0/KalDrishti-Setup-0.1.0.exe) and its [SHA-256 file](https://github.com/bhavyab212/KalDrishti/releases/download/v0.1.0/KalDrishti-Setup-0.1.0.exe.sha256) from the [v0.1.0 release](https://github.com/bhavyab212/KalDrishti/releases/tag/v0.1.0). Save both into the same folder.
+1. On **Windows 11 x64**, download the [installer](https://github.com/bhavyab212/KalDrishti/releases/download/v0.2.0/KalDrishti-Setup-0.2.0.exe) and its [SHA-256 file](https://github.com/bhavyab212/KalDrishti/releases/download/v0.2.0/KalDrishti-Setup-0.2.0.exe.sha256) from the [v0.2.0 release](https://github.com/bhavyab212/KalDrishti/releases/tag/v0.2.0). Save both into the same folder.
 2. Open PowerShell in that folder and compare the two values below. They must match, ignoring letter case. The current installer is unsigned, so Windows may display an unknown publisher. If either download is missing or the checksum differs, get a new copy from the release before running it.
 
    ```powershell
-   (Get-FileHash .\KalDrishti-Setup-0.1.0.exe -Algorithm SHA256).Hash
-   (Get-Content .\KalDrishti-Setup-0.1.0.exe.sha256 -Raw).Trim() -split "\s+" | Select-Object -First 1
+   (Get-FileHash .\KalDrishti-Setup-0.2.0.exe -Algorithm SHA256).Hash
+   (Get-Content .\KalDrishti-Setup-0.2.0.exe.sha256 -Raw).Trim() -split "\s+" | Select-Object -First 1
    ```
 
 3. Run the installer, then open **KalDrishti** from Start. The packaged CPU runtime supports case creation, hashing, metadata and credential inspection, classical diagnostics, still-image comparison, and report generation without a separate Node or Python installation.
@@ -83,9 +83,9 @@ The difference concentrates at the **display placard in front of the front wheel
 
 ### 1 · Quick Analysis
 
-In **Quick Analysis**, select a JPG, PNG, or WebP. The results show the preserved file details, a media viewer, Metadata, C2PA, SHA-256, and the outcome of each check. With the Quick profiles installed, Smaug and Haywood Sloan SwinV2 evaluate the image and the app displays their W4 screening score where available.
+In **Quick Analysis**, select a JPG, PNG, or WebP. The results show the preserved file details, a media viewer, Metadata, C2PA, SHA-256, and the outcome of each check. With the Quick profiles installed, Smaug, Detectra, and Community Forensics feed the calibrated screening recipe. The result shows the screening cutoff, evidence coverage, and expandable model responses.
 
-The example below shows **Inconclusive** because the two models disagree. Read each component result before using **Re-run Analysis**, **Export Report**, or **Add to Case** to investigate the same evidence further. A 29.6% W4 score is a model blend on a screening scale. It does not estimate the probability that the image is fake.
+The walkthrough capture below shows an earlier W4 run. Current runs show a score on a 0–1 screening scale. Use **Open in Case** for Forensic Analysis or **Export report** to save the examination.
 
 [![Quick Analysis showing an inconclusive assessment, conflicting synthesis checks, and file integrity details](./docs/screenshots/05-quick-analysis.png)](./docs/screenshots/05-quick-analysis.png)
 
@@ -330,7 +330,7 @@ flowchart LR
 | Examination | What KalDrishti can produce |
 | --- | --- |
 | File integrity | SHA-256, media inspection, and preservation records |
-| Still-image synthesis | Smaug and SwinV2 W4 screening, plus Detectra, Community Forensics, dima806 and W1 cross-check when provisioned |
+| Still-image synthesis | Calibrated three-model Quick recipe. The full Forensic recipe adds SPAI, OpenFake SwinV2, and ten pixel measurements. |
 | Local image manipulation | DinoLizer, TruFor, and MVSS-Net exhibits when provisioned, plus residual, frequency, and JPEG diagnostics |
 | Face manipulation | YuNet face proposals and optional independent DFD-HR and SBI scores and crop exhibits |
 | Reference comparison | SIFT correspondences, robust registration, overlap assessment, and measured-difference exhibits for comparable stills |
@@ -347,14 +347,14 @@ flowchart LR
 
 | Setup | Installs | Use it for |
 | --- | --- | --- |
-| `quick` | Smaug and Haywood Sloan SwinV2 | Quick Analysis and the same synthesis checks within a case |
-| `synthesis` | Quick profiles plus Detectra, Community Forensics, and dima806 ViT | The wider whole-image screening and cross-check in Forensic Analysis |
-| Compatible specialist pack | One or more of DinoLizer, TruFor, MVSS-Net, DFD-HR, and SBI | Local edit maps or face manipulation checks, according to the profile |
+| `quick` | Smaug, Detectra, and Community Forensics | Calibrated Quick image screening |
+| `synthesis` | Quick profiles plus Haywood Sloan SwinV2 and dima806 ViT | Additional and legacy profiles |
+| Compatible specialist pack | SPAI, OpenFake SwinV2, DinoLizer, TruFor, MVSS-Net, DFD-HR, GenD, or SBI | Full Forensic coverage depends on the installed profiles. The full whole-image recipe requires SPAI and OpenFake SwinV2 alongside the Quick profiles. |
 
 ### Install the Quick or Synthesis profiles
 
-1. Install **CPython 3.12 x64** with the Windows `py` launcher and **PowerShell 7**. The model script needs both even if you installed the packaged app. A first run needs internet access and disk space. Quick downloads about **1.6 GiB of model files** plus two Python environments and caches. Synthesis needs more space.
-2. Download the [v0.1.0 source ZIP](https://github.com/bhavyab212/KalDrishti/archive/refs/tags/v0.1.0.zip). Extract it to a writeable folder you can keep in place. Open PowerShell in the extracted folder containing `scripts`.
+1. Install **CPython 3.12 x64** with the Windows `py` launcher and **PowerShell 7**. The model script needs both even if you installed the packaged app. A first run needs internet access and disk space. Quick downloads roughly **1 GiB of model files** plus two Python environments and caches. Synthesis needs more space.
+2. Download the [v0.2.0 source ZIP](https://github.com/bhavyab212/KalDrishti/archive/refs/tags/v0.2.0.zip). Extract it to a writeable folder you can keep in place. Open PowerShell in the extracted folder containing `scripts`.
 3. Check the prerequisites, then run the command for your chosen scope.
 
    ```powershell
@@ -366,7 +366,7 @@ flowchart LR
    Replace `-Scope quick` with `-Scope synthesis` to install all five synthesis profiles. CPU is the default. For a compatible NVIDIA GPU and driver, add `-Device cu124` and enable **Settings → Prefer GPU**. Model and runtime support determine where inference runs.
 
 4. Confirm that `model-library\manifest.json` exists. In **Settings → Model library**, click **Choose manifest** and select that file. Check the present profile count. Keep the source folder and `.venv-models`, `.venv-smaug`, and `model-library` in place since the manifest uses absolute paths.
-5. Run **Quick Analysis** on an image. Expand the two synthesis checks and verify the results individually. A present profile has its expected files. A completed check confirms that inference ran on that evidence.
+5. Run **Quick Analysis** on an image. Expand the model responses and verify the results individually. A present profile has its expected files. A completed check confirms that inference ran on that evidence.
 
 ### Add a compatible specialist pack
 
@@ -400,7 +400,7 @@ Select the manifest printed by the installer. The app uses one active manifest. 
 Use Windows 11 x64, Node.js 24 with npm, CPython 3.12 x64, and PowerShell 7. To reproduce the released version, use its tag.
 
 ```powershell
-git clone --branch v0.1.0 https://github.com/bhavyab212/KalDrishti.git
+git clone --branch v0.2.0 https://github.com/bhavyab212/KalDrishti.git
 cd KalDrishti
 npm ci
 pwsh -NoProfile -File .\scripts\build-runtime.ps1

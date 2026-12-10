@@ -69,5 +69,12 @@ $manifest = @{
     }
 }
 $output = Join-Path $library 'manifest.json'
+if (Test-Path -LiteralPath $output) {
+    $current = Get-Content -LiteralPath $output -Raw | ConvertFrom-Json
+    if ($current.schema -ne 1) { throw 'The existing model manifest has an unsupported schema.' }
+    foreach ($entry in $current.profiles.PSObject.Properties) {
+        if (!$manifest.profiles.ContainsKey($entry.Name)) { $manifest.profiles[$entry.Name] = $entry.Value }
+    }
+}
 $manifest | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 $output
 Write-Output $output

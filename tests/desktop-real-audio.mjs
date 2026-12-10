@@ -71,7 +71,8 @@ try {
 
   await window.getByRole('button', { name: 'Case History', exact: true }).first().click();
   await window.getByText('Audio Forensics Acceptance', { exact: true }).click();
-  await window.getByRole('tab', { name: 'Findings', exact: true }).click();
+  await window.getByRole('tab', { name: 'Analysis & Findings', exact: true }).click();
+  await window.getByRole('tab', { name: /^Findings & Inspector/ }).click();
   const caseFindings = window.getByRole('region', { name: 'Audio findings' });
   await caseFindings.getByRole('heading', { name: 'Partial speech replacement leads' }).waitFor();
   await caseFindings.getByRole('heading', { name: 'Synthetic environmental sound screening' }).waitFor();

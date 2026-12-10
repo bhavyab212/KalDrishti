@@ -2,7 +2,7 @@ import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import type { AudioFinding, Check, CoverageStats, FrameScore, ProfileStatus, ScreeningBlend, Settings } from './contracts.js';
+import type { AudioFinding, Check, CoverageStats, FrameScore, ProfileStatus, ScreeningBlend, Settings, TaskLiveStage } from './contracts.js';
 
 export interface WorkerReply {
   state: 'completed' | 'unavailable' | 'inconclusive' | 'failed';
@@ -63,11 +63,13 @@ export const profileStatuses = (settings: Settings): ProfileStatus[] => {
 
 export class WorkerClient {
   constructor(private readonly script: string, private readonly settings: Settings) {}
-  async run(check: Check, input: string, output: string, reference?: string, signal?: AbortSignal, forensic = false, mediaKind?: string, execution?: { useGpu?: boolean; imageRouting?: boolean }): Promise<WorkerReply> {
+  async run(check: Check, input: string, output: string, reference?: string, signal?: AbortSignal, forensic = false, mediaKind?: string, execution?: { useGpu?: boolean; imageRouting?: boolean; imageBenchmark?: boolean }, onStage?: (stage: TaskLiveStage, detail: string) => void): Promise<WorkerReply> {
     const profileId = check === 'compare' && mediaKind === 'audio' ? 'audioEdits' : check;
-    const profile = readProfiles(this.settings.packPath)[profileId];
+    const profiles = readProfiles(this.settings.packPath);
+    const profile = profiles[profileId];
     if (check in models && !profile) return { state: 'unavailable', summary: 'Model profile is unavailable.' };
     if (profile) {
+      onStage?.('verifying', 'Verifying offline model inventory & checkpoint hashes…');
       const root = realpathSync(profile.root);
       const listed = new Set(Object.keys(profile.files));
       const stack = [root];
@@ -94,14 +96,18 @@ export class WorkerClient {
         }
       }
     }
-    const executable = profile?.runtime || this.settings.python;
+    const executable = profile?.runtime ||
+      (check === 'physical' && execution?.imageBenchmark ? profiles.commfor?.runtime : undefined) ||
+      this.settings.python;
     const prefix = executable === 'py' ? ['-3'] : [];
-    const payload = { schema: 1, check, input, output, reference, profile, forensic, useGpu: execution?.useGpu ?? this.settings.useGpu, imageRouting: execution?.imageRouting, mediaKind };
+    const payload = { schema: 1, check, input, output, reference, profile, forensic, useGpu: execution?.useGpu ?? this.settings.useGpu, imageRouting: execution?.imageRouting, imageBenchmark: execution?.imageBenchmark, mediaKind };
     signal?.throwIfAborted();
-    const reply = await this.invoke(executable, prefix, payload, signal);
+    onStage?.('starting', 'Spawning local Python worker runtime…');
+    const reply = await this.invoke(executable, prefix, payload, signal, onStage);
     if (this.settings.useGpu && (profileId?.startsWith('audio') ?? false) && reply.state === 'failed' &&
       /cuda.*out of memory|OutOfMemoryError.*CUDA/i.test(reply.summary)) {
-      const retried = await this.invoke(executable, prefix, { ...payload, useGpu: false }, signal);
+      onStage?.('warming', 'CUDA out of memory; retrying on CPU…');
+      const retried = await this.invoke(executable, prefix, { ...payload, useGpu: false }, signal, onStage);
       if (retried.state === 'completed' || retried.state === 'inconclusive') {
         retried.metadata = { ...retried.metadata, cpuFallback: 'CUDA out of memory' };
         retried.detail = [retried.detail, 'Retried on CPU after CUDA ran out of memory.'].filter(Boolean).join(' ');
@@ -111,7 +117,7 @@ export class WorkerClient {
     return reply;
   }
 
-  private async invoke(executable: string, prefix: string[], payload: object, signal?: AbortSignal): Promise<WorkerReply> {
+  private async invoke(executable: string, prefix: string[], payload: object, signal?: AbortSignal, onStage?: (stage: TaskLiveStage, detail: string) => void): Promise<WorkerReply> {
     signal?.throwIfAborted();
     return await new Promise<WorkerReply>((resolve, reject) => {
       const child: ChildProcessWithoutNullStreams = spawn(executable, [...prefix, '-s', '-B', '-u', this.script], {
@@ -138,14 +144,31 @@ export class WorkerClient {
       const timeout = setTimeout(() => { expired = true; stop(); }, 300_000);
       let stdout = '';
       let stderr = '';
+      let stderrBuf = '';
+      const handleStderrLine = (line: string) => {
+        if (line.startsWith('KD_STAGE:')) {
+          try {
+            const parsed = JSON.parse(line.slice(9)) as { stage?: TaskLiveStage; detail?: string };
+            if (parsed.stage && parsed.detail) onStage?.(parsed.stage, parsed.detail);
+          } catch {}
+        } else if (line) {
+          stderr = (stderr + line + '\n').slice(-3000);
+        }
+      };
       child.stdout.setEncoding('utf8').on('data', chunk => {
         stdout += chunk;
         if (stdout.length > 1_000_000) stop();
       });
-      child.stderr.setEncoding('utf8').on('data', chunk => { stderr = (stderr + chunk).slice(-3000); });
+      child.stderr.setEncoding('utf8').on('data', chunk => {
+        stderrBuf += chunk;
+        const lines = stderrBuf.split(/\r?\n/);
+        stderrBuf = lines.pop() ?? '';
+        for (const line of lines) handleStderrLine(line);
+      });
       child.stdin.on('error', () => {});
       child.once('error', reject);
       child.once('close', code => {
+        if (stderrBuf) handleStderrLine(stderrBuf);
         clearTimeout(timeout);
         signal?.removeEventListener('abort', stop);
         if (signal?.aborted) return reject(new Error('Task cancelled.'));

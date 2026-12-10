@@ -7,10 +7,7 @@ release/
 runtime/
 __pycache__/
 .test-output/
-.venv*/
+
+dist-extension/
 .env
 .env.*
-*.pfx
-*.p12
-*.key
-*.pyc

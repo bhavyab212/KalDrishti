@@ -13,7 +13,7 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
-PROFILES = {"screen", "swin", "detectra", "commfor", "dima", "generative", "tamper", "mvss", "sbi", "faces"}
+PROFILES = {"screen", "swin", "detectra", "commfor", "dima", "generative", "tamper", "mvss", "sbi", "faces", "openfake", "spai", "gend"}
 LIMIT = 40 * 1024**3
 
 

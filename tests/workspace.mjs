@@ -11,7 +11,8 @@ import { Workspace } from '../dist-main/store.js';
 import { sha256 } from '../dist-main/worker-client.js';
 
 async function waitFor(workspace, caseId, runId) {
-  for (let iteration = 0; iteration < 160; iteration++) {
+  // The scene worker can use its full 60-second Ollama timeout.
+  for (let iteration = 0; iteration < 640; iteration++) {
     const state = workspace.getRun(caseId, runId);
     if (state.state !== 'running') return state;
     await pause(125);
@@ -54,6 +55,8 @@ test('preserves originals, registers references and exports a verified report', 
   assert.ok(match.observation.metadata.inliers > 30);
   assert.equal(match.observation.metadata.referenceSha256, await sha256(reference));
   assert.ok(match.observation.artifacts.some(artifact => artifact.name === 'difference-overlay.jpg'));
+  assert.equal(match.observation.metadata.registeredComparison.controls.outcome, 'persists');
+  assert.ok(match.observation.artifacts.some(artifact => artifact.name === 'measured-regions.png'));
   assert.equal(finished.tasks.find(task => task.check === 'screen').state, 'unavailable');
   assert.equal(finished.tasks.find(task => task.check === 'credentials').observation.metadata.state, 'no_manifest');
   workspace.review(id, first.id, match.id, 'Checked controlled patch.');
@@ -66,6 +69,10 @@ test('preserves originals, registers references and exports a verified report', 
     assert.equal(json.evidence.length, 2);
     assert.equal(json.sources[0].search.candidates[0].referenceId, referenceId);
     assert.equal(json.run.reviews.length, output === full ? 1 : 0);
+    const comparison = json.assessments[cases.evidence[0].id].findings.find(finding => finding.scope === 'comparison');
+    assert.equal(comparison.evidenceLevel, 'measured difference');
+    assert.match(comparison.comparisonEvidence.where, /Region 1/);
+    assert.equal(Boolean(comparison.artifactId), output === full);
   }
   assert.match(await readFile(path.join(full, 'index.html'), 'utf8'), /&lt;script&gt;/);
   workspace.close();

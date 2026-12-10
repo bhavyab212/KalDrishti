@@ -14,9 +14,10 @@ import type {
   MediaKind, MeetingAlertCategory, MeetingAlertPayload, MeetingAlertSeverity,
   MeetingBridgeConfig, MeetingPlatform, MeetingSensitivity,
   NormalizedBox, PackageImportResult, PlanRow, Role, Run,
-  SaveFindingReviewInput, SavedMeetingAlertRecord, SearchResult, Settings, SidecarCheck, Task
+  SaveFindingReviewInput, SavedMeetingAlertRecord, SearchResult, Settings, SidecarCheck, Task, TaskLiveStage
 } from './contracts.js';
 import { checkLabels } from './contracts.js';
+import { imageBenchmarkChecks, runImageBenchmark } from './image-benchmark.js';
 import { checksForMedia, combineSynthesis, comparedFaces, evaluateCheckCompatibility, models, quickChecks, techniques } from './analysis-catalog.js';
 import { profileStatuses, sha256, WorkerClient, type WorkerReply } from './worker-client.js';
 import { credentialRows } from './credential-attribution.js';
@@ -782,11 +783,14 @@ export class Workspace {
     return candidates.flatMap(e => {
       const kind = e.mediaKind || inferMediaKind(path.extname(e.name).toLowerCase());
       const checks: Check[] = kind === 'image'
-        ? ['inspect', 'credentials', 'scene', 'screen', 'swin', 'synthesis', ...(mode === 'case' ? ['detectra' as const, 'commfor' as const, 'dima' as const, 'physical' as const, 'tamper' as const, 'generative' as const, 'mvss' as const, 'faces' as const, 'sbi' as const] : []),
+        ? ['inspect', 'credentials', 'scene', ...imageBenchmarkChecks(mode), 'synthesis',
+          ...(mode === 'case' ? ['tamper' as const, 'generative' as const, 'mvss' as const, 'faces' as const, 'gend' as const, 'sbi' as const] : []),
           ...(mode === 'case' || (refItem && refKind === 'image') ? ['compare' as const] : [])]
         : checksForMedia(kind, mode);
       return checks.map(check => {
-        const compat = evaluateCheckCompatibility(check, kind, refKind, !!refItem, refItem?.id === e.id, profiles);
+        const compat = kind === 'image' && check === 'synthesis'
+          ? { readiness: 'ready' as const, status: 'ready' as const, reason: undefined }
+          : evaluateCheckCompatibility(check, kind, refKind, !!refItem, refItem?.id === e.id, profiles);
         return {
           check,
           methodId: check,
@@ -813,13 +817,13 @@ export class Workspace {
       const previousRunId = typeof imageOptions?.previousRunId === 'string'
         && this.runs(caseId).some(item => item.id === imageOptions.previousRunId && item.mode === 'quick') ? imageOptions.previousRunId : undefined;
       run.imageOptions = { focus, caption, previousRunId };
-      run.imagePlanVersion = 1;
+      run.imagePlanVersion = 2;
       run.imageRoutes = {};
       run.imageReferenceId = referenceId;
       run.sceneReleased = imageValidation(this.settings(), this.workerScript).scene;
     }
     for (const row of plan) {
-      if (row.mediaKind === 'image' && ['compare', 'tamper', 'generative', 'mvss', 'faces', 'sbi'].includes(row.check)) continue;
+      if (row.mediaKind === 'image' && ['compare', 'tamper', 'generative', 'mvss', 'faces', 'gend', 'sbi'].includes(row.check)) continue;
       const task: Task = { id: randomUUID(), check: row.check, evidenceId: row.evidenceId, state: 'queued', attempts: 0, reason: row.reason, referenceId: row.check === 'compare' ? referenceId : undefined };
       run.tasks.push(task);
       this.event(run, task, row.readiness === 'ready' ? 'queued' : row.readiness);
@@ -851,18 +855,20 @@ export class Workspace {
       const evKind = ev.mediaKind || inferMediaKind(path.extname(ev.name).toLowerCase());
       const refItem = task.referenceId ? record.evidence.find(e => e.id === task.referenceId && e.role === 'reference') : undefined;
       const refKind = refItem ? (refItem.mediaKind || inferMediaKind(path.extname(refItem.name).toLowerCase())) : undefined;
-      const compat = evaluateCheckCompatibility(task.check, evKind, refKind, !!refItem, refItem?.id === ev.id, profiles);
+      const compat = evKind === 'image' && run.imagePlanVersion === 2 && task.check === 'synthesis'
+        ? { readiness: 'ready' as const }
+        : evaluateCheckCompatibility(task.check, evKind, refKind, !!refItem, refItem?.id === ev.id, profiles);
       return compat.readiness === 'ready';
     });
-    if (tasks.some(task => quickChecks.includes(task.check) || ['detectra', 'commfor', 'dima'].includes(task.check))) {
-      for (const task of run.tasks.filter(t => t.check === 'synthesis' && !tasks.includes(t) &&
-        tasks.some(retry => retry.evidenceId === t.evidenceId))) {
-        const ev = record.evidence.find(e => e.id === task.evidenceId);
-        if (ev) {
-          const evKind = ev.mediaKind || inferMediaKind(path.extname(ev.name).toLowerCase());
-          const compat = evaluateCheckCompatibility('synthesis', evKind, undefined, false, false, profiles);
-          if (compat.readiness === 'ready') tasks.push(task);
-        }
+    for (const synthesis of run.tasks.filter(task => task.check === 'synthesis' && !tasks.includes(task))) {
+      const ev = record.evidence.find(item => item.id === synthesis.evidenceId);
+      if (!ev) continue;
+      const kind = ev.mediaKind || inferMediaKind(path.extname(ev.name).toLowerCase());
+      const currentRecipe = kind === 'image' && run.imagePlanVersion === 2;
+      const inputs = currentRecipe ? imageBenchmarkChecks(run.mode) : [...quickChecks, 'detectra', 'commfor', 'dima'];
+      if (tasks.some(retry => retry.evidenceId === ev.id && inputs.includes(retry.check)) &&
+          (currentRecipe || evaluateCheckCompatibility('synthesis', kind, undefined, false, false, profiles).readiness === 'ready')) {
+        tasks.push(synthesis);
       }
     }
     if (!tasks.length) throw new Error('No eligible unfinished checks. Review model readiness or start a new run.');
@@ -883,6 +889,17 @@ export class Workspace {
   private event(run: Run, task: Task, state: Task['state']) {
     task.state = state;
     run.events.push({ sequence: run.events.length + 1, taskId: task.id, evidenceId: task.evidenceId, at: now(), state });
+  }
+
+  private setStage(run: Run, task: Task, stage: TaskLiveStage, detail: string) {
+    if (task.state !== 'running') return;
+    if (task.liveStage === stage && task.liveDetail === detail) return;
+    task.liveStage = stage;
+    task.liveDetail = detail;
+    const updates = run.liveUpdates || [];
+    updates.push({ at: now(), taskId: task.id, check: task.check, stage, detail });
+    run.liveUpdates = updates.slice(-60);
+    this.saveRun(run);
   }
 
   private saveRun(run: Run, tell = true) {
@@ -929,6 +946,19 @@ export class Workspace {
         }
         this.event(run, task, 'running');
         task.attempts += 1;
+        task.startedAt = now();
+        const targetName = record.evidence.find(e => e.id === task.evidenceId)?.name || 'preserved media';
+        task.liveStage = 'preparing';
+        task.liveDetail = task.check === 'synthesis'
+          ? 'Preparing ensemble synthesis aggregation…'
+          : task.check === 'credentials'
+            ? 'Checking embedded Content Credentials (C2PA)…'
+            : task.check === 'scene'
+              ? 'Warming local vision-language scene model…'
+              : `Initializing ${task.check} check for ${targetName}…`;
+        const updates = run.liveUpdates || [];
+        updates.push({ at: task.startedAt, taskId: task.id, check: task.check, stage: task.liveStage, detail: task.liveDetail });
+        run.liveUpdates = updates.slice(-60);
         this.updateObservedEta(run);
         this.saveRun(run);
         const started = Date.now();
@@ -944,6 +974,10 @@ export class Workspace {
           const trustPem = task.check === 'credentials' && trust ? await readFile(trust, 'utf8') : undefined;
           const imageKind = (evidence.mediaKind || inferMediaKind(path.extname(evidence.name).toLowerCase())) === 'image';
           const routedImage = imageKind && !!run.imagePlanVersion;
+          const onStage = (stage: TaskLiveStage, detail: string) => this.setStage(run, task, stage, detail);
+          if (task.check === 'credentials') onStage('verifying', 'Validating C2PA manifests against offline trust anchors…');
+          if (task.check === 'scene') onStage('inference', 'Running Qwen3-VL scene plausibility evaluation…');
+          if (task.check === 'synthesis') onStage('aggregating', 'Combining detector responses & calibrated cutoff…');
           const result: WorkerReply = task.check === 'scene'
             ? await this.reviewScene(run, evidence, record, useGpu ?? this.settings().useGpu, signal)
             : task.check === 'credentials'
@@ -952,11 +986,16 @@ export class Workspace {
               detail: value.limitations.join(' '),
               metadata: { ...value, validator: '@contentauth/c2pa-node 0.12.2' },
             }))
-            : task.check === 'synthesis' ? combineSynthesis(run.tasks.filter(t => t.evidenceId === task.evidenceId), run.mode === 'case' && (!routedImage || ['detectra', 'commfor', 'dima'].every(check =>
-              run.tasks.some(t => t.evidenceId === task.evidenceId && t.check === check))))
+            : task.check === 'synthesis' ? (
+              imageKind && run.imagePlanVersion === 2
+                ? runImageBenchmark(run.tasks.filter(t => t.evidenceId === task.evidenceId), run.mode)
+                : combineSynthesis(run.tasks.filter(t => t.evidenceId === task.evidenceId), run.mode === 'case' && (!routedImage || ['detectra', 'commfor', 'dima'].every(check =>
+                    run.tasks.some(t => t.evidenceId === task.evidenceId && t.check === check)))))
             : await worker.run(task.check, original, dir, referencePath, signal, run.mode === 'case', evidence.mediaKind,
-              { useGpu, imageRouting: routedImage });
+              { useGpu, imageRouting: routedImage, imageBenchmark: imageKind && run.imagePlanVersion === 2 }, onStage);
           signal.throwIfAborted();
+          delete task.liveStage;
+          delete task.liveDetail;
           const { files, state, width, height, format, ...observation } = result;
           const elapsedMs = Date.now() - started;
           task.elapsedMs = elapsedMs;
@@ -978,6 +1017,8 @@ export class Workspace {
           }
           this.event(run, task, state);
         } catch (error) {
+          delete task.liveStage;
+          delete task.liveDetail;
           task.elapsedMs = Date.now() - started;
           task.reason = signal.aborted ? 'Cancelled.' : (error instanceof Error ? error.message.replace(/[A-Za-z]:[\\/][^\r\n]*/g, '[local path]') : 'Worker failed.');
           this.event(run, task, signal.aborted ? 'cancelled' : 'failed');
@@ -1076,8 +1117,14 @@ export class Workspace {
         continue;
       }
 
-      await runBatch(tasks.filter(task => ['scene', 'screen', 'swin'].includes(task.check)), evidence,
-        tasks.filter(task => task.check === 'credentials'));
+      const baseline = run.imagePlanVersion === 2 ? ['scene', ...imageBenchmarkChecks(run.mode)] : ['scene', 'screen', 'swin'];
+      const fixedCpu = tasks.filter(task => task.check === 'credentials' || (run.imagePlanVersion === 2 && task.check === 'physical'));
+      await runBatch(tasks.filter(task => baseline.includes(task.check) && task.check !== 'physical'), evidence, fixedCpu);
+      for (const task of fixedCpu.filter(task => task.state === 'queued')) {
+        if (!signal.aborted) await execute(task, false);
+      }
+      const earlySynthesis = tasks.find(task => run.imagePlanVersion === 2 && task.check === 'synthesis' && task.state === 'queued');
+      if (earlySynthesis && !signal.aborted) await execute(earlySynthesis, false);
       if (signal.aborted) break;
       const route = run.imageRoutes?.[evidence.id];
       if (!route) {
@@ -1086,7 +1133,7 @@ export class Workspace {
         const hasReference = refKind === 'image';
         const compatible = (check: Check) => evaluateCheckCompatibility(check, 'image', refKind, hasReference, false, profiles);
         const choices = selectImageChecks(run.mode, run.imageOptions?.focus || 'automatic', hasReference, tasks,
-          check => compatible(check).readiness === 'ready', gates.routes);
+          check => (run.imagePlanVersion === 2 || check !== 'gend') && compatible(check).readiness === 'ready', gates.routes);
         const selected: ImageRoute = { version: 1, inputSha256: evidence.sha256, focus: run.imageOptions?.focus || 'automatic',
           referenceId: hasReference ? ref?.id : undefined, choices };
         run.imageRoutes = { ...run.imageRoutes, [evidence.id]: selected };
@@ -1242,6 +1289,9 @@ export class Workspace {
       if (referenceId !== finding.referenceId || !references.some(item => item.id === referenceId)) {
         throw new Error('Comparison findings require the matching referenceId as operation-specific evidence.');
       }
+      if (finding.comparisonEvidence && finding.artifactId && artifactId !== finding.artifactId) {
+        throw new Error('Select the recorded comparison exhibit before saving this review.');
+      }
     } else if (referenceId && !references.some(item => item.id === referenceId)) {
       throw new Error('Referenced item is not a reference in this case.');
     }
@@ -1385,7 +1435,11 @@ export class Workspace {
             const evSidecars = sidecars.filter(s => s.evidenceId === e.id).map(s => s.check) as SidecarCheck[];
             const assessment = assessImage({
               evidence: e as Evidence,
-              run: safeRun,
+              run: includeOriginals ? safeRun : {
+                ...safeRun,
+                tasks: safeRun.tasks.map((task, index) => task.observation && task.check === 'compare'
+                  ? { ...task, observation: { ...task.observation, artifacts: run.tasks[index].observation?.artifacts } } : task),
+              },
               references: referenceEvidence,
               sources: evSources,
               sidecars: evSidecars,
@@ -1420,9 +1474,10 @@ export class Workspace {
         const method = '<p class="method">Method · ' + safeText(typeof profile === 'string' ? profile : techniques[t.check].name) + '</p>';
         const device = typeof observation?.metadata?.device === 'string' ? '<p class="method">Device · ' + safeText(observation.metadata.device) + '</p>' : '';
         const elapsed = t.elapsedMs != null ? '<p class="method">Elapsed · ' + (t.elapsedMs / 1000).toFixed(1) + ' seconds</p>' : '';
-        const blends = observation?.blends?.map(b => '<details open><summary>' + safeText(b.id + ' · ' + b.label + ' · ' + (b.score?.toFixed(3) ?? 'Unavailable')) +
-          '</summary><ul>' + b.inputs.map(input => '<li>' + safeText(techniques[input.check].name + ' · ' + (input.weight * 100).toFixed(1) +
-            '% weight · ' + (input.score?.toFixed(3) ?? input.state ?? 'Missing')) + '</li>').join('') + '</ul></details>').join('') || '';
+        const blends = observation?.blends?.map(b => '<details open><summary>' + safeText(b.id + ' · ' + b.label + ' · ' + (b.score?.toFixed(3) ?? 'Unavailable') + (b.cutoff == null ? '' : ' · cutoff ' + b.cutoff.toFixed(3))) +
+          '</summary><ul>' + b.inputs.map(input => '<li>' + safeText((input.feature || techniques[input.check].name) +
+            (input.weight == null ? '' : ' · ' + (input.weight * 100).toFixed(1) + '% weight') +
+            ' · ' + (input.score?.toPrecision(4) ?? (input.state === 'completed' ? 'No benchmark-matched score' : input.state) ?? 'Missing')) + '</li>').join('') + '</ul></details>').join('') || '';
         return '<section id="task-' + t.id + '"><h2>' + checkLabels[t.check] + '</h2><div class="scope">' + safeText((item?.name || t.evidenceId) +
           (ref ? ' · Reference ' + (ref.name || ref.id) : '')) + '</div><p><strong>' + safeText(t.state) + '</strong> · ' +
           safeText(observation?.summary || t.reason || '') + '</p>' + method + elapsed + device + modelScore +
@@ -1464,15 +1519,21 @@ export class Workspace {
         const exhibits = [
           ...(e.preview ? [imageFigure(e.preview, 'Preserved evidence preview', 'Oriented display copy')] : []),
           ...tasks.flatMap(task => task.observation?.artifacts?.filter(a =>
-            a.mime.startsWith('image/') && (a.kind === 'overlay' || a.name === 'examined-face-crops.jpg')).map(a =>
+            a.mime.startsWith('image/') && (a.kind === 'overlay' || a.name === 'examined-face-crops.jpg' ||
+              (task.check === 'compare' && ['measured-regions.png', 'aligned-questioned.png', 'aligned-reference.png', 'coverage.png'].includes(a.name)))).map(a =>
             imageFigure(a, a.name === 'examined-face-crops.jpg' ? 'Face candidate crops examined' : techniques[task.check].name,
               a.name === 'examined-face-crops.jpg' ? 'Cyan outlines identify candidate regions evaluated by the face models.'
+                : a.name === 'measured-regions.png' ? 'Orange boxes mark regions where differences persisted. Yellow boxes mark unresolved or processing-compatible regions.'
+                : a.name === 'coverage.png' ? 'White pixels show the registered overlap.'
+                : a.name.startsWith('aligned-') ? a.name.replace('.png', '').replace('-', ' ') + ' working image.'
                 : task.check === 'compare' ? 'Measured differences within the registered overlap.'
                 : 'Brighter colors show a higher model response. Review the area in the original image.')) || []),
         ].join('');
         const diagnostics = tasks.find(task => task.check === 'physical')?.observation?.artifacts?.map(a => {
           const description = a.name.startsWith('frequency') ? 'Image frequencies. Bright points represent stronger periodic structure.'
             : a.name.startsWith('local') ? 'Local intensity variation. Fine texture and edges also appear.'
+            : a.name === 'repeated-patch-correspondences.png' ? 'Lines connect the actual feature pairs that agreed with the estimated transform.'
+            : a.name === 'jpeg-grid-deviation.png' ? 'Local deviation from the median JPEG block-boundary response.'
             : 'Difference after a JPEG quality 90 re-encode. Ordinary image detail can appear bright.';
           return imageFigure(a, a.name.replace(/\.png$/, '').replaceAll('-', ' '), description);
         }).join('') || '';
@@ -1485,21 +1546,21 @@ export class Workspace {
         }).join('');
         const faces = comparedFaces(tasks).map(face => '<tr><td>' + safeText(face.id) + '</td><td>' +
           Math.round(face.box[2] * e.width) + ' × ' + Math.round(face.box[3] * e.height) + ' px</td><td>' +
-          (face.dfd?.toFixed(3) ?? '—') + '</td><td>' + (face.sbi?.toFixed(3) ?? '—') + '</td></tr>').join('');
-        const facesReported = tasks.some(task => task.check === 'faces' || task.check === 'sbi');
+          (face.dfd?.toFixed(3) ?? '—') + '</td><td>' + (face.sbi?.toFixed(3) ?? '—') + '</td><td>' + (face.gend?.toFixed(3) ?? '—') + '</td></tr>').join('');
+        const facesReported = tasks.some(task => task.check === 'faces' || task.check === 'sbi' || task.check === 'gend');
         const methodLinks = tasks.map(task => '<a href="#task-' + task.id + '">' + safeText(techniques[task.check].name + ' · ' + task.state) + '</a>').join('');
         return '<article id="evidence-' + e.id + '" class="examination"><p class="exhibit-no">Evidence ' + (index + 1) + '</p><h3>' +
           safeText(e.name || e.id) + '</h3>' +
           ((e.mediaKind || inferMediaKind(path.extname(e.name || e.original?.name || '').toLowerCase())) === 'image'
-            ? imageFindingsHtml(tasks, run.imageRoutes?.[e.id], run.sceneReleased, safeText) +
-              (assessments[e.id] ? imageAssessmentHtml(assessments[e.id], safeText, { includeReviews: includeOriginals }) : '')
+            ? (assessments[e.id] ? imageAssessmentHtml(assessments[e.id], safeText, { includeReviews: includeOriginals }) : '') +
+              imageFindingsHtml(tasks, run.imageRoutes?.[e.id], run.sceneReleased, safeText, !assessments[e.id])
             : '<p class="summary">' + safeText(combined?.summary || 'Review claim-specific findings below.') + '</p>') +
           '<p class="scope">' + safeText(available + ' of ' + tasks.length + ' checks completed. ' + (integrity?.observation?.summary || 'Integrity check pending or unavailable.')) +
           '</p><p class="scope">' + safeText(provenance?.observation?.summary || 'No provenance finding recorded.') + '</p>' +
           (exhibits ? '<div class="exhibit-grid">' + exhibits + '</div>' : '<p class="scope">Media was excluded from this export.</p>') +
           '<div class="readout-grid">' +
           (scores ? '<div><h4>Whole-image model scores</h4>' + scores + '</div>' : '') +
-          (facesReported ? '<div><h4>Per-face model scores</h4>' + (faces ? '<table><thead><tr><th>Region</th><th>Crop size</th><th>DFD-HR</th><th>SBI</th></tr></thead><tbody>' +
+          (facesReported ? '<div><h4>Per-face model scores</h4>' + (faces ? '<table><thead><tr><th>Region</th><th>Crop size</th><th>DFD-HR</th><th>SBI</th><th>GenD</th></tr></thead><tbody>' +
             faces + '</tbody></table><p class="scope">Scores are uncalibrated and apply to the labeled crop only.</p>' : '<p>No face crops were scored in this run.</p>') + '</div>' : '') +
           '</div>' + (diagnostics ? '<details><summary>Physical image diagnostics</summary><div class="exhibit-grid">' + diagnostics + '</div></details>' : '') +
           '<details><summary>Check coverage and method details</summary><div class="check-links">' + methodLinks + '</div></details></article>';

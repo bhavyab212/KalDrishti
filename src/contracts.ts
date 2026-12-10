@@ -13,7 +13,7 @@ export const GENERATOR_PROFILE_COVERAGE = [
 ] as const;
 export type MediaKind = 'image' | 'video' | 'audio' | 'document';
 export type AudioCheck = 'audioSpeech' | 'audioPartial' | 'audioEdits' | 'audioMusic' | 'audioSinging' | 'audioSound';
-export type Check = AudioCheck | 'scene' | 'inspect' | 'screen' | 'generative' | 'tamper' | 'faces' | 'compare' | 'credentials' | 'swin' | 'detectra' | 'commfor' | 'dima' | 'mvss' | 'physical' | 'synthesis' | 'sbi' | 'mars' | 'ftcn' | 'syncnet' | 'aasist';
+export type Check = AudioCheck | 'scene' | 'inspect' | 'screen' | 'generative' | 'tamper' | 'faces' | 'gend' | 'compare' | 'credentials' | 'swin' | 'openfake' | 'spai' | 'detectra' | 'commfor' | 'dima' | 'mvss' | 'physical' | 'synthesis' | 'sbi' | 'mars' | 'ftcn' | 'syncnet' | 'aasist';
 export type TaskState = 'queued' | 'running' | 'completed' | 'unavailable' | 'inapplicable' | 'inconclusive' | 'failed' | 'cancelled' | 'interrupted';
 export interface Artifact {
   id: string; name: string; mime: string; sha256: string; size: number; kind: 'original' | 'preview' | 'overlay' | 'map';
@@ -73,8 +73,8 @@ export interface StagedCaseFile { path: string; name: string; size: number; form
 export interface CaseRecord extends CaseMetadataInput { id: string; title: string; createdAt: string; updatedAt: string; evidence: Evidence[] }
 export interface Face { id: string; box: [number, number, number, number]; score?: number; proposalScore?: number }
 export interface ScreeningBlend {
-  id: string; label: string; score?: number;
-  inputs: Array<{ check: Check; taskId?: string; state?: TaskState; weight: number; score?: number }>;
+  id: string; label: string; score?: number; cutoff?: number;
+  inputs: Array<{ check: Check; taskId?: string; state?: TaskState; weight?: number; score?: number; feature?: string }>;
 }
 export interface Observation {
   summary: string; detail?: string; score?: number; semantics?: string; coverage?: string;
@@ -86,7 +86,16 @@ export interface Observation {
   status?: TaskState | string; reason?: string; attempt?: number;
   blends?: ScreeningBlend[]; faces?: Face[]; artifacts?: Artifact[]; metadata?: Record<string, unknown>;
 }
-export interface Task { id: string; evidenceId: string; referenceId?: string; check: Check; state: TaskState; attempts: number; memoryRetries?: Array<{ attempt: number; reason: string; nextDevice: 'GPU' | 'CPU' }>; gpuBatch?: { gpu: string; freeMiB: number; estimatedMiB: number; peer: string }; observation?: Observation; reason?: string; elapsedMs?: number }
+export type TaskLiveStage =
+  | 'verifying'
+  | 'starting'
+  | 'preparing'
+  | 'warming'
+  | 'processing'
+  | 'inference'
+  | 'postprocess'
+  | 'aggregating';
+export interface Task { id: string; evidenceId: string; referenceId?: string; check: Check; state: TaskState; attempts: number; liveStage?: TaskLiveStage; liveDetail?: string; startedAt?: string; memoryRetries?: Array<{ attempt: number; reason: string; nextDevice: 'GPU' | 'CPU' }>; gpuBatch?: { gpu: string; freeMiB: number; estimatedMiB: number; peer: string }; observation?: Observation; reason?: string; elapsedMs?: number }
 export interface RunEvent { sequence: number; taskId: string; evidenceId: string; at: string; state: TaskState }
 export interface Review { id: string; taskId: string; at: string; note: string }
 export type EvidenceAssessmentOutcome = 'flagged' | 'clear' | 'inconclusive' | 'running';
@@ -137,6 +146,14 @@ export interface ImageAssessmentFinding {
   title: string;
   summary: string;
   limitation?: string;
+  evidenceLevel?: 'verified fact' | 'measured difference' | 'screening lead';
+  comparisonEvidence?: {
+    version: 1;
+    where: string;
+    basis: string;
+    controls: string[];
+    method: string[];
+  };
   taskId?: string;
   artifactId?: string;
   regionId?: string;
@@ -162,7 +179,14 @@ export interface ImageRoute {
   version: 1; inputSha256: string; focus: ImageFocus; referenceId?: string;
   choices: Array<{ check: Check; selected: boolean; reason: string }>;
 }
-export interface Run { id: string; caseId: string; mode: 'quick' | 'case'; createdAt: string; completedAt?: string; observedEtaSec?: number | null; state: 'running' | 'complete' | 'partial' | 'cancelled' | 'interrupted'; tasks: Task[]; events: RunEvent[]; reviews: Review[]; findingReviews?: FindingReview[]; imageOptions?: ImageRunOptions; imageRoutes?: Record<string, ImageRoute>; imagePlanVersion?: 1; imageReferenceId?: string; sceneReleased?: boolean }
+export interface RunLiveUpdate {
+  at: string;
+  taskId: string;
+  check: Check;
+  stage: TaskLiveStage;
+  detail: string;
+}
+export interface Run { id: string; caseId: string; mode: 'quick' | 'case'; createdAt: string; completedAt?: string; observedEtaSec?: number | null; state: 'running' | 'complete' | 'partial' | 'cancelled' | 'interrupted'; tasks: Task[]; events: RunEvent[]; liveUpdates?: RunLiveUpdate[]; reviews: Review[]; findingReviews?: FindingReview[]; imageOptions?: ImageRunOptions; imageRoutes?: Record<string, ImageRoute>; imagePlanVersion?: 1 | 2; imageReferenceId?: string; sceneReleased?: boolean }
 export interface PlanRow {
   check: Check; evidenceId: string; readiness: 'ready' | 'unavailable' | 'inapplicable'; reason?: string;
   evidenceName?: string; mediaKind?: MediaKind; methodId?: Check; status?: 'ready' | 'inapplicable' | 'unavailable' | 'blocked'; referenceId?: string;
@@ -294,7 +318,8 @@ export const checkLabels: Record<Check, string> = {
   inspect: 'File integrity and media inspection', screen: 'Whole-image / keyframe synthesis (Smaug)',
   generative: 'Generative edit regions', tamper: 'General tamper regions', faces: 'Face manipulation (DFD-HR)',
   compare: 'Reference comparison', credentials: 'Content Credentials',
-  swin: 'Whole-image screening · SwinV2', detectra: 'Whole-image screening · Detectra',
+  swin: 'Whole-image screening · SwinV2', openfake: 'Whole-image screening · OpenFake SwinV2',
+  spai: 'Whole-image screening · SPAI', gend: 'Face manipulation · GenD', detectra: 'Whole-image screening · Detectra',
   commfor: 'Whole-image screening · Community Forensics', dima: 'Whole-image screening · dima806 ViT',
   sbi: 'Face manipulation · SBI', mvss: 'Local manipulation · MVSS-Net', physical: 'Physical & continuity diagnostics', synthesis: 'Combined synthesis assessment',
   mars: 'Native video synthesis · MARS (R01)', ftcn: 'Video temporal face · FTCN (R04b)',

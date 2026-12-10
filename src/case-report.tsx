@@ -5,7 +5,8 @@ import {
   FileImage, FileText, FolderArchive, Info, Layers, Maximize, Printer, Save,
   ShieldCheck, Video, Zap, ZoomIn, ZoomOut,
 } from 'lucide-react';
-import { assessImage, imageAssessmentHtml } from './examination';
+import { assessImage, findingStatusLabel, imageAssessmentHtml } from './examination';
+import { ComparisonEvidenceDetails } from './image-findings';
 import { imageBlendDetails, imageFinding, imageFindingsHtml, imageMeasurements } from './image-routing';
 import { AudioResults, audioTimestamp } from './audio-results';
 import { credentialBadge } from './credential-badge';
@@ -674,23 +675,14 @@ export function CaseReportView({
           effectiveSourcesFor(ev.id),
           effectiveSidecarsFor(ev.id),
         );
-        const blends = imageBlendDetails(evTasks);
         const faces = comparedFaces(evTasks);
         const measurements = imageMeasurements(evTasks);
-        bodyHtml += imageFindingsHtml(evTasks, run?.imageRoutes?.[ev.id], run?.sceneReleased, escHtml);
         if (assessment.assessment) {
           bodyHtml += imageAssessmentHtml(assessment.assessment, escHtml, { includeReviews: true });
-        } else {
-          bodyHtml += `<div class="banner"><b>Shared Assessment: ${escHtml(assessment.title)}</b>${assessment.score != null ? ` · W4 Score ${(assessment.score * 100).toFixed(1)}% (${assessment.score.toFixed(3)})` : ''}<p>${escHtml(assessment.summary)}</p></div>`;
         }
-        if (assessment.sceneLead && assessment.sceneReleased && assessment.sceneSummary) {
-          bodyHtml += `<p><b>${escHtml(assessment.sceneTitle)}:</b> ${escHtml(assessment.sceneSummary)}</p>`;
-        }
-        if (blends.length) {
-          bodyHtml += blends.map(b => `<p><b>${escHtml(b.id)} · ${escHtml(b.label)}:</b> ${escHtml(b.value)}</p><ul>${b.inputs.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>`).join('');
-        }
+        bodyHtml += imageFindingsHtml(evTasks, run?.imageRoutes?.[ev.id], run?.sceneReleased, escHtml, !assessment.assessment);
         if (faces.length) {
-          bodyHtml += `<table><thead><tr><th>Face Crop</th><th>DFD-HR</th><th>SBI</th></tr></thead><tbody>${faces.map(f => `<tr><td>${escHtml(f.id)}</td><td>${f.dfd != null ? f.dfd.toFixed(3) : 'Unavailable'}</td><td>${f.sbi != null ? f.sbi.toFixed(3) : 'Unavailable'}</td></tr>`).join('')}</tbody></table>`;
+          bodyHtml += `<table><thead><tr><th>Face Crop</th><th>DFD-HR</th><th>SBI</th><th>GenD</th></tr></thead><tbody>${faces.map(f => `<tr><td>${escHtml(f.id)}</td><td>${f.dfd != null ? f.dfd.toFixed(3) : 'Unavailable'}</td><td>${f.sbi != null ? f.sbi.toFixed(3) : 'Unavailable'}</td><td>${f.gend?.toFixed(3) ?? 'Unavailable'}</td></tr>`).join('')}</tbody></table>`;
         }
         if (measurements.rows.length) {
           bodyHtml += `<p><b>Physical Measurements</b> (${escHtml(measurements.grid)}):</p><ul>${measurements.rows.map(r => `<li>${escHtml(r.label)}: ${escHtml(r.value)}</li>`).join('')}</ul>`;
@@ -822,7 +814,7 @@ export function CaseReportView({
       <h2>5. Examination Methods</h2><table><thead><tr><th>Evidence</th><th>Method &amp; Task ID</th><th>Status</th><th>Result / Score</th><th>Time</th></tr></thead><tbody>${methodRows || '<tr><td colspan="5">No tasks executed for included evidence.</td></tr>'}</tbody></table>${unavailableHtml}
       <h2>6. Findings &amp; Supporting Exhibits</h2>${evidenceSections.join('') || '<p>No evidence items included in this report.</p>'}
       <h2>7. Limitations &amp; Alternative Explanations</h2><ul>
-        <li>Whole-image neural scores are uncalibrated screening logits evaluated on resized crops.</li>
+        <li>Individual whole-image model scores are screening measurements. The benchmark recipe applies its recorded calibration and cutoff.</li>
         <li>Video screening samples keyframes and tracked face crops; sub-second edits outside sampled frames may not be captured.</li>
         <li>Audio scores depend on codec, background noise, and stated method cutoffs; held checks (such as AASIST) do not emit automatic verdicts.</li>
         <li>Recompression, platform transcoding, or ordinary editing can elevate localization residuals on authentic media.</li>
@@ -1124,7 +1116,7 @@ export function CaseReportView({
 
                 {kind === 'image' && assessment && <>
                   <div className={`er-assessment-banner tone-${assessment.tone}`}>
-                    <b>Shared Image Assessment · {assessment.title}{assessment.score != null ? ` · W4 ${(assessment.score * 100).toFixed(1)}% (${assessment.score.toFixed(3)})` : ''}</b>
+                    <b>Shared Image Assessment · {assessment.title}{assessment.score != null ? ` · Screening score ${(assessment.score * 100).toFixed(1)}% (${assessment.score.toFixed(3)})` : ''}</b>
                     <p>{assessment.summary}</p>
                     {assessment.sceneLead && assessment.sceneReleased && assessment.sceneSummary && (
                       <p><b>{assessment.sceneTitle}:</b> {assessment.sceneSummary}</p>
@@ -1142,7 +1134,7 @@ export function CaseReportView({
                         return <div key={finding.id} className="er-finding-row">
                           <div className="er-finding-top">
                             <div className="er-finding-title">
-                              <span className={`qa-pill tone-${statusTone}`}>{finding.status}</span>
+                              <span className={`qa-pill tone-${statusTone}`}>{findingStatusLabel(finding)}</span>
                               <b>{finding.scope} · {finding.title}</b>
                             </div>
                             <div className="er-finding-btns er-no-print">
@@ -1168,6 +1160,7 @@ export function CaseReportView({
                             </div>
                           </div>
                           <p>{finding.summary}</p>
+                          <ComparisonEvidenceDetails evidence={finding.comparisonEvidence} />
                           {finding.limitation && <small className="er-finding-limit">Limitation: {finding.limitation}</small>}
                           {(finding.taskId || finding.regionId || finding.referenceId || finding.artifactId) && (
                             <small className="er-finding-refs">
@@ -1238,9 +1231,9 @@ export function CaseReportView({
                   {faces.length > 0 && <>
                     <h5 className="er-sub-heading">Paired Face-Crop Scores</h5>
                     <table className="er-doc-table">
-                      <thead><tr><th>Face Crop</th><th>DFD-HR</th><th>SBI</th></tr></thead>
+                      <thead><tr><th>Face Crop</th><th>DFD-HR</th><th>SBI</th><th>GenD</th></tr></thead>
                       <tbody>{faces.map(f => (
-                        <tr key={f.id}><td>{f.id}</td><td>{f.dfd != null ? f.dfd.toFixed(3) : 'Unavailable'}</td><td>{f.sbi != null ? f.sbi.toFixed(3) : 'Unavailable'}</td></tr>
+                        <tr key={f.id}><td>{f.id}</td><td>{f.dfd != null ? f.dfd.toFixed(3) : 'Unavailable'}</td><td>{f.sbi != null ? f.sbi.toFixed(3) : 'Unavailable'}</td><td>{f.gend?.toFixed(3) ?? 'Unavailable'}</td></tr>
                       ))}</tbody>
                     </table>
                   </>}
@@ -1398,7 +1391,7 @@ export function CaseReportView({
           <section ref={el => { docRefs.current[7] = el; }} className="er-doc-sec">
             <h3><span>7</span> Limitations &amp; Alternative Explanations</h3>
             <ul>
-              <li>Whole-image neural screening models (such as Smaug, SwinV2, Detectra, Community Forensics, dima806 ViT) evaluate resized crops and emit uncalibrated screening logits rather than probability guarantees.</li>
+              <li>Whole-image models evaluate defined views. A calibrated recipe combines the recorded inputs and applies its operating cutoff.</li>
               <li>Video screening evaluates sampled keyframes and tracked face crops; rapid sub-second edits outside sampled frames may not be represented.</li>
               <li>Audio detectors operate within their stated method scope and codec assumptions; held models (such as AASIST) remain disabled for automatic verdicts.</li>
               <li>Recompression, social-media transcoding, denoising, or ordinary photography/editing pipelines can elevate local residual or frequency responses on authentic media.</li>

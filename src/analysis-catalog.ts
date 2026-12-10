@@ -15,13 +15,16 @@ export const models = {
   ...audioModels,
   screen: { name: 'Smaug', scope: 'Whole-image synthesis', method: 'Three 528 px crops and mean logit', source: 'https://huggingface.co/abacusai/Smaug-AI-Image-Detector' },
   swin: { name: 'Haywood Sloan SwinV2', scope: 'Whole-image synthesis', method: '256 px classifier with hierarchical image patches', source: 'https://huggingface.co/haywoodsloan/ai-image-detector-deploy' },
+  openfake: { name: 'OpenFake SwinV2', scope: 'Whole-image synthesis', method: '256 px SwinV2 classifier with the benchmark checkpoint' },
+  spai: { name: 'SPAI', scope: 'Whole-image synthesis', method: 'Spectral restoration and patch attention over the image' },
   detectra: { name: 'Detectra', scope: 'Whole-image synthesis', method: 'ViT inference on a 384 px center crop', source: 'https://huggingface.co/TensorFold/detectra-v1' },
   commfor: { name: 'Community Forensics', scope: 'Whole-image synthesis', method: 'ViT inference on a 384 px center crop', source: 'https://huggingface.co/OwensLab/commfor-model-384' },
   dima: { name: 'dima806 ViT', scope: 'Whole-image synthesis', method: '224 px image classifier', source: 'https://huggingface.co/dima806/ai_vs_real_image_detection' },
-  generative: { name: 'DinoLizer', scope: 'Generative edit regions', method: 'Diffusion-like patch response map', source: 'https://github.com/anonyme610/dinolizer' },
+  generative: { name: 'DinoLizer', scope: 'Generative edit regions', method: 'Diffusion-channel response on the image grid, using overlapping windows for current Forensic runs', source: 'https://github.com/anonyme610/dinolizer' },
   tamper: { name: 'TruFor', scope: 'Local manipulation', method: 'RGB, noise fingerprint and confidence maps', source: 'https://github.com/grip-unina/TruFor' },
   mvss: { name: 'MVSS-Net CASIA', scope: 'Local manipulation', method: 'Edge and noise features with a localization map', source: 'https://github.com/dong03/MVSS-Net' },
   sbi: { name: 'Self-Blended Images (SBI)', scope: 'Face manipulation', method: 'EfficientNet-B4 on the same YuNet face proposals as DFD-HR', source: 'https://github.com/mapooon/SelfBlendedImages' },
+  gend: { name: 'GenD', scope: 'Face manipulation', method: 'CLIP ViT-L/14 and a normalized classifier on proposed face crops' },
   faces: { name: 'DFD-HR', scope: 'Face manipulation', method: 'Still-image scoring of detected YuNet face proposals' },
   mars: { name: 'MARS (R01)', scope: 'Native video synthesis', method: '64-frame multi-stream residual + semantic native video network', source: 'https://github.com/VectorInstitute/mars' },
   ftcn: { name: 'FTCN (R04b)', scope: 'Video facial manipulation', method: '32-frame 3D temporal convolution over tracked YuNet face crops', source: 'https://github.com/yinglinzheng/FTCN' },
@@ -34,7 +37,7 @@ export const techniques = {
   credentials: { name: 'C2PA Content Credentials', scope: 'Signed provenance', method: 'Validate available manifests with the offline trust policy' },
   compare: { name: 'Reference alignment comparison', scope: 'Reference comparison', method: 'Register the selected reference (SIFT / temporal PTS overlap) and measure differences' },
   physical: { name: 'Physical & continuity diagnostics', scope: 'Physical & temporal leads', method: 'Inspect residuals, optical flow, A5 freeze/splice leads, or audio/document structure' },
-  synthesis: { name: 'Phase B synthesis blends', scope: 'Combined synthesis', method: 'W4 weighted blend and, in Forensic Analysis, W1 cross-check' },
+  synthesis: { name: 'Whole-image generation assessment', scope: 'Whole-image synthesis', method: 'Saved ensemble recipe and operating cutoff for this run' },
   aasist: { name: 'AASIST synthetic speech (Held)', scope: 'Synthetic speech', method: 'Held pending codec-matched AAC domain-shift calibration' },
   ...models,
 } satisfies Record<Check, { name: string; scope: string; method: string }>;
@@ -51,6 +54,12 @@ export function checksForMedia(kind: MediaKind, mode: 'quick' | 'case'): Check[]
   return mode === 'quick' ? quickChecks : forensicChecks;
 }
 
+export function synthesisFlagged(task: Task | undefined): boolean {
+  if (task?.state !== 'completed' || !Number.isFinite(task.observation?.score)) return false;
+  const cutoff = task.observation?.metadata?.cutoff;
+  return task.observation!.score! >= (typeof cutoff === 'number' && Number.isFinite(cutoff) ? cutoff : 0.5);
+}
+
 export function combineSynthesis(tasks: Task[], forensic: boolean): Observation & { state: 'completed' | 'inconclusive' } {
   const definitions = [
     { id: 'W4', label: 'Smaug + SwinV2', weights: { screen: 0.7, swin: 0.3 } },
@@ -62,7 +71,7 @@ export function combineSynthesis(tasks: Task[], forensic: boolean): Observation 
       return { check: check as Check, taskId: task?.id, state: task?.state, weight,
         score: task?.state === 'completed' && Number.isFinite(task.observation?.score) ? task.observation?.score : undefined };
     });
-    const score = inputs.every(input => input.score != null) ? inputs.reduce((sum, input) => sum + input.score! * input.weight, 0) : undefined;
+    const score = inputs.every(input => input.score != null) ? inputs.reduce((sum, input) => sum + input.score! * (input.weight ?? 0), 0) : undefined;
     return { id, label, score, inputs };
   });
   const primary = blends[0].score;
@@ -85,15 +94,16 @@ export function combineSynthesis(tasks: Task[], forensic: boolean): Observation 
 export function comparedFaces(tasks: Task[]) {
   const dfd = tasks.find(task => task.check === 'faces')?.observation?.faces || [];
   const sbi = tasks.find(task => task.check === 'sbi')?.observation?.faces || [];
-  const regions = dfd.length ? dfd : sbi;
+  const gend = tasks.find(task => task.check === 'gend')?.observation?.faces || [];
+  const regions = dfd.length ? dfd : sbi.length ? sbi : gend;
   return regions.map(region => {
     const sameRegion = (face: typeof region) => face.id === region.id && face.box.every((value, i) => value === region.box[i]);
-    return { ...region, dfd: dfd.find(sameRegion)?.score, sbi: sbi.find(sameRegion)?.score };
+    return { ...region, dfd: dfd.find(sameRegion)?.score, sbi: sbi.find(sameRegion)?.score, gend: gend.find(sameRegion)?.score };
   });
 }
 
 const UNIVERSAL_CHECKS = new Set<Check>(['inspect', 'credentials', 'physical', 'scene']);
-const VISUAL_MODEL_CHECKS = new Set<Check>(['screen', 'swin', 'detectra', 'commfor', 'dima', 'generative', 'tamper', 'mvss', 'faces', 'sbi']);
+const VISUAL_MODEL_CHECKS = new Set<Check>(['screen', 'swin', 'openfake', 'spai', 'detectra', 'commfor', 'dima', 'generative', 'tamper', 'mvss', 'faces', 'sbi', 'gend']);
 const VIDEO_ONLY_CHECKS = new Set<Check>(['mars', 'ftcn', 'syncnet']);
 
 export function evaluateCheckCompatibility(

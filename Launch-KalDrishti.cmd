@@ -8,7 +8,8 @@ if not errorlevel 1 (
   exit /b 1
 )
 if exist "model-library\manifest.json" set "KALDRISHTI_MODEL_LIBRARY=%~dp0model-library\manifest.json"
-if not exist "dist-main\main.js" (
+node "scripts\desktop-build-current.mjs"
+if errorlevel 1 (
   call npm run build
   if errorlevel 1 exit /b 1
 )

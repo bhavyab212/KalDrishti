@@ -49,11 +49,15 @@ try {
   await select(path.join(scratch, 'reference.png'));
   await window.getByRole('button', { name: 'Add reference images' }).click();
   await window.getByText('Selected for comparison').waitFor();
-  await window.getByRole('tab', { name: 'Findings', exact: true }).click();
+  await window.getByRole('tab', { name: 'Analysis & Findings', exact: true }).click();
+  await window.getByRole('tab', { name: /^Findings & Inspector/ }).click();
   await window.getByText(/Unaligned: no registered reference comparison has been run/).waitFor();
   assert.equal(await window.getByRole('button', { name: 'Wipe', exact: true }).isDisabled(), true);
   await window.getByRole('button', { name: 'Run analysis' }).click();
   await window.getByText('Limited coverage', { exact: true }).first().waitFor();
+  await window.getByRole('group', { name: 'Comparison layers' }).getByRole('button', { name: 'Original', exact: true }).waitFor();
+  assert.equal(await window.getByRole('group', { name: 'Comparison layers' }).getByRole('button', { name: 'Original', exact: true }).getAttribute('aria-pressed'), 'true');
+  await window.getByRole('button', { name: 'Wipe', exact: true }).click();
   await window.getByRole('slider', { name: 'Comparison wipe position' }).waitFor();
   await window.getByRole('button', { name: 'Difference', exact: true }).click();
   await window.getByRole('slider', { name: 'Difference overlay opacity' }).waitFor();
@@ -76,7 +80,19 @@ try {
   await window.getByRole('button', { name: /C2PA Content Credentials.*Completed/ }).click();
   await window.getByRole('region', { name: 'Selected check' }).getByText('No embedded Content Credentials found in this copy.', { exact: true }).waitFor();
   await window.getByRole('button', { name: /Reference alignment comparison.*Completed/ }).click();
-  await window.getByRole('region', { name: 'Selected check' }).getByText('Measured differences within the registered reference overlap.').waitFor();
+  await window.getByRole('region', { name: 'Selected check' }).getByText('Differences persisted in the marked regions after the tested processing controls.').waitFor();
+  const comparisonFinding = window.getByRole('region', { name: 'Image findings' }).locator('.image-finding-exhibits > ul > li', { hasText: 'Reference comparison · reference.png' });
+  await comparisonFinding.getByText('How we know').waitFor();
+  assert.match(await comparisonFinding.innerText(), /measured difference/);
+  await comparisonFinding.getByRole('button', { name: 'Inspect finding' }).click();
+  assert.equal(await window.getByRole('button', { name: 'Exhibit', exact: true }).getAttribute('aria-pressed'), 'true');
+  for (const zoom of [1, 1.25, 1.5, 2]) {
+    await app.evaluate(({ BrowserWindow }, factor) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(factor), zoom);
+    assert.equal(await comparisonFinding.getByRole('button', { name: 'Inspect finding' }).isVisible(), true);
+    await comparisonFinding.getByRole('button', { name: 'Inspect finding' }).focus();
+    assert.equal(await comparisonFinding.getByRole('button', { name: 'Inspect finding' }).evaluate(button => button === document.activeElement), true);
+  }
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(1));
   await window.getByLabel('Examiner notes').fill('The known red patch is visible on the overlay.');
   await window.getByRole('button', { name: 'Save note' }).click();
   await window.getByText('The known red patch is visible on the overlay.').waitFor();
@@ -137,9 +153,10 @@ try {
   await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();
   await window.getByRole('button', { name: '1 run for Controlled image comparison' }).click();
   await window.locator('.ch-inline-runs-drawer').getByRole('button', { name: /Open/ }).click();
+  await window.getByRole('button', { name: 'Wipe', exact: true }).click();
   await window.getByRole('slider', { name: 'Comparison wipe position' }).waitFor();
   await window.getByRole('button', { name: /^Case Reports/ }).click();
-  await window.getByRole('heading', { name: 'Case Examination Reports', exact: true }).waitFor();
+  await window.getByRole('heading', { name: 'Case Reports', exact: true }).waitFor();
   await window.getByRole('button', { name: 'Open Report' }).first().click();
   await window.getByRole('heading', { name: 'Digital Forensic Examination Report', exact: true }).waitFor();
   await window.getByRole('button', { name: 'Case History', exact: true }).last().click();
@@ -214,7 +231,8 @@ try {
   await window.getByRole('tab', { name: /^Evidence/ }).click();
   await window.getByRole('region', { name: 'Evidence inspector' }).getByText('Preserved Original SHA-256').waitFor();
 
-  await window.getByRole('tab', { name: 'Analysis', exact: true }).click();
+  await window.getByRole('tab', { name: 'Analysis & Findings', exact: true }).click();
+  await window.getByRole('tab', { name: /^Pipeline & Telemetry/ }).click();
   await window.getByText(/Reference alignment comparison.*Not applicable/).first().waitFor();
   const elapsedBefore = await window.locator('.cw-an-timers b').first().textContent();
   await window.waitForTimeout(2200);

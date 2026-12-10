@@ -1,7 +1,7 @@
 import { ImageFindings } from './image-findings';
+import { MatrixPulse, centerElementInContainer } from './matrix-loader';
 import { EvidenceInspector } from './evidence-inspector';
-import { assessImage } from './examination';
-import { normalizeInspectExhibit, readImageAssessment, type InspectExhibitState } from './examination-workspace';
+import { normalizeInspectExhibit, type InspectExhibitState } from './examination-workspace';
 import { imageFocusOptions } from './image-routing';
 import type { ImageFocus, ImageRunOptions } from './contracts';
 import { useEffect, useRef, useState } from 'react';
@@ -258,9 +258,17 @@ export function CaseWorkspaceView({
   onAddManualSource: () => Promise<void>;
   onLinkSource: (searchId: string, url: string) => Promise<void>;
 }) {
-  const [tab, setTab] = useState<CaseTab>(preferredTab || 'overview');
+  const [tab, setTab] = useState<Exclude<CaseTab, 'findings'>>(() => (preferredTab === 'findings' ? 'analysis' : preferredTab || 'overview'));
+  const [analysisMode, setAnalysisMode] = useState<'pipeline' | 'findings'>(() =>
+    preferredTab === 'findings' || (!!run && run.state !== 'running') ? 'findings' : 'pipeline',
+  );
   useEffect(() => {
-    setTab(preferredTab || 'overview');
+    setTab(preferredTab === 'findings' ? 'analysis' : preferredTab || 'overview');
+    if (preferredTab === 'findings') {
+      setAnalysisMode('findings');
+    } else {
+      setAnalysisMode(run && run.state !== 'running' ? 'findings' : 'pipeline');
+    }
   }, [caseRecord.id, preferredTab]);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEvHash, setCopiedEvHash] = useState(false);
@@ -321,31 +329,48 @@ export function CaseWorkspaceView({
     onSelectedEvidenceChange?.(selectedEvIds);
   }, [selectedEvIds.join(','), onSelectedEvidenceChange]);
 
-  // Auto-transition from Analysis -> Findings when the tracked running run finishes
+  // Auto-transition in-place from Pipeline -> Findings when a tracked run finishes
   useEffect(() => {
     if (run?.state === 'running') {
       wasRunningIdRef.current = run.id;
     } else if (wasRunningIdRef.current && run && wasRunningIdRef.current === run.id) {
       wasRunningIdRef.current = null;
-      if (tab === 'analysis' || tab === 'overview') setTab('findings');
+      setAnalysisMode('findings');
+      if (tab === 'overview') setTab('analysis');
     }
   }, [run?.id, run?.state, tab]);
 
-  // Live metrics & elapsed timer polling only when needed; freezes elapsed when run is not running
+  // Live metrics & decisecond timer polling while active
   useEffect(() => {
-    if (tab !== 'analysis' && run?.state !== 'running') return;
+    const viewingPipeline = tab === 'analysis' && analysisMode === 'pipeline';
+    if (!viewingPipeline && run?.state !== 'running') return;
     let alive = true;
     const poll = () => {
       void api.metrics().then(m => { if (alive) setSysMetrics(m); }, () => {});
-      if (run?.state === 'running') setNowTick(Date.now());
     };
     poll();
-    if (run?.state !== 'running' && tab !== 'analysis') return () => { alive = false; };
     const timer = window.setInterval(poll, 2000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [api, tab, run?.state]);
+  }, [api, tab, analysisMode, run?.state]);
+
+  useEffect(() => {
+    if (run?.state !== 'running') return;
+    setNowTick(Date.now());
+    const id = window.setInterval(() => setNowTick(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, [run?.state]);
 
   const tasks = run?.tasks.filter(t => t.evidenceId === currentEvidence?.id) || [];
+  const pipelineListRef = useRef<HTMLDivElement>(null);
+  const activePipeRowRef = useRef<HTMLDivElement>(null);
+  const activePipeKey = tasks.filter(t => t.state === 'running').map(t => t.id).join(',');
+  useEffect(() => {
+    if (tab !== 'analysis' || analysisMode !== 'pipeline' || run?.state !== 'running' || !activePipeKey) return;
+    const raf = window.requestAnimationFrame(() => {
+      centerElementInContainer(pipelineListRef.current, activePipeRowRef.current);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [tab, analysisMode, run?.state, activePipeKey]);
   const selectedTask = activeTask && tasks.some(t => t.id === activeTask.id) ? activeTask : (tasks.find(t => t.check === 'synthesis') || tasks[0]);
   useEffect(() => setExaminerNoteDraft(''), [selectedTask?.id]);
   useEffect(() => { setSelectedMapIdx(0); setSelectedKfIdx(null); setViewKfStill(false); setInspectedExhibit(undefined); }, [currentEvidence?.id, run?.id]);
@@ -424,22 +449,8 @@ export function CaseWorkspaceView({
     || tasks.some(t => !isAudioCheck(t.check) && t.state === 'completed' && t.observation?.score != null && t.observation.score >= 0.5);
   const isHtml5Video = !!currentEvidence && /\.(mp4|webm|mov)$/i.test(currentEvidence.name);
   const verdictTone = isFlagged ? 'rose' : (synthesisTask?.state === 'completed' || ((currentKind === 'audio' || currentKind === 'document') && physicalTask?.state === 'completed')) ? 'slate' : 'amber';
-  const imageAssessment = currentEvidence && currentKind === 'image'
-    ? readImageAssessment(
-        run
-          ? assessImage({
-              evidence: currentEvidence,
-              run,
-              references,
-              sources: sourceResults,
-              sidecars,
-            })
-          : undefined,
-        tasks,
-        run?.sceneReleased,
-      )
-    : undefined;
-  const activeExhibit: InspectExhibitState | undefined = inspectedExhibit || (selectedTask ? { task: selectedTask } : undefined);
+
+  const activeExhibit: InspectExhibitState | undefined = inspectedExhibit;
 
   const timelineSegments: TemporalSegment[] = (() => {
     if (currentKind === 'audio') return [];
@@ -516,6 +527,7 @@ export function CaseWorkspaceView({
   const launchAnalysis = () => {
     if (!selectedQuestioned.length) return;
     setTab('analysis');
+    setAnalysisMode('pipeline');
     void onStartRun(selectedQuestioned, { focus: imageFocus, caption: imageCaption });
   };
 
@@ -551,9 +563,9 @@ export function CaseWorkspaceView({
 
     <div className="cw-header panel">
       <div className="cw-head-main">
-        <span className="hero-badge" aria-hidden="true"><FolderOpen size={22} /></span>
+        <span className="hero-badge cw-head-badge" aria-hidden="true"><FolderOpen size={19} /></span>
         <div className="cw-head-title">
-          <h1>{caseRecord.title}</h1>
+          <h1 title={caseRecord.title}>{caseRecord.title}</h1>
           <div className="cw-head-meta">
             <code>{code}</code>
             <span>·</span>
@@ -574,7 +586,8 @@ export function CaseWorkspaceView({
           if (currentEvidence?.role === 'reference' && questioned[0]) setEvidenceId(questioned[0].id);
           setLayer('Compare');
           if (compareTask) { setTaskId(compareTask.id); setInspectedExhibit({ task: compareTask }); }
-          setTab('findings');
+          setTab('analysis');
+          setAnalysisMode('findings');
         }}>
           <SplitSquareHorizontal size={15} /> Compare
         </button>}
@@ -596,13 +609,12 @@ export function CaseWorkspaceView({
       {([
         ['overview', 'Overview', <FolderOpen key="o" size={15} />],
         ['evidence', `Evidence (${caseRecord.evidence.length})`, <Database key="e" size={15} />],
-        ['analysis', 'Analysis', <Activity key="a" size={15} />],
-        ['findings', 'Findings', <FileCheck key="f" size={15} />],
+        ['analysis', 'Analysis & Findings', <Activity key="a" size={15} />],
         ['timeline', 'Timeline', <Clock key="t" size={15} />],
         ['team', 'Team', <Users key="tm" size={15} />],
         ['notes', `Notes (${caseNotes.length + (run?.reviews.length || 0)})`, <MessageSquare key="n" size={15} />],
         ['reports', `Reports (${caseRuns.length})`, <FileText key="r" size={15} />],
-      ] as Array<[CaseTab, string, React.ReactNode]>).map(([key, label, icon]) => (
+      ] as Array<[Exclude<CaseTab, 'findings'>, string, React.ReactNode]>).map(([key, label, icon]) => (
         <button key={key} type="button" role="tab" aria-selected={tab === key} className={`cw-tab${tab === key ? ' active' : ''}`} onClick={() => setTab(key)}>
           {icon}<span>{label}</span>
         </button>
@@ -616,11 +628,11 @@ export function CaseWorkspaceView({
             <span className="kpi-icon"><Database size={18} /></span>
             <span className="ev-kpi-body"><small>Evidence Items</small><span className="ev-kpi-val"><strong>{caseRecord.evidence.length}</strong></span></span>
           </button>
-          <button type="button" className="ev-kpi ev-kpi-videos" onClick={() => setTab('analysis')}>
+          <button type="button" className="ev-kpi ev-kpi-videos" onClick={() => { setTab('analysis'); setAnalysisMode('pipeline'); }}>
             <span className="kpi-icon"><Activity size={18} /></span>
             <span className="ev-kpi-body"><small>Analyses Running</small><span className="ev-kpi-val"><strong>{runs.filter(r => r.state === 'running').length}</strong></span></span>
           </button>
-          <button type="button" className="ev-kpi ev-kpi-docs" onClick={() => setTab('findings')}>
+          <button type="button" className="ev-kpi ev-kpi-docs" onClick={() => { setTab('analysis'); setAnalysisMode('findings'); }}>
             <span className="kpi-icon"><FileText size={18} /></span>
             <span className="ev-kpi-body"><small>Findings</small><span className="ev-kpi-val"><strong>{completedFindingsCount}</strong></span></span>
           </button>
@@ -640,8 +652,8 @@ export function CaseWorkspaceView({
               { label: 'Report & Closure', done: status === 'completed', sub: status === 'completed' ? 'Ready / Completed' : 'Pending' },
             ]).map((st, i) => (
               <div key={st.label} className={`cw-pipe-step${st.done ? ' done' : st.active ? ' active' : ''}`}>
-                <span className="cw-pipe-dot">{st.done ? <CircleCheck size={17} /> : st.active ? <Zap size={15} /> : <Circle size={16} />}</span>
-                <div><b>{st.label}</b><small>{st.sub}</small></div>
+                <span className="cw-pipe-dot">{st.done ? <CircleCheck size={17} /> : st.active ? <MatrixPulse size={15} tone="blue" /> : <Circle size={16} />}</span>
+                <div><b className={st.active ? 'kd-shimmer-text' : undefined}>{st.label}</b><small>{st.sub}</small></div>
                 {i < 3 && <ArrowRight size={14} className="cw-pipe-arrow" aria-hidden="true" />}
               </div>
             ))}
@@ -676,7 +688,7 @@ export function CaseWorkspaceView({
             </div>
             {caseRecord.evidence.length ? <div className="cw-ev-mini-list">
               {caseRecord.evidence.slice(0, 4).map(item => (
-                <div key={item.id} className="cw-ev-mini-row" onClick={() => { if (item.role === 'questioned') { setEvidenceId(item.id); setTab('findings'); } else { setReferenceId(item.id); } }}>
+                <div key={item.id} className="cw-ev-mini-row" onClick={() => { if (item.role === 'questioned') { setEvidenceId(item.id); setTab('analysis'); setAnalysisMode('findings'); } else { setReferenceId(item.id); } }}>
                   <MediaThumb api={api} caseId={caseRecord.id} evidence={item} decorative={item.role !== 'questioned'} />
                   <div className="cw-ev-mini-copy">
                     <b title={item.name}>{item.name}</b>
@@ -762,7 +774,7 @@ export function CaseWorkspaceView({
                 <small>{mediaKindOf(item).toUpperCase()} · {item.format}{item.width > 0 && item.height > 0 ? ` · ${item.width}×${item.height}` : item.durationSec != null ? ` · ${formatDuration(item.durationSec)}` : item.pageCount != null ? ` · ${item.pageCount}p` : ''} · {formatSize(item.size)}</small>
                 <code className="ev-hash-code">{short(item.sha256)}…</code>
               </div>
-              <button type="button" className="secondary small" onClick={e => { e.stopPropagation(); setEvidenceId(item.id); setTab('findings'); }}>Inspect</button>
+              <button type="button" className="secondary small" onClick={e => { e.stopPropagation(); setEvidenceId(item.id); setTab('analysis'); setAnalysisMode('findings'); }}>Inspect</button>
             </div>)}
           </div> : <div className="cw-empty-inline"><p>No questioned media uploaded yet.</p><button type="button" className="secondary small" onClick={() => onAddEvidence('questioned')}><Plus size={14} /> Add an image or media file</button></div>}
         </section>
@@ -906,29 +918,99 @@ export function CaseWorkspaceView({
     </div>}
 
     {tab === 'analysis' && <div className="cw-analysis-tab">
-      <section className="panel cw-an-banner">
-        <div className="cw-an-ring">{run ? `${runPct}%` : 'Ready'}</div>
-        <div className="cw-an-banner-copy">
-          <h2>{run?.state === 'running' ? 'Forensic Analysis in Progress' : run ? `Forensic Analysis ${displayState(run.state)}` : 'Ready to Analyze Case Evidence'}</h2>
-          <p>{run?.state === 'running' ? `Running ${runningTask ? runningTasks.map(task => techniques[task.check].name).join(' · ') : 'checks'} across ${selectedEvIds.length || questioned.length} item(s)...` : `${questioned.length} questioned evidence item(s) available · Select targets and launch offline forensic pipeline.`}</p>
-        </div>
-        <div className="cw-an-timers">
-          <div><small>Elapsed</small><b>{run ? formatDuration(runElapsedSec) : '00:00'}</b></div>
-          <div><small>ETA (Observed)</small><b>{run?.state === 'running' ? (run.observedEtaSec != null ? formatDuration(run.observedEtaSec) : 'Measuring…') : '—'}</b></div>
-          <div><small>Resolved</small><b>{run ? `${resolvedCount} / ${run.tasks.length}` : '0 / 0'}</b></div>
-        </div>
-        {run?.state === 'running' ? (
-          <button type="button" className="cancel-run-btn" onClick={() => void onCancelRun(caseRecord.id, run.id)}><Square size={14} /> Stop Analysis</button>
-        ) : (
-          <div className="actions">
-            {run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted'].includes(t.state) || (t.state === 'unavailable' && profiles.some(p => p.check === t.check && p.available))) && (
-              <button type="button" className="secondary" disabled={busy || running} onClick={() => void onResumeRun(caseRecord.id, run.id)}>Retry Unfinished</button>
-            )}
-            <button type="button" className="primary" disabled={busy || !selectedQuestioned.length || running} title={!selectedQuestioned.length && questioned.length ? 'Select at least one questioned evidence item to analyze.' : undefined} onClick={launchAnalysis}><Play size={15} /> Run Forensic Analysis</button>
+      <section className="panel cw-an-shell">
+      <div className="cw-an-banner">
+        <div className="cw-an-main">
+          <div className="cw-an-ring">{run?.state === 'running' ? <MatrixPulse size={16} tone="blue" /> : run ? `${runPct}%` : 'Ready'}</div>
+          <div className="cw-an-banner-copy">
+            <h2>{run?.state === 'running' ? <span className="kd-shimmer-text">Forensic Analysis in Progress</span> : run ? 'Forensic Analysis' : 'Ready to Analyze Case Evidence'}</h2>
+            <p>{run?.state === 'running' ? `Running ${runningTask ? runningTasks.map(task => techniques[task.check].name).join(' · ') : 'checks'} across ${selectedEvIds.length || questioned.length} item(s)…` : `${run ? `${displayState(run.state)} · ` : ''}${questioned.length} evidence item${questioned.length === 1 ? '' : 's'}`}</p>
           </div>
-        )}
+          <div className="cw-an-timers">
+            <div><small>Elapsed</small><b>{run ? formatDuration(runElapsedSec) : '00:00'}</b></div>
+            <div><small>ETA</small><b>{run?.state === 'running' ? (run.observedEtaSec != null ? formatDuration(run.observedEtaSec) : 'Measuring…') : '—'}</b></div>
+            <div><small>Resolved</small><b>{run ? `${resolvedCount}/${run.tasks.length}` : '0/0'}</b></div>
+          </div>
+        </div>
+        <div className="cw-unified-bar-controls">
+          <div className="cw-mode-switch" role="tablist" aria-label="Analysis & Findings sub-view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={analysisMode === 'findings'}
+              className={`cw-mode-btn${analysisMode === 'findings' ? ' active' : ''}`}
+              onClick={() => setAnalysisMode('findings')}
+            >
+              <FileCheck size={14} aria-hidden="true" />
+              <span>Findings</span>
+              {completedFindingsCount > 0 && <span className="cw-mode-pill">{completedFindingsCount}</span>}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={analysisMode === 'pipeline'}
+              className={`cw-mode-btn${analysisMode === 'pipeline' ? ' active' : ''}`}
+              onClick={() => setAnalysisMode('pipeline')}
+            >
+              <Activity size={14} aria-hidden="true" />
+              <span>Run activity</span>
+              <span className="cw-mode-pill">{selectedQuestioned.length}</span>
+            </button>
+          </div>
+          {run?.state === 'running' ? (
+            <button type="button" className="cancel-run-btn cw-bar-btn" onClick={() => void onCancelRun(caseRecord.id, run.id)}><Square size={14} /> Stop Analysis</button>
+          ) : (
+            <div className="actions cw-bar-actions">
+              {run && run.tasks.some(t => ['cancelled', 'failed', 'interrupted'].includes(t.state) || (t.state === 'unavailable' && profiles.some(p => p.check === t.check && p.available))) && (
+                <button type="button" className="secondary cw-bar-btn" disabled={busy || running} onClick={() => void onResumeRun(caseRecord.id, run.id)}>Retry Unfinished</button>
+              )}
+              <button type="button" className="primary cw-bar-btn" disabled={busy || !selectedQuestioned.length || running} title={!selectedQuestioned.length && questioned.length ? 'Select at least one questioned evidence item to analyze.' : undefined} onClick={launchAnalysis}><Play size={14} /> Run Forensic Analysis</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {(questioned.length > 1 || currentKind === 'image') && (
+        <div className="cw-unified-toolbar">
+          {questioned.length === 1 && currentEvidence && (
+            <div className="cw-unified-target">
+              <MediaIcon kind={mediaKindOf(currentEvidence)} size={14} />
+              <b title={currentEvidence.name}>{currentEvidence.name}</b>
+              <small>{mediaKindOf(currentEvidence).toUpperCase()} · {formatSize(currentEvidence.size)}</small>
+            </div>
+          )}
+          {questioned.length > 1 && <>
+            <div className="cw-ev-switch-pills">
+              {questioned.map((item, idx) => (
+                <button key={item.id} type="button" className={`cw-ev-chip${item.id === currentEvidence?.id ? ' active' : ''}`} onClick={() => { setEvidenceId(item.id); setTaskId(''); }}>
+                  <MediaIcon kind={mediaKindOf(item)} size={14} />
+                  <span>{idx + 1}. {item.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="cw-pager">
+              <button type="button" className="icon ghost" aria-label="Previous findings item" onClick={() => stepEv(-1)}><ChevronLeft size={16} /></button>
+              <span>{currentIndex + 1} / {questioned.length}</span>
+              <button type="button" className="icon ghost" aria-label="Next findings item" onClick={() => stepEv(1)}><ChevronRight size={16} /></button>
+            </div>
+          </>}
+          {currentKind === 'image' && (
+            <details className="cw-unified-focus options-disclosure">
+              <summary>Analysis options</summary>
+              <div className="ew-tool-content">
+              <label>Analysis focus <select aria-label="Analysis focus" value={imageFocus} onChange={event => setImageFocus(event.target.value as ImageFocus)}>
+                {Object.entries(imageFocusOptions).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select></label>
+              {imageFocus === 'source' && <label>Caption to check <input aria-label="Caption to check" value={imageCaption} maxLength={600} onChange={event => setImageCaption(event.target.value)} /></label>}
+              <button type="button" className="secondary small" disabled={busy || running || !selectedQuestioned.length} onClick={launchAnalysis}>Run focused analysis</button>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
       </section>
 
+      {analysisMode === 'pipeline' && <>
       <div className="cw-an-grid">
         <div className="cw-an-left">
           <section className="panel cw-card">
@@ -1006,7 +1088,16 @@ export function CaseWorkspaceView({
 
           <section className="panel cw-card">
             <div className="cw-card-head">
-              <h2>{runningTask ? `Currently Running: ${runningTasks.map(task => techniques[task.check].name).join(' · ')}` : 'Pipeline Progress'}</h2>
+              <h2>
+                {runningTask ? (
+                  <>
+                    <MatrixPulse size={15} tone={runningTask.liveStage === 'warming' ? 'amber' : 'blue'} />{' '}
+                    <span className={runningTask.liveStage === 'warming' ? 'kd-shimmer-amber' : 'kd-shimmer-text'}>
+                      Running: {runningTasks.map(task => techniques[task.check].name).join(' · ')}
+                    </span>
+                  </>
+                ) : 'Pipeline Progress'}
+              </h2>
               <b>{runPct}%</b>
             </div>
             <SegmentedBar pct={runPct} active={run?.state === 'running'} tone={run?.state === 'complete' ? 'green' : 'blue'} />
@@ -1016,30 +1107,60 @@ export function CaseWorkspaceView({
         <div className="cw-an-right">
           <section className="panel cw-card">
             <div className="cw-card-head"><h2><Zap size={16} /> Analysis Pipeline</h2><span className="count">{currentEvResolvedCount}/{tasks.length}</span></div>
-            <div className="qa-pipe-list cw-scroll-list">
-              {tasks.map(t => <div key={t.id} className="qa-pipe-row">
-                <span className="qa-check-dot">
-                  {t.state === 'completed' ? <CircleCheck size={15} className="task-dot-done" />
-                    : t.state === 'running' ? <Zap size={15} className="task-dot-run" />
-                      : <Circle size={15} className="task-dot-queue" />}
-                </span>
-                <div className="qa-pipe-copy"><b>{techniques[t.check].name}</b><small>{displayState(t.state)}{t.elapsedMs != null ? ` · ${(t.elapsedMs / 1000).toFixed(1)}s` : ''}{t.reason && t.state !== 'completed' ? ` · ${t.reason}` : ''}</small></div>
-              </div>)}
+            <div className="qa-pipe-list cw-scroll-list" ref={pipelineListRef}>
+              {tasks.map(t => {
+                const liveSec = t.state === 'running' && t.startedAt
+                  ? Math.max(0, (nowTick - Date.parse(t.startedAt)) / 1000).toFixed(1)
+                  : undefined;
+                const glowTone = t.liveStage === 'warming' ? 'amber' : 'blue';
+                return <div
+                  key={t.id}
+                  ref={t.state === 'running' && t.id === runningTask?.id ? activePipeRowRef : undefined}
+                  className={`qa-pipe-row${t.state === 'running' ? ` state-running glow-${glowTone}` : ''}`}
+                >
+                  <span className="qa-check-dot">
+                    {t.state === 'completed' ? <CircleCheck size={15} className="task-dot-done" />
+                      : t.state === 'running' ? <MatrixPulse size={14} tone={t.liveStage === 'warming' ? 'amber' : 'blue'} />
+                        : <Circle size={15} className="task-dot-queue" />}
+                  </span>
+                  <div className="qa-pipe-copy">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                      <b>{techniques[t.check].name}</b>
+                      {liveSec != null && <span className="kd-live-timer" style={{ fontSize: 11 }}>{liveSec}s</span>}
+                    </div>
+                    <small className={t.state === 'running' ? (t.liveStage === 'warming' ? 'kd-shimmer-amber' : 'kd-shimmer-text') : undefined}>
+                      {t.state === 'running' && t.liveDetail ? t.liveDetail : `${displayState(t.state)}${t.elapsedMs != null ? ` · ${(t.elapsedMs / 1000).toFixed(1)}s` : ''}${t.reason && t.state !== 'completed' ? ` · ${t.reason}` : ''}`}
+                    </small>
+                  </div>
+                </div>;
+              })}
             </div>
           </section>
 
           <section className="panel cw-card">
-            <div className="cw-card-head"><h2><Terminal size={16} /> Live Analysis Log</h2><span className="count">{run?.events.length || 0}</span></div>
+            <div className="cw-card-head"><h2><Terminal size={16} /> Live Analysis Log</h2><span className="count">{(run?.events.length || 0) + (run?.liveUpdates?.length || 0)}</span></div>
             <div className="cw-log-list">
-              {(run?.events || []).slice().reverse().map(ev => {
-                const t = run?.tasks.find(x => x.id === ev.taskId);
-                const evItem = caseRecord.evidence.find(item => item.id === ev.evidenceId);
-                return <div key={ev.sequence} className="cw-log-row">
-                  <code>{shortTime.format(new Date(ev.at))}</code>
-                  <span>{evItem ? `${evItem.name} · ` : ''}{t ? techniques[t.check].name : 'Task'} · <b>{displayState(ev.state)}</b>{t?.elapsedMs != null && ev.state !== 'running' && ev.state !== 'queued' ? ` (${(t.elapsedMs / 1000).toFixed(1)}s)` : ''}</span>
-                </div>;
-              })}
-              {!run?.events.length && <p className="cw-muted-p">Run events stream here during execution.</p>}
+              {[
+                ...(run?.events || []).map((ev, i) => ({ at: ev.at, ord: i, ev })),
+                ...(run?.liveUpdates || []).map((upd, i) => ({ at: upd.at, ord: 1000 + i, upd })),
+              ]
+                .sort((a, b) => b.at.localeCompare(a.at) || b.ord - a.ord)
+                .map((entry, idx) => {
+                  if ('upd' in entry) {
+                    return <div key={`upd-${idx}`} className="cw-log-row">
+                      <code>{shortTime.format(new Date(entry.at))}</code>
+                      <span>{techniques[entry.upd.check].name} · <b>{entry.upd.stage}</b> · {entry.upd.detail}</span>
+                    </div>;
+                  }
+                  const ev = entry.ev;
+                  const t = run?.tasks.find(x => x.id === ev.taskId);
+                  const evItem = caseRecord.evidence.find(item => item.id === ev.evidenceId);
+                  return <div key={`ev-${ev.sequence}`} className="cw-log-row">
+                    <code>{shortTime.format(new Date(ev.at))}</code>
+                    <span>{evItem ? `${evItem.name} · ` : ''}{t ? techniques[t.check].name : 'Task'} · <b>{displayState(ev.state)}</b>{t?.elapsedMs != null && ev.state !== 'running' && ev.state !== 'queued' ? ` (${(t.elapsedMs / 1000).toFixed(1)}s)` : ''}</span>
+                  </div>;
+                })}
+              {!run?.events.length && !run?.liveUpdates?.length && <p className="cw-muted-p">Run events stream here during execution.</p>}
             </div>
           </section>
         </div>
@@ -1054,33 +1175,9 @@ export function CaseWorkspaceView({
           <div className="cw-metric-tile"><small>System RAM</small><b>{sysMetrics ? `${sysMetrics.memoryUsedGb} / ${sysMetrics.memoryTotalGb} GB` : '—'}</b></div>
         </div>
       </section>
-    </div>}
+      </>}
 
-    {tab === 'findings' && <div className="cw-findings-tab">
-      {currentKind === 'image' && <div className="panel image-focus">
-        <label>Analysis focus <select aria-label="Analysis focus" value={imageFocus} onChange={event => setImageFocus(event.target.value as ImageFocus)}>
-          {Object.entries(imageFocusOptions).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select></label>
-        {imageFocus === 'source' && <label>Caption to check <input aria-label="Caption to check" value={imageCaption} maxLength={600} onChange={event => setImageCaption(event.target.value)} /></label>}
-        <button type="button" className="primary" disabled={busy || running || !selectedQuestioned.length} onClick={launchAnalysis}>Run focused analysis</button>
-      </div>}
-
-      {questioned.length > 1 && <div className="panel cw-ev-switcher">
-        <b>Inspecting Evidence:</b>
-        <div className="cw-ev-switch-pills">
-          {questioned.map((item, idx) => (
-            <button key={item.id} type="button" className={`cw-ev-chip${item.id === currentEvidence?.id ? ' active' : ''}`} onClick={() => { setEvidenceId(item.id); setTaskId(''); }}>
-              <MediaIcon kind={mediaKindOf(item)} size={14} />
-              <span>{idx + 1}. {item.name}</span>
-            </button>
-          ))}
-        </div>
-        <div className="cw-pager">
-          <button type="button" className="icon ghost" aria-label="Previous findings item" onClick={() => stepEv(-1)}><ChevronLeft size={16} /></button>
-          <span>{currentIndex + 1} / {questioned.length}</span>
-          <button type="button" className="icon ghost" aria-label="Next findings item" onClick={() => stepEv(1)}><ChevronRight size={16} /></button>
-        </div>
-      </div>}
+      {analysisMode === 'findings' && <div className="cw-findings-tab">
 
       {currentKind !== 'audio' && currentKind !== 'image' && <div className={`panel cw-verdict-banner tone-${verdictTone}`}>
         <div className="cw-verdict-left">
@@ -1101,64 +1198,11 @@ export function CaseWorkspaceView({
       </div>
 
       }
-      {currentKind === 'image' && currentEvidence && imageAssessment && (
-        <section className={`cw-assessment-banner tone-${run?.state === 'running' ? 'blue' : imageAssessment.tone}`} aria-live="polite" aria-label="Case image assessment">
-          <div className="ew-assessment-main">
-            <span className={`ew-assessment-icon tone-${run?.state === 'running' ? 'blue' : imageAssessment.tone}`} aria-hidden="true">
-              {run?.state === 'running' ? <LoaderCircle className="spin" size={19} /> : imageAssessment.tone === 'amber' || imageAssessment.tone === 'rose' ? <AlertTriangle size={19} /> : <ScanLine size={19} />}
-            </span>
-            <div className="ew-assessment-copy">
-              <small>{run?.state === 'running' ? 'FORENSIC ANALYSIS IN PROGRESS' : 'IMAGE ASSESSMENT'}</small>
-              <strong>{run?.state === 'running' ? 'Running selected image checks' : imageAssessment.title}</strong>
-              <p>{run?.state === 'running' ? `${currentEvResolvedCount} of ${tasks.length} checks resolved for ${currentEvidence.name}.` : imageAssessment.summary}</p>
-            </div>
-          </div>
-          <div className="ew-assessment-meta">
-            <div className="ew-stat-chip">
-              <small>Checks</small>
-              <b>{currentEvResolvedCount} / {tasks.length}</b>
-            </div>
-            {run && <StatusPill value={run.state} />}
-          </div>
-        </section>
-      )}
-      {currentKind === 'image' && currentEvidence && (
-        <section className="panel cw-ref-strip" aria-label="Reference pairing">
-          <div className="ew-ref-controls">
-            <label>
-              <SplitSquareHorizontal size={15} aria-hidden="true" />
-              <span>Reference copy</span>
-              <select aria-label="Select reference image" value={referenceId} onChange={e => setReferenceId(e.target.value)}>
-                <option value="">None selected</option>
-                {references.map(refItem => (
-                  <option key={refItem.id} value={refItem.id}>{refItem.name} ({short(refItem.sha256)})</option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="secondary small" disabled={busy} onClick={() => onAddEvidence('reference')}>
-              <Plus size={14} /> Add reference images
-            </button>
-          </div>
-          {currentRef && (
-            <button
-              type="button"
-              className="secondary small"
-              disabled={busy || running}
-              onClick={() => {
-                setTab('analysis');
-                void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, currentRef.id);
-              }}
-            >
-              <SplitSquareHorizontal size={14} /> Analyze with reference
-            </button>
-          )}
-        </section>
-      )}
       <AudioResults tasks={tasks} onSeek={currentKind === 'audio' ? time => {
         if (findingAudioRef.current) findingAudioRef.current.currentTime = time;
       } : undefined} onSelect={setTaskId} />
 
-      {(() => {
+      {currentKind !== 'image' && (() => {
         const abstentions: string[] = [];
         if (currentRef && !refCompatible && !(currentKind === 'audio' && mediaKindOf(currentRef) === 'audio')) abstentions.push(`Unsupported reference pairing (${currentKind} vs ${mediaKindOf(currentRef)}) — reference comparison skipped.`);
         for (const t of tasks) {
@@ -1182,25 +1226,66 @@ export function CaseWorkspaceView({
       })()}
 
       {currentKind === 'image' && currentEvidence ? (
-        <div className="cw-findings-shared-grid">
-          <EvidenceInspector
+        <div className="cw-findings-shared-wrap">
+          <ImageFindings
+            mediaSlot={
+              <div className="ew-main-col">
+                <EvidenceInspector
+                  api={api}
+                  caseId={caseRecord.id}
+                  evidence={currentEvidence}
+                  reference={currentRef}
+                  comparison={compareTask}
+                  exhibit={activeExhibit}
+                  onAnalyzeWithReference={() => {
+                    if (referenceId) {
+                      setTab('analysis');
+                      setAnalysisMode('pipeline');
+                      void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, referenceId);
+                    } else {
+                      onAddEvidence('reference');
+                    }
+                  }}
+                  busy={busy || running}
+                />
+                <details className="panel ew-tool-disclosure" open={!!currentRef || undefined}>
+                  <summary><SplitSquareHorizontal size={16} aria-hidden="true" /> Compare with a reference</summary>
+                  <div className="ew-tool-content">
+                  <div className="ew-ref-controls">
+                    <label>
+                      <SplitSquareHorizontal size={15} aria-hidden="true" />
+                      <span>Reference copy</span>
+                      <select aria-label="Select reference image" value={referenceId} onChange={e => setReferenceId(e.target.value)}>
+                        <option value="">None selected</option>
+                        {references.map(refItem => (
+                          <option key={refItem.id} value={refItem.id}>{refItem.name} ({short(refItem.sha256)})</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="button" className="secondary small" disabled={busy} onClick={() => onAddEvidence('reference')}>
+                      <Plus size={14} /> Add reference images
+                    </button>
+                  </div>
+                  {currentRef && (
+                    <button
+                      type="button"
+                      className="secondary small"
+                      disabled={busy || running}
+                      onClick={() => {
+                        setTab('analysis');
+                        setAnalysisMode('pipeline');
+                        void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, currentRef.id);
+                      }}
+                    >
+                      <SplitSquareHorizontal size={14} /> Analyze with reference
+                    </button>
+                  )}
+                  </div>
+                </details>
+              </div>
+            }
             api={api}
             caseId={caseRecord.id}
-            evidence={currentEvidence}
-            reference={currentRef}
-            comparison={compareTask}
-            exhibit={activeExhibit}
-            onAnalyzeWithReference={() => {
-              if (referenceId) {
-                setTab('analysis');
-                void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, referenceId);
-              } else {
-                onAddEvidence('reference');
-              }
-            }}
-            busy={busy || running}
-          />
-          <ImageFindings
             evidence={currentEvidence}
             run={run}
             tasks={tasks}
@@ -1229,6 +1314,7 @@ export function CaseWorkspaceView({
               if (targetRef) {
                 if (targetRef !== referenceId) setReferenceId(targetRef);
                 setTab('analysis');
+                setAnalysisMode('pipeline');
                 void onStartRun(selectedQuestioned.length ? selectedQuestioned : [currentEvidence.id], { focus: imageFocus, caption: imageCaption }, targetRef);
               } else {
                 onAddEvidence('reference');
@@ -1635,6 +1721,7 @@ export function CaseWorkspaceView({
         </div>}
       </section>;
       })()}
+      </div>}
     </div>}
 
     {tab === 'timeline' && <div className="cw-analysis-tab">
@@ -1829,7 +1916,7 @@ export function CaseWorkspaceView({
             </div>
             <div className="qa-recent-badges">
               <StatusPill value={item.state} />
-              <button type="button" className="secondary small" onClick={() => { setRunId(item.id); setTab('findings'); }}>Inspect Findings</button>
+              <button type="button" className="secondary small" onClick={() => { setRunId(item.id); setTab('analysis'); setAnalysisMode('findings'); }}>Inspect Findings</button>
               <button type="button" className="qa-full-report-btn small" disabled={item.state === 'running'} onClick={() => onOpenFullReport(item)}>View Report <ArrowRight size={13} /></button>
             </div>
           </div>;

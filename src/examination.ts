@@ -1,4 +1,4 @@
-import { comparedFaces, techniques } from './analysis-catalog.js';
+import { comparedFaces, synthesisFlagged, techniques } from './analysis-catalog.js';
 import type {
   AssessImageInput,
   EvidenceAssessmentOutcome,
@@ -26,6 +26,74 @@ const STATUS_LABELS: Record<ImageFindingStatus, string> = {
   unavailable: 'Unavailable',
   info: 'Info',
 };
+
+export function findingStatusLabel(finding: ImageAssessmentFinding): string {
+  return finding.evidenceLevel || STATUS_LABELS[finding.status];
+}
+
+function comparisonDetails(task: Task, evidenceHash: string, referenceHash?: string) {
+  const grid = task.observation?.metadata?.registeredComparison as {
+    questionedSha256?: string; referenceSha256?: string; alignment?: string;
+    comparisonOutcome?: string; alignedGrid?: number[]; overlapRatio?: number;
+    inliers?: number; candidateMatches?: number; transform?: number[][];
+    differenceMapArtifact?: string; coverageArtifact?: string;
+    controls?: {
+      version?: number; outcome?: string; residualFloor?: number; minimumRegionPixels?: number;
+      examinedRatio?: number; artifact?: string; omittedRegionCount?: number;
+      regions?: Array<{ box?: number[]; state?: string; compatibleControl?: string }>;
+      controls?: Array<{ name?: string; meanResidual?: number }>;
+    };
+  } | undefined;
+  const bound = Boolean(grid && referenceHash && grid.questionedSha256 === evidenceHash && grid.referenceSha256 === referenceHash);
+  if (!bound || !grid || !Array.isArray(grid.alignedGrid) || grid.alignedGrid.length !== 2
+    || !grid.alignedGrid.every(value => Number.isInteger(value) && value > 0)
+    || !Number.isFinite(grid.overlapRatio) || grid.overlapRatio! < 0 || grid.overlapRatio! > 1) return undefined;
+  const controls = grid.controls?.version === 2 ? grid.controls : undefined;
+  const controlNames: Record<string, string> = {
+    resize_half: 'Half-size resize', jpeg_quality_70: 'JPEG quality 70', jpeg_quality_90: 'JPEG quality 90',
+  };
+  const regions = Array.isArray(controls?.regions) ? controls.regions.filter(region => region &&
+    Array.isArray(region.box) && region.box.length === 4 && region.box.every(Number.isFinite)) : [];
+  const descriptions = Array.isArray(controls?.controls) ? controls.controls.flatMap(control => {
+    const label = control && typeof control.name === 'string' ? controlNames[control.name] : undefined;
+    return label && typeof control.meanResidual === 'number' && Number.isFinite(control.meanResidual)
+      ? [`${label} · residual against the questioned image ${(control.meanResidual * 100).toFixed(2)}%`] : [];
+  }) : [];
+  const compatible = regions.map((region, index) => region.compatibleControl && controlNames[region.compatibleControl]
+    ? `Region ${index + 1} is compatible with the ${controlNames[region.compatibleControl]} control.` : undefined);
+  const locations = regions.map((region, index) => {
+    const [x, y, width, height] = region.box!;
+    const state = region.state === 'persists' ? 'persisted after testing' : region.state === 'control_compatible'
+      ? 'compatible with processing' : 'unresolved';
+    return `Region ${index + 1} at (${x}, ${y}), ${width} × ${height} px · ${state}`;
+  });
+  const overlap = `${(grid.overlapRatio! * 100).toFixed(1)}% of the questioned working image aligned.`;
+  const artifactName = controls?.artifact || grid.differenceMapArtifact;
+  const artifactId = task.observation?.artifacts?.find(artifact => artifact.name === artifactName && artifact.mime.startsWith('image/'))?.id;
+  const method = [
+    `Working grid ${grid.alignedGrid.join(' × ')} px`,
+    grid.alignment === 'affine-sift' ? `SIFT affine registration · ${grid.inliers} of ${grid.candidateMatches} matches supported the transform` : 'Identical working grids',
+    ...(typeof controls?.residualFloor === 'number' && typeof controls.minimumRegionPixels === 'number'
+      ? [`Residual floor ${(controls.residualFloor * 100).toFixed(1)}% · minimum region ${controls.minimumRegionPixels} px`] : []),
+    ...(Array.isArray(grid.transform) ? [`Alignment transform ${JSON.stringify(grid.transform)}`] : []),
+    `Questioned SHA-256 ${evidenceHash}`, `Reference SHA-256 ${referenceHash}`,
+  ];
+  const details: NonNullable<ImageAssessmentFinding['comparisonEvidence']> = {
+    version: 1,
+    where: [overlap, ...locations, ...(controls?.omittedRegionCount ? [`${controls.omittedRegionCount} smaller regions omitted.`] : [])].join(' '),
+    basis: grid.alignment === 'identity' ? 'Compared the preserved hashes and the decoded working pixels.'
+      : 'Aligned the selected case reference and measured the color-adjusted residual within the overlap.',
+    controls: [...descriptions, ...compatible.filter((line): line is string => Boolean(line)),
+      ...(descriptions.length ? ['The controls test specific transformations. The cause of any remaining difference is undetermined.']
+        : [controls?.outcome === 'below_measurement_floor' ? 'No region qualified for processing controls.'
+          : grid.alignment === 'identity' ? 'Processing controls were unnecessary for identical working pixels.'
+            : 'Processing controls were not recorded for this comparison.'])],
+    method,
+  };
+  const level = grid.comparisonOutcome === 'identical_bytes' || grid.comparisonOutcome === 'matching_working_grid'
+    ? 'verified fact' : controls?.outcome === 'persists' && artifactId ? 'measured difference' : undefined;
+  return { details, artifactId, level, unresolved: controls?.outcome === 'unresolved' } as const;
+}
 
 function selectReviewMap(reviews: FindingReview[] | undefined, evidenceId: string): Map<string, FindingReview> {
   const map = new Map<string, FindingReview>();
@@ -72,14 +140,16 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
       ...(finding.artifactId ? { artifactId: finding.artifactId } : {}),
       ...(finding.regionId ? { regionId: finding.regionId } : {}),
       ...(finding.referenceId ? { referenceId: finding.referenceId } : {}),
+      ...(finding.evidenceLevel || finding.status === 'flagged'
+        ? { evidenceLevel: finding.evidenceLevel || 'screening lead' } : {}),
+      ...(finding.comparisonEvidence ? { comparisonEvidence: finding.comparisonEvidence } : {}),
       ...(review ? { review } : {}),
     });
   };
 
   const synthesis = tasks.find(task => task.check === 'synthesis');
   if (synthesis) {
-    const score = synthesis.observation?.score;
-    const flagged = synthesis.state === 'completed' && typeof score === 'number' && score >= 0.5;
+    const flagged = synthesisFlagged(synthesis);
     pushFinding({
       id: 'synthesis',
       scope: 'synthesis',
@@ -100,14 +170,14 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
   for (const check of LOCALIZATION_CHECKS) {
     const task = tasks.find(item => item.check === check);
     if (!task || task.state === 'inapplicable') continue;
-    const flagged =
-      task.state === 'completed' &&
-      (task.observation?.metadata?.flagged === true ||
-        (typeof task.observation?.score === 'number' && task.observation.score >= 0.5));
+    const responseOnly = run.imagePlanVersion === 2 && task.state === 'completed'
+      && typeof task.observation?.metadata?.flagged !== 'boolean';
+    const flagged = task.state === 'completed' && (task.observation?.metadata?.flagged === true ||
+      (!responseOnly && typeof task.observation?.score === 'number' && task.observation.score >= 0.5));
     pushFinding({
       id: `localization:${check}`,
       scope: 'localization',
-      status: taskStatus(task, flagged),
+      status: responseOnly ? 'info' : taskStatus(task, flagged),
       title: techniques[check].name,
       summary: task.observation?.summary || task.reason || techniques[check].method,
       limitation:
@@ -118,14 +188,51 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
     });
   }
 
+  const physical = tasks.find(task => task.check === 'physical');
+  const metadata = physical?.observation?.metadata;
+  const repetition = metadata?.copyMoveDiagnostics as { status?: string; keypoints?: number; inliers?: number; artifact?: string } | undefined;
+  const grid = metadata?.jpegGridDiagnostics as { status?: string; artifact?: string; score?: number } | undefined;
+  if (physical?.state === 'completed' && repetition?.status) {
+    pushFinding({
+      id: 'localization:repeated-patches', scope: 'localization',
+      status: repetition.status === 'too few keypoints' ? 'inconclusive' : 'info',
+      title: 'Repeated image patches',
+      summary: repetition.status === 'coherent match'
+        ? `${repetition.inliers} feature matches link two areas through a consistent transform.`
+        : repetition.status === 'too few keypoints'
+          ? 'Too few image features were available to compare regions.'
+          : 'The feature-matching check found no pair of regions with a consistent transform.',
+      limitation: 'The marked lines show matched features. Repeated objects, patterns and copied patches can all create this result.',
+      taskId: physical.id,
+      artifactId: physical.observation?.artifacts?.find(artifact => artifact.name === repetition.artifact)?.id,
+    });
+  }
+  if (physical?.state === 'completed' && grid?.status) {
+    pushFinding({
+      id: 'localization:jpeg-grid', scope: 'localization', status: grid.status === 'measured' ? 'info' : 'unavailable',
+      title: 'JPEG compression grid',
+      summary: grid.status === 'measured'
+        ? 'Measured how strongly the original JPEG block boundaries vary across the image.'
+        : 'Compression grid check unavailable. ' + grid.status + '.',
+      limitation: 'Grid variation can follow image edges or ordinary processing. The map shows deviation from the image’s median grid response.',
+      taskId: physical.id,
+      artifactId: physical.observation?.artifacts?.find(artifact => artifact.name === grid.artifact)?.id,
+    });
+  }
+
   const facesTask = tasks.find(task => task.check === 'faces');
   const sbiTask = tasks.find(task => task.check === 'sbi');
-  const faceArtifactId = firstVisualArtifactId(facesTask) || firstVisualArtifactId(sbiTask);
+  const gendTask = tasks.find(task => task.check === 'gend');
+  const primaryFaceTask = [facesTask, gendTask, sbiTask].find(task => task?.observation?.faces?.length)
+    || facesTask || gendTask || sbiTask;
+  const faceArtifactId = firstVisualArtifactId(primaryFaceTask);
   const faces = comparedFaces(tasks);
   if (faces.length > 0) {
     for (const face of faces) {
       const dfdFlag = face.dfd != null ? face.dfd >= 0.5 : undefined;
       const sbiFlag = face.sbi != null ? face.sbi >= 0.5 : undefined;
+      // The older DFD-HR/SBI operating rule applies to those two models only.
+      // GenD used supplied crops in the benchmark. Live YuNet crops retain a separate score.
       const disagree = dfdFlag !== undefined && sbiFlag !== undefined && dfdFlag !== sbiFlag;
       const status: ImageFindingStatus = disagree
         ? 'inconclusive'
@@ -139,15 +246,15 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
         scope: 'face',
         status,
         title: `Face region ${face.id}`,
-        summary: `DFD-HR ${face.dfd != null ? face.dfd.toFixed(3) : 'Unavailable'} · SBI ${face.sbi != null ? face.sbi.toFixed(3) : 'Unavailable'}`,
+        summary: `DFD-HR ${face.dfd != null ? face.dfd.toFixed(3) : 'Unavailable'} · SBI ${face.sbi != null ? face.sbi.toFixed(3) : 'Unavailable'}${gendTask ? ` · GenD ${face.gend?.toFixed(3) ?? 'Unavailable'}` : ''}`,
         limitation: 'Face detector proposals are bounded and uncalibrated; scores apply only to the labeled crop.',
-        taskId: facesTask?.id || sbiTask?.id,
+        taskId: primaryFaceTask?.id,
         artifactId: faceArtifactId,
         regionId: face.id,
       });
     }
-  } else if (facesTask || sbiTask) {
-    const primary = facesTask || sbiTask!;
+  } else if (primaryFaceTask) {
+    const primary = primaryFaceTask;
     if (primary.state !== 'inapplicable') {
       pushFinding({
         id: 'face:summary',
@@ -260,9 +367,10 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
   const compareTasks = tasks.filter(task => task.check === 'compare' && task.state !== 'inapplicable');
   for (const compareTask of compareTasks) {
     const ref = references?.find(item => item.id === compareTask.referenceId);
+    const comparison = compareTask.state === 'completed' ? comparisonDetails(compareTask, evidence.sha256, ref?.sha256) : undefined;
     const flagged = compareTask.state === 'completed' && compareTask.observation?.metadata?.flagged === true;
     const status: ImageFindingStatus =
-      compareTask.state === 'completed'
+      comparison?.unresolved || (compareTask.state === 'completed' && !comparison) ? 'inconclusive' : compareTask.state === 'completed'
         ? flagged
           ? 'flagged'
           : 'info'
@@ -274,13 +382,16 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
       scope: 'comparison',
       status,
       title: ref?.name ? `Reference comparison · ${ref.name}` : 'Reference comparison',
-      summary: compareTask.observation?.summary || compareTask.reason || 'Reference alignment comparison pending.',
-      limitation:
-        compareTask.observation?.coverage ||
-        'Measures differences within registered overlap; benign recompression or cropping can produce differences.',
+      summary: compareTask.state === 'completed' && !comparison
+        ? 'The saved comparison cannot be verified against the selected evidence and reference. Run the comparison again.'
+        : compareTask.observation?.summary || compareTask.reason || 'Reference alignment comparison pending.',
+      limitation: compareTask.observation?.detail ||
+        'An earlier reference must be evaluated for relevance and provenance before interpreting its differences.',
       taskId: compareTask.id,
       referenceId: compareTask.referenceId,
-      artifactId: firstVisualArtifactId(compareTask),
+      artifactId: comparison ? comparison.artifactId : firstVisualArtifactId(compareTask),
+      evidenceLevel: comparison?.level,
+      comparisonEvidence: comparison?.details,
     });
   }
   if (compareTasks.length === 0 && references?.length) {
@@ -362,6 +473,7 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
   }
 
   const flaggedFindings = findings.filter(finding => finding.status === 'flagged');
+  const measured = findings.find(finding => finding.evidenceLevel === 'measured difference');
   const hasInconclusive = findings.some(finding => finding.status === 'inconclusive');
   const synthesisMissing = !synthesis || !['completed', 'inconclusive'].includes(synthesis.state);
 
@@ -369,14 +481,15 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
   let title: string;
   let summary: string;
 
-  if (flaggedFindings.length > 0) {
+  if (measured) {
+    outcome = flaggedFindings.length ? 'flagged' : 'inconclusive';
+    title = 'Reference difference measured';
+    summary = measured.summary;
+  } else if (flaggedFindings.length > 0) {
     outcome = 'flagged';
-    title = 'Review suggested';
-    const synthesisFlagged =
-      synthesis?.state === 'completed' &&
-      typeof synthesis.observation?.score === 'number' &&
-      synthesis.observation.score >= 0.5;
-    summary = synthesisFlagged && synthesis.observation?.summary
+    title = synthesisFlagged(synthesis) && synthesis?.observation?.metadata?.policy === 'image-benchmark-replay-v1'
+      ? 'AI generation likely' : 'Review suggested';
+    summary = synthesisFlagged(synthesis) && synthesis?.observation?.summary
       ? synthesis.observation.summary
       : `Flagged for examiner review: ${flaggedFindings.map(finding => finding.title).join(', ')}.`;
   } else if (hasInconclusive || synthesisMissing) {
@@ -394,7 +507,7 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
       'Completed checks did not flag manipulation signals at screening cutoffs.';
   }
 
-  return { title, summary, outcome, findings };
+  return { title, summary, outcome, findings: measured ? [measured, ...findings.filter(finding => finding !== measured)] : findings };
 }
 
 /** Return a copy of an image assessment with examiner reviews removed for summary exports. */
@@ -403,7 +516,7 @@ export function redactImageAssessment(assessment: ImageAssessment): ImageAssessm
     title: assessment.title,
     summary: assessment.summary,
     outcome: assessment.outcome,
-    findings: assessment.findings.map(({ review: _review, ...rest }) => rest),
+    findings: assessment.findings.map(({ review: _review, artifactId: _artifactId, ...rest }) => rest),
   };
 }
 
@@ -420,6 +533,7 @@ export function imageAssessmentHtml(
         finding.taskId ? `task ${finding.taskId}` : '',
         finding.regionId ? `region ${finding.regionId}` : '',
         finding.referenceId ? `reference ${finding.referenceId}` : '',
+        finding.artifactId ? `exhibit ${finding.artifactId}` : '',
       ]
         .filter(Boolean)
         .join(' · ');
@@ -428,8 +542,10 @@ export function imageAssessmentHtml(
           ? `<p class="scope"><strong>Examiner review (${escape(DECISION_LABELS[finding.review.decision])})</strong> · ${escape(finding.review.rationale)}${finding.review.reviewer ? ` · ${escape(finding.review.reviewer)}` : ''} · ${escape(finding.review.at)}</p>`
           : '';
       return (
-        `<li><strong>${escape(STATUS_LABELS[finding.status])} · ${escape(finding.scope)} · ${escape(finding.title)}</strong>` +
+        `<li><strong>${escape(findingStatusLabel(finding))} · ${escape(finding.scope)} · ${escape(finding.title)}</strong>` +
         `<br>${escape(finding.summary)}` +
+        (finding.comparisonEvidence ? `<p><strong>Where</strong> · ${escape(finding.comparisonEvidence.where)}</p><p><strong>How we know</strong> · ${escape(finding.comparisonEvidence.basis)}</p>` +
+          `<ul>${[...finding.comparisonEvidence.controls, ...finding.comparisonEvidence.method].map(line => `<li>${escape(line)}</li>`).join('')}</ul>` : '') +
         (finding.limitation ? `<br><span class="scope">Limitation · ${escape(finding.limitation)}</span>` : '') +
         (refs ? `<br><span class="scope">${escape(refs)}</span>` : '') +
         reviewBlock +
