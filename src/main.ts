@@ -100,6 +100,7 @@ const data = process.env.KALDRISHTI_DATA_DIR || path.join(app.getPath('appData')
 mkdirSync(data, { recursive: true });
 app.setPath('userData', data);
 app.setAppUserModelId('app.kaldrishti.workstation');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const root = app.getAppPath();
 const iconIcoPath = existsSync(path.join(root, 'dist', 'brand', 'kaldrishti.ico'))
   ? path.join(root, 'dist', 'brand', 'kaldrishti.ico')

@@ -21,7 +21,8 @@ let errors = [];
 try {
   const window = await app.firstWindow();
   window.on('pageerror', error => errors.push(error.message));
-  await window.getByRole('button', { name: /Skip intro/ }).click({ timeout: 2500 }).catch(() => {});
+  await window.getByRole('dialog', { name: 'KalDrishti opening intro' }).waitFor({ timeout: 2500 }).catch(() => {});
+  await window.keyboard.press('Escape');
   await window.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   await window.getByRole('button', { name: 'Case History', exact: true }).click();
   await window.getByRole('heading', { name: 'Case History', exact: true }).waitFor();

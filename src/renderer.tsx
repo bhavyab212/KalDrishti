@@ -4374,6 +4374,7 @@ function App() {
 
 function AppWithIntro() {
   const [showIntro, setShowIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const introVideoRef = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     if (!showIntro) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4381,16 +4382,24 @@ function AppWithIntro() {
     };
     window.addEventListener('keydown', onKeyDown);
     const fallback = window.setTimeout(() => setShowIntro(false), 15000);
+    const video = introVideoRef.current;
+    if (video) {
+      video.muted = false;
+      void video.play().catch(() => {
+        video.muted = true;
+        void video.play().catch(() => setShowIntro(false));
+      });
+    }
     return () => { window.removeEventListener('keydown', onKeyDown); window.clearTimeout(fallback); };
   }, [showIntro]);
 
   return <>
     <App />
-    {showIntro && <div className="opening-intro" role="dialog" aria-label="KalDrishti opening intro" aria-modal="true">
-      <video autoPlay muted playsInline onEnded={() => setShowIntro(false)} onError={() => setShowIntro(false)}>
+    {showIntro && <div className="opening-intro" role="dialog" aria-label="KalDrishti opening intro" aria-modal="true" tabIndex={-1}>
+      <video ref={introVideoRef} autoPlay playsInline onEnded={() => setShowIntro(false)} onError={() => setShowIntro(false)}>
         <source src="./brand/opening-intro.webm" type="video/webm" />
       </video>
-      <button type="button" className="opening-intro-skip" onClick={() => setShowIntro(false)} autoFocus>Skip intro <span>Esc</span></button>
+      <p className="opening-intro-hint">Press <span>Esc</span> to skip</p>
     </div>}
   </>;
 }
