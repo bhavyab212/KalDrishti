@@ -3,6 +3,7 @@
   <a href="https://github.com/bhavyab212/KalDrishti/releases/tag/v0.2.0"><strong>Download v0.2.0</strong></a> &nbsp;·&nbsp;
   <a href="#install-on-windows"><strong>Install</strong></a> &nbsp;·&nbsp;
   <a href="#add-detector-models"><strong>Add models</strong></a> &nbsp;·&nbsp;
+  <a href="#browser-image-analysis"><strong>Browser extension</strong></a> &nbsp;·&nbsp;
   <a href="#screen-by-screen"><strong>App walkthrough</strong></a> &nbsp;·&nbsp;
   <a href="#benchmark-results"><strong>Benchmark results</strong></a> &nbsp;·&nbsp;
   <a href="#learn-to-read-a-result"><strong>Learn the results</strong></a> &nbsp;·&nbsp;
@@ -24,6 +25,7 @@ KalDrishti is a local Windows workstation for multimedia evidence authentication
 | I want to… | Start here | What I can review |
 | --- | --- | --- |
 | Screen one still image for whole-image synthesis | **Quick Analysis → Choose File** | Screening result, model agreement, SHA-256, and available Content Credentials |
+| Screen an image already open in the browser | **Right-click → KalDrishti → Quick Analysis** | Image preview, live progress, screening result, and a link to the desktop run |
 | Examine an image, video, or other supported exhibit in a case | **Cases → New Case** | Evidence register, applicable checks, artifacts, custody events, and a findings record |
 | Compare a questioned still with an earlier copy | **Case → Add Reference**, then **Run Forensic Analysis** | Registration, valid overlap, and a measured-difference exhibit where alignment succeeds |
 | Revisit a finished or interrupted run | **History → Open** | Run details, coverage, and completed results |
@@ -49,6 +51,27 @@ KalDrishti is a local Windows workstation for multimedia evidence authentication
 Right-click a supported still image and choose **Analyse with KalDrishti → Quick Analysis** or **Forensic Case Analysis**. If the command is absent from the first Windows 11 menu, look under **Show more options**. The packaged installer registers the classic submenu.
 
 [![Windows Explorer submenu with Quick Analysis and Forensic Case Analysis](./docs/screenshots/09-explorer-menu.png)](./docs/screenshots/09-explorer-menu.png)
+
+## Browser Image Analysis
+
+Use the Chrome or Edge extension to send an image directly to KalDrishti for local analysis.
+
+1. Build and run the matching Windows installer with `npm run package:win`. See [Build from source](#build-from-source) for prerequisites. The installer registers the local connector and includes a `browser-extension` folder.
+2. In the browser's **Extensions** page, enable **Developer mode**, choose **Load unpacked**, and select that folder. Allow site access for image selection and capture. Pin the extension to see the status outline.
+3. Open the sample image linked below. Right-click it and choose **KalDrishti → Quick Analysis** for screening or **Forensic Analysis** to add evidence and choose an analysis focus. If the image file is inaccessible, confirm the image region in the capture preview. Results from a browser crop apply to the displayed pixels and have advisory coverage.
+4. After a run is submitted, the sidebar previews the image for five seconds and hands progress to a compact card in the page’s upper right on supported pages. **Keep open** leaves the sidebar in place. **Open in KalDrishti** opens the full run, and **History** shows previous browser analyses.
+
+The toolbar outline pulses blue during a run, turns red for a flagged AI signal or white with a blue check when no AI signal is flagged, and displays the result for eight seconds. Green indicates a desktop connection. An amber **!** indicates a disconnected desktop.
+
+[![Live Quick Analysis progress with thumbnail and check count next to a bicycle photo](./docs/screenshots/browser-images/quick-progress.png)](./docs/screenshots/browser-images/quick-progress.png)
+
+| Quick screening result | Forensic evidence setup |
+| --- | --- |
+| [![Quick Analysis sidebar with image, AI screening score, cutoff, and expandable findings](./docs/screenshots/browser-images/quick-screening.png)](./docs/screenshots/browser-images/quick-screening.png) | [![Forensic sidebar with browser image, reference file, and analysis focus](./docs/screenshots/browser-images/forensic-setup.png)](./docs/screenshots/browser-images/forensic-setup.png) |
+
+Screenshots show the running extension with an AI-generated [sample image](./docs/screenshots/browser-images/sample-bicycle.jpg) and simulated analysis results. The displayed scores illustrate the interface.
+
+[Extension setup and usage](./image-extension/README.md)
 
 ## Try the sample case
 

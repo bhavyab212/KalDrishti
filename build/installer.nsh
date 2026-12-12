@@ -9,6 +9,8 @@
 !macroend
 
 !macro customInstall
+  WriteRegStr HKCU "Software\Google\Chrome\NativeMessagingHosts\com.kaldrishti.images" "" "$INSTDIR\com.kaldrishti.images.json"
+  WriteRegStr HKCU "Software\Microsoft\Edge\NativeMessagingHosts\com.kaldrishti.images" "" "$INSTDIR\com.kaldrishti.images.json"
   WriteRegStr HKCU "Software\Classes\KalDrishti.Workstation.Menu\shell\01Quick" "MUIVerb" "Quick analysis"
   WriteRegStr HKCU "Software\Classes\KalDrishti.Workstation.Menu\shell\01Quick" "MultiSelectModel" "Single"
   WriteRegStr HKCU "Software\Classes\KalDrishti.Workstation.Menu\shell\01Quick\command" "" '$\"$INSTDIR\KalDrishti.exe$\" --quick $\"%1$\"'
@@ -23,6 +25,8 @@
 !macroend
 
 !macro customUnInstall
+  DeleteRegKey HKCU "Software\Google\Chrome\NativeMessagingHosts\com.kaldrishti.images"
+  DeleteRegKey HKCU "Software\Microsoft\Edge\NativeMessagingHosts\com.kaldrishti.images"
   !insertmacro RemoveImageMenu ".jpg"
   !insertmacro RemoveImageMenu ".jpeg"
   !insertmacro RemoveImageMenu ".png"

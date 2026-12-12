@@ -124,6 +124,7 @@ function taskStatus(task: Task, flagged: boolean): ImageFindingStatus {
 /** Assess all forensic checks, references, web sources, and C2PA sidecars for an image in a run. */
 export function assessImage({ evidence, run, references, sources, sidecars }: AssessImageInput): ImageAssessment {
   const tasks = run.tasks.filter(task => task.evidenceId === evidence.id);
+  const browserCrop = evidence.acquisition?.method === 'crop';
   const reviewsByFinding = selectReviewMap(run.findingReviews, evidence.id);
   const findings: ImageAssessmentFinding[] = [];
 
@@ -507,6 +508,18 @@ export function assessImage({ evidence, run, references, sources, sidecars }: As
       'Completed checks did not flag manipulation signals at screening cutoffs.';
   }
 
+  if (evidence.acquisition) {
+    const label = browserCrop ? 'Browser crop' : 'Image fetched from browser';
+    const site = evidence.acquisition.site ? ' · ' + evidence.acquisition.site : '';
+    pushFinding({ id: 'integrity:browser-acquisition', scope: 'integrity', status: 'info', title: label,
+      summary: label + site + ' · ' + evidence.acquisition.at,
+      limitation: browserCrop ? 'Source metadata is unavailable. Detector signals apply to the captured pixels and are advisory.' : 'Checks apply to the fetched file.' });
+  }
+  if (browserCrop) {
+    outcome = 'inconclusive';
+    title = 'Browser crop · advisory screening';
+    summary = 'Verify screening leads from displayed pixels against a source file when available.';
+  }
   return { title, summary, outcome, findings: measured ? [measured, ...findings.filter(finding => finding !== measured)] : findings };
 }
 

@@ -3444,6 +3444,17 @@ const screenTitles: Record<string, string> = {
 };
 
 function App() {
+  const [browserImageConnected, setBrowserImageConnected] = useState(false);
+  const [browserPlan, setBrowserPlan] = useState<import('./contracts.js').BrowserPlan>();
+  useEffect(() => {
+    let live = true;
+    const refreshConnection = () => {
+      void api.browserImageConnected().then(connected => { if (live) setBrowserImageConnected(connected); }).catch(() => {});
+    };
+    refreshConnection();
+    const timer = window.setInterval(refreshConnection, 5000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, []);
   const [screen, setScreen] = useState<'dashboard' | 'live' | 'integrations' | 'evidence' | 'cases' | 'case-reports-list' | 'new-case' | 'workbench' | 'case-report' | 'settings' | 'quick' | 'quick-reports'>('dashboard');
   const [caseHistoryLens, setCaseHistoryLens] = useState<'cases' | 'runs'>('cases');
   const [createdBanner, setCreatedBanner] = useState(false);
@@ -3503,7 +3514,7 @@ function App() {
     setMeetingPortInput(String(meeting.port));
   };
   async function openCase(record: CaseRecord, target: 'workbench' | 'quick' | 'case-report' = 'workbench', preferred?: string, justCreated = false, initialTab: CaseTab = 'overview') {
-    setPrepared(undefined); setSourceResults([]); setCreatedBanner(justCreated); setPreferredTab(initialTab);
+    setBrowserPlan(undefined); setPrepared(undefined); setSourceResults([]); setCreatedBanner(justCreated); setPreferredTab(initialTab);
     setCase(record); setSelectedCase(record.id);
     const questionedItems = record.evidence.filter(item => item.role === 'questioned');
     const knownRun = (preferred ? runs.find(r => r.id === preferred) : undefined) || runs.find(r => r.caseId === record.id);
@@ -3530,12 +3541,18 @@ function App() {
     if (result) { remember(result.run); await openCase(result.caseRecord, 'quick', result.run.id); await refresh(); }
   }
   useEffect(() => {
-    const transfer = async (event: { caseId: string; runId?: string; mode: 'case' | 'quick' | 'pick-quick' }) => {
+    const transfer = async (event: { caseId: string; runId?: string; mode: 'case' | 'quick' | 'pick-quick'; browserPlan?: import('./contracts.js').BrowserPlan }) => {
       if (event.mode === 'pick-quick') return launchQuick();
       const list = await api.cases();
       setRecords(list);
       const record = list.find(item => item.id === event.caseId);
-      if (record) await openCase(record, event.mode === 'case' ? 'workbench' : 'quick', event.runId);
+      if (!record) return;
+      await openCase(record, event.mode === 'case' ? 'workbench' : 'quick', event.runId, false,
+        event.browserPlan ? 'analysis' : event.runId && event.mode === 'case' ? 'findings' : 'overview');
+      if (event.browserPlan) {
+        setBrowserPlan(event.browserPlan);
+        setReference(record.evidence.find(item => item.role === 'reference')?.id || '');
+      }
     };
     const stopRun = api.onRun(remember);
     const stopHandoff = api.onHandoff(event => { void transfer(event).catch(errorMessage); });
@@ -3703,6 +3720,7 @@ function App() {
           </> : <strong className="crumb-current">{screenTitles[screen]}</strong>}
         </div>
         <div className="topbar-right">
+          {browserImageConnected && <span className="local browser-top-status" role="status"><i className="local-dot" aria-hidden="true" /> Browser connected</span>}
           <span className="local"><i className="local-dot" aria-hidden="true" /> Local Workspace</span>
           <span className="top-divider" />
           <div className="top-popover-wrap" onClick={event => event.stopPropagation()}>
@@ -3878,6 +3896,7 @@ function App() {
         busy={busy}
         running={!!running}
         preferredTab={preferredTab}
+        browserPlan={browserPlan}
         showCreatedBanner={createdBanner}
         onDismissCreatedBanner={() => setCreatedBanner(false)}
         onGoCases={goCases}
@@ -4132,6 +4151,13 @@ function App() {
       />}
       {(screen === 'settings' || screen === 'integrations') && <div className="page secondary-page">
         <div className="page-heading"><div><h1>{screen === 'integrations' ? 'Integrations' : 'Settings'}</h1><p>Manage local runtimes and model availability.</p></div></div>
+        {screen === 'integrations' && <section className="panel settings-card" aria-label="Browser Image Analysis">
+          <div className="meeting-settings-head"><h2>Browser Image Analysis</h2><span className={`qa-pill tone-${browserImageConnected ? 'green' : 'slate'}`}>{browserImageConnected ? 'Connected' : 'Not connected'}</span></div>
+          <p>Analyze browser images with Quick Analysis or add them to a Forensic case. The extension connects to this local workspace.</p>
+          <div className="setting-row"><div><b>Install or update the extension</b><p>In your browser extensions page, enable Developer mode and load the browser-extension folder included with the KalDrishti installer. Reload the extension and refresh open pages after updates.</p></div></div>
+          <div className="setting-row"><div><b>Website access</b><p>Allow website access for image selection and visible-tab capture. When a site prevents access to the image file, select the image in the capture preview.</p></div></div>
+          <div className="setting-row"><div><b>Analysis and evidence</b><p>Browser images and results are saved in this workspace. Model availability and GPU preferences are configured below.</p></div></div>
+        </section>}
         <section className="panel settings-card"><h2>Analysis runtime</h2>
           <div className="setting-row"><div><b>Python</b><p>{settings?.python || 'Loading runtime…'}</p></div><button className="secondary small" disabled={busy || !!running} onClick={() => void perform(async () => { await api.choose('python'); await config(); })}>Choose executable</button></div>
           <div className="setting-row"><div><b>Prefer GPU</b><p>Use CUDA when this model and runtime support it.</p></div><input type="checkbox" aria-label="Prefer GPU" disabled={busy || !!running} checked={!!settings?.useGpu} onChange={event => { const checked = event.target.checked; void perform(async () => setSettings(await api.setGpu(checked))); }} /></div>

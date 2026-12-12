@@ -9,6 +9,7 @@ function listen<T>(name: string, listener: (data: T) => void) {
   return () => ipcRenderer.removeListener(channel, relay);
 }
 const api: WorkspaceAPI = {
+  browserImageConnected: () => call('browserImageConnected'),
   overview: () => call('overview'), history: () => call('history'),
   saveKey: (provider, key) => call('saveKey', provider, key),
   configuredKeys: () => call('configuredKeys'),

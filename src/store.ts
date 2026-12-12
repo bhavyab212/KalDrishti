@@ -1,4 +1,6 @@
 import { selectImageChecks, imageFocusOptions, imageFindingsHtml } from './image-routing.js';
+import { browserAcquisition } from './browser-images.js';
+import type { BrowserAcquisition } from './contracts.js';
 import { assessImage, imageAssessmentHtml, redactImageAssessment } from './examination.js';
 import { reviewImage } from './image-scene.js';
 import { readGpuMemory, fitsGpuPair, imageValidation } from './image-gpu.js';
@@ -537,9 +539,8 @@ export class Workspace {
     return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
   }
 
-  create(title: string, meta?: CaseMetadataInput): CaseRecord {
+  create(title: string, meta?: CaseMetadataInput, id: string = randomUUID()): CaseRecord {
     const date = now();
-    const id = randomUUID();
     const record: CaseRecord = {
       ...(meta || {}),
       code: meta?.code?.trim() || this.nextCaseCode(),
@@ -632,7 +633,14 @@ export class Workspace {
     return path.join(this.storage, 'cases', readId(caseId), ...components);
   }
 
-  async addDetailed(caseId: string, source: string, role: Role): Promise<{ caseRecord: CaseRecord; evidence: Evidence; deduplicated: boolean }> {
+  linkBrowserImageJob(caseId: string, jobId: string): CaseRecord {
+    const record = this.getCase(caseId);
+    record.browserImageJobs = [...new Set([...(record.browserImageJobs || []), jobId])];
+    this.saveCase(record);
+    return record;
+  }
+
+  async addDetailed(caseId: string, source: string, role: Role, acquisition?: BrowserAcquisition): Promise<{ caseRecord: CaseRecord; evidence: Evidence; deduplicated: boolean }> {
     if (!['questioned', 'reference'].includes(role)) throw new Error('Choose an evidence role.');
     if (typeof source !== 'string' || !path.isAbsolute(source)) throw new Error('Choose a valid local file path.');
     this.getCase(caseId);
@@ -695,6 +703,7 @@ export class Workspace {
         codec: typeof mediaMeta.codec === 'string' ? mediaMeta.codec : undefined,
         keyFrames,
         preview, original, importedAt: now(),
+        ...(acquisition ? { acquisition } : {}),
       };
       // Fetch immediately before the write to preserve imports completed by other requests.
       const latest = this.getCase(caseId);
@@ -806,11 +815,11 @@ export class Workspace {
     });
   }
 
-  start(caseId: string, referenceId?: string, mode: Run['mode'] = 'case', evidenceIds?: string[], imageOptions?: ImageRunOptions): Run {
+  start(caseId: string, referenceId?: string, mode: Run['mode'] = 'case', evidenceIds?: string[], imageOptions?: ImageRunOptions, runId: string = randomUUID()): Run {
     if (this.active) throw new Error('An analysis is already running.');
     const plan = this.plan(caseId, referenceId, mode, evidenceIds);
     if (!plan.length) throw new Error('Add a questioned evidence item first.');
-    const run: Run = { id: randomUUID(), caseId, mode, createdAt: now(), observedEtaSec: null, state: 'running', tasks: [], events: [], reviews: [], findingReviews: [] };
+    const run: Run = { id: runId, caseId, mode, createdAt: now(), observedEtaSec: null, state: 'running', tasks: [], events: [], reviews: [], findingReviews: [] };
     if (plan.some(row => row.check === 'scene')) {
       const focus = imageOptions?.focus && Object.hasOwn(imageFocusOptions, imageOptions.focus) ? imageOptions.focus : 'automatic';
       const caption = typeof imageOptions?.caption === 'string' ? imageOptions.caption.trim().slice(0, 600) : undefined;
@@ -838,6 +847,8 @@ export class Workspace {
     if (this.active?.id === run.id) this.active.controller.abort();
     return run;
   }
+
+  isAnalysisRunning() { return Boolean(this.active); }
 
   stop() { this.active?.controller.abort(); }
   close() { this.stop(); this.db.close(); }
@@ -980,6 +991,8 @@ export class Workspace {
           if (task.check === 'synthesis') onStage('aggregating', 'Combining detector responses & calibrated cutoff…');
           const result: WorkerReply = task.check === 'scene'
             ? await this.reviewScene(run, evidence, record, useGpu ?? this.settings().useGpu, signal)
+            : task.check === 'credentials' && evidence.acquisition?.method === 'crop'
+            ? { state: 'unavailable', summary: 'Source Content Credentials are unavailable from a browser crop.' }
             : task.check === 'credentials'
             ? await validateCredentials(original, evidence.original.mime, undefined, trustPem).then(value => ({
               state: ['read_error', 'remote_unavailable', 'unsupported'].includes(value.state) ? 'inconclusive' as const : 'completed' as const, summary: value.summary,
@@ -1381,6 +1394,7 @@ export class Workspace {
         codec: e.codec,
         keyFrames: includeOriginals ? e.keyFrames : undefined,
         importedAt: e.importedAt,
+        ...(e.acquisition ? { acquisition: { ...e.acquisition, page: includeOriginals ? e.acquisition.page : undefined } } : {}),
         original: includeOriginals ? e.original : undefined,
         preview: includeOriginals ? e.preview : undefined,
       }));
@@ -1906,6 +1920,7 @@ export class Workspace {
         }
         evidenceToAdd.push({
           ...ev,
+          acquisition: browserAcquisition(ev.acquisition),
           name: ev.name || `evidence-${ev.id.slice(0, 8)}`,
           mediaKind: ev.mediaKind || inferMediaKind(path.extname(ev.name || ev.original.name).toLowerCase()),
         });

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KalDrishti Image Analysis</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <img src="icon-48.png" width="36" height="36" alt="">
+    <div class="brand"><strong>KalDrishti</strong><span>Evidence Workstation</span></div>
+    <div id="connection" role="status" class="connection">Checking desktop connection…</div>
+  </header>
+  <nav aria-label="Workspace">
+    <button data-view="quick" aria-pressed="true">Quick</button>
+    <button data-view="case" aria-pressed="false">Forensic</button>
+    <button data-view="history" aria-pressed="false">History</button>
+  </nav>
+  <main>
+    <div id="status" role="status" hidden></div>
+    <section id="capture-tools">
+      <h1 id="heading">Quick Analysis</h1>
+      <p id="intro">Right-click an image and choose KalDrishti to start screening.</p>
+      <button id="capture" type="button">Capture visible image</button>
+      <div id="crop-tools" hidden>
+        <p>Drag around the image or enter its bounds in capture pixels.</p>
+        <canvas id="canvas" aria-label="Captured browser tab"></canvas>
+        <div class="coordinates">
+          <label>Left <input type="number" min="0" id="left"></label>
+          <label>Top <input type="number" min="0" id="top"></label>
+          <label>Width <input type="number" min="2" id="width"></label>
+          <label>Height <input type="number" min="2" id="height"></label>
+        </div>
+        <button id="use-crop" type="button">Use selected crop</button>
+      </div>
+    </section>
+    <section id="case-tools" hidden>
+      <h2>Evidence</h2>
+      <div id="drop" class="drop">
+        <label for="files">Drag media here or <strong>browse files</strong></label>
+        <input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.avi,.mkv,.webm,.wav,.mp3,.flac,.ogg,.m4a,.pdf,.docx,.txt,.md">
+        <small>Up to six files · 16 MB total</small>
+      </div>
+      <ul id="evidence" class="list"></ul>
+      <h2>Analysis settings</h2>
+      <label class="field">Image focus
+        <select id="focus"><option value="automatic">Automatic</option><option value="synthesis">Whole-image generation</option><option value="edits">Local edits</option><option value="face">Face manipulation</option><option value="source">Source and context</option></select>
+      </label>
+      <label class="field">Caption or claim <input id="caption" type="text" maxlength="600" placeholder="Optional"></label>
+      <label class="check"><input id="include-link" type="checkbox"> Include the page link with captured evidence</label>
+      <div class="actions"><button id="start" class="primary">Start Forensic Analysis</button><button id="prepare">Continue in app</button></div>
+    </section>
+    <section id="quick-retry" hidden><button id="retry" class="primary">Start Quick Analysis</button></section>
+    <section id="history" hidden><h1>Analysis history</h1><ul id="jobs" class="list"></ul></section>
+    <section id="result" aria-live="polite" hidden>
+      <div class="result-heading"><h2 id="run-title"></h2><button type="button" id="keep-panel" class="quiet" hidden>Keep open</button></div>
+      <figure class="run-preview" id="run-preview" hidden>
+        <img id="run-image" alt="Image selected for analysis">
+        <figcaption id="run-filename"></figcaption>
+      </figure>
+      <div id="result-indicator" class="result-indicator"></div>
+      <div class="run-progress" role="progressbar" aria-label="Analysis progress"><span id="progress-bar"></span></div>
+      <p id="run-state"></p>
+      <div id="findings"></div>
+      <div class="actions"><button id="open">Continue in app</button><button id="extend">Open in Forensic</button></div>
+    </section>
+  </main>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

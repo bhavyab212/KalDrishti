@@ -21,3 +21,5 @@ shell-extension/*.msix
 shell-extension/*.obj
 shell-extension/*.lib
 shell-extension/*.exp
+dist-browser-host/
+dist-image-extension/

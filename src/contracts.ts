@@ -30,7 +30,15 @@ export interface CoverageStats { examinedRatio?: number; sampledFrames?: number;
 export interface KeyFrameInfo { index: number; timeSec: number; label?: string; pts?: number; artifact: Artifact }
 export interface TemporalSegment { index: number; label: string; startSec?: number; endSec?: number; score: number; status: 'clear' | 'caution' | 'flagged' }
 export interface RegionFinding { id: string; label: string; box: [number, number, number, number]; score: number; kind?: string }
+export interface BrowserAcquisition {
+  method: 'fetched' | 'crop';
+  at: string;
+  site?: string;
+  page?: string;
+  crop?: [number, number, number, number];
+}
 export interface Evidence {
+  acquisition?: BrowserAcquisition;
   id: string; name: string; role: Role; mediaKind?: MediaKind; sha256: string; size: number; format: string;
   width: number; height: number; durationSec?: number; fps?: number; frameCount?: number;
   sampleRate?: number; channels?: number; pageCount?: number; codec?: string;
@@ -70,7 +78,7 @@ export interface CaseMetadataInput {
   reportDraftsByRun?: Record<string, CaseReportDraft>;
 }
 export interface StagedCaseFile { path: string; name: string; size: number; format: string; mediaKind?: MediaKind; thumbnail?: string }
-export interface CaseRecord extends CaseMetadataInput { id: string; title: string; createdAt: string; updatedAt: string; evidence: Evidence[] }
+export interface CaseRecord extends CaseMetadataInput { browserImageJobs?: string[]; id: string; title: string; createdAt: string; updatedAt: string; evidence: Evidence[] }
 export interface Face { id: string; box: [number, number, number, number]; score?: number; proposalScore?: number }
 export interface ScreeningBlend {
   id: string; label: string; score?: number; cutoff?: number;
@@ -258,7 +266,10 @@ export interface SavedMeetingAlertRecord {
   reason: string; caveat: string; regionBox: NormalizedBox;
   modelVersions: Record<string, string>; sensitivity: MeetingSensitivity;
 }
+export type BrowserPlan = Pick<ImageRunOptions, 'focus' | 'caption'>;
+
 export interface WorkspaceAPI {
+  browserImageConnected(): Promise<boolean>;
   overview(): Promise<Overview>;
   history(): Promise<Run[]>;
   saveKey(provider: SearchProvider, key: string): Promise<void>;
@@ -298,10 +309,10 @@ export interface WorkspaceAPI {
   ready(): Promise<ProfileStatus[]>;
   choose(kind: 'python' | 'pack' | 'trust'): Promise<Settings>;
   setGpu(enabled: boolean): Promise<Settings>;
-  handoff(): Promise<{ caseId: string; runId?: string; mode: 'case' | 'quick' } | null>;
+  handoff(): Promise<{ caseId: string; runId?: string; mode: 'case' | 'quick'; browserPlan?: BrowserPlan } | null>;
   metrics(): Promise<SystemMetrics>;
   onRun(listener: (run: Run) => void): () => void;
-  onHandoff(listener: (event: { caseId: string; runId?: string; mode: 'case' | 'quick' | 'pick-quick' }) => void): () => void;
+  onHandoff(listener: (event: { caseId: string; runId?: string; mode: 'case' | 'quick' | 'pick-quick'; browserPlan?: BrowserPlan }) => void): () => void;
   meetingState(): Promise<MeetingMonitorState>;
   setMeetingBridge(enabled: boolean, port?: number): Promise<{ state: MeetingMonitorState; token?: string }>;
   rotateMeetingToken(): Promise<{ state: MeetingMonitorState; token: string }>;

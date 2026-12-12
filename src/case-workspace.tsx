@@ -199,7 +199,7 @@ export function CaseWorkspaceView({
   api, caseRecord, runs, history, run, setRunId, evidenceId, setEvidenceId, referenceId, setReferenceId,
   activeTask, setTaskId, initialArtifactId, layer, setLayer, rows, allPlanRows, onSelectedEvidenceChange, profiles, sidecars, sourceResults,
   query, setQuery, prepared, setPrepared, manualUrl, setManualUrl, manualNote, setManualNote,
-  busy, running, preferredTab, showCreatedBanner, onDismissCreatedBanner, onGoCases, onAddEvidence,
+  busy, running, preferredTab, browserPlan, showCreatedBanner, onDismissCreatedBanner, onGoCases, onAddEvidence,
   onStartRun, onCancelRun, onResumeRun, onExportDialog, onOpenFullReport, onOpenLegacyRun,
   onReviewTask, onRunUpdated, onAddCaseNote, onUpdateCaseMeta, onValidateSidecar,
   onPrepareSearch, onSubmitSearch, onCancelSearch, onOpenSource, onAddManualSource, onLinkSource,
@@ -236,6 +236,7 @@ export function CaseWorkspaceView({
   busy: boolean;
   running: boolean;
   preferredTab?: CaseTab;
+  browserPlan?: import('./contracts.js').BrowserPlan;
   showCreatedBanner: boolean;
   onDismissCreatedBanner: () => void;
   onGoCases: () => void;
@@ -277,6 +278,12 @@ export function CaseWorkspaceView({
   const [selectedMapIdx, setSelectedMapIdx] = useState(0);
   const [imageFocus, setImageFocus] = useState<ImageFocus>('automatic');
   const [imageCaption, setImageCaption] = useState('');
+  useEffect(() => {
+    if (!browserPlan) return;
+    setAnalysisMode('pipeline');
+    setImageFocus(browserPlan.focus || 'automatic');
+    setImageCaption(browserPlan.caption || '');
+  }, [browserPlan]);
   const [selectedKfIdx, setSelectedKfIdx] = useState<number | null>(null);
   const [viewKfStill, setViewKfStill] = useState(false);
   const [splitReveal, setSplitReveal] = useState(50);

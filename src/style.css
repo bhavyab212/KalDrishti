@@ -1976,3 +1976,5 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .rail { overflow: hidden; align-self: start; backdrop-filter: none; }
 .rail nav { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; align-content: start; }
 .rail-end { flex-shrink: 0; }
+
+.browser-top-status{margin-right:10px;white-space:nowrap}

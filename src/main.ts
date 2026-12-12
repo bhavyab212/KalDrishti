@@ -7,13 +7,14 @@ import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { BrowserImages, browserId } from './browser-images.js';
 import { Workspace } from './store.js';
 import { profileStatuses, readProfiles, sha256 } from './worker-client.js';
 import { SourceService } from './source-service.js';
 import { credentialsFormats, validateCredentials } from './c2pa-service.js';
 import { MeetingBridgeService } from './meeting-bridge.js';
 import { MEETING_TOKEN_SECRET_KEY, hasMeetingToken, hashMeetingToken, loadMeetingTokenHash, revokeBridgeToken, rotateBridgeToken } from './meeting-token.js';
-import type { MeetingAlertPayload, MeetingBridgeConfig, MeetingMonitorState, Role, Run, SystemMetrics } from './contracts.js';
+import type { BrowserPlan, MeetingAlertPayload, MeetingBridgeConfig, MeetingMonitorState, Role, Run, SystemMetrics } from './contracts.js';
 
 let prevCpuTotals: { idle: number; total: number } | undefined = (() => {
   const cpus = os.cpus();
@@ -124,16 +125,17 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'kaldrishti-media', privileges: 
 let window: BrowserWindow | undefined;
 let tray: Tray | undefined;
 let store: Workspace;
+let browserImages: BrowserImages | undefined;
 let meetingBridge: MeetingBridgeService | undefined;
 let lastMeetingNote: string | undefined;
 let quitting = false;
 let bridgeShutdownDone = false;
 let bridgeShutdownPromise: Promise<void> | null = null;
-let pending: { caseId: string; runId?: string; mode: 'case' | 'quick' } | null = null;
+let pending: { caseId: string; runId?: string; mode: 'case' | 'quick'; browserPlan?: BrowserPlan } | null = null;
 const notified = new Set<string>();
 const sourceService = new SourceService();
 const sourceRequests = new Map<string, { caseId: string; evidenceId: string }>();
-type Intent = { mode: 'case' | 'quick'; file: string };
+type Intent = { mode: 'case' | 'quick'; file: string } | { mode: 'browser-submit' | 'browser-open'; id: string };
 const launches: Intent[] = [];
 
 function show() {
@@ -159,6 +161,7 @@ function show() {
 
 function publish(run: Run) {
   window?.webContents.send('workspace:run', run);
+  void browserImages?.publish(run).catch(console.error);
   if (run.mode !== 'quick' || run.state === 'running' || notified.has(run.id) || !Notification.isSupported()) return;
   notified.add(run.id);
   const notification = new Notification({
@@ -272,6 +275,10 @@ async function quick(file: string) {
 }
 
 function parseArguments(argv: string[]): Intent | undefined {
+  const browserFlag = argv.findIndex(arg => arg === '--browser-submit' || arg === '--browser-open');
+  if (browserFlag >= 0 && browserId.test(argv[browserFlag + 1] || '')) {
+    return { mode: argv[browserFlag] === '--browser-open' ? 'browser-open' : 'browser-submit', id: argv[browserFlag + 1] };
+  }
   const flag = argv.findIndex(arg => arg === '--quick' || arg === '--case');
   if (flag < 0 || !argv[flag + 1]) return;
   const file = argv[flag + 1];
@@ -279,7 +286,11 @@ function parseArguments(argv: string[]): Intent | undefined {
   return { mode: argv[flag] === '--quick' ? 'quick' : 'case', file };
 }
 
-async function launchImage({ file, mode }: Intent) {
+async function launchImage(intent: Intent) {
+  if (intent.mode === 'browser-submit') return browserImages?.submit(intent.id);
+  if (intent.mode === 'browser-open') return browserImages?.openRequest(intent.id);
+  if (!('file' in intent)) return;
+  const { file, mode } = intent;
   try {
     if (mode === 'quick') {
       const { caseRecord, run } = await quick(file);
@@ -331,6 +342,7 @@ function register() {
       return callback(...args as never[]);
     });
   handler('cases', () => store.cases());
+  handler('browserImageConnected', () => browserImages?.connected() ?? false);
   handler('overview', () => store.overview());
   handler('history', () => store.history());
   handler('saveKey', (provider: import('./contracts.js').SearchProvider, key: string) => {
@@ -656,13 +668,19 @@ if (!app.requestSingleInstanceLock({ intent: bootIntent || null })) app.quit();
 else {
   app.on('second-instance', (_, argv, _directory, additionalData) => {
     const added = (additionalData as { intent?: Intent } | null)?.intent;
-    const intent = added && ['case', 'quick'].includes(added.mode) && typeof added.file === 'string' && path.isAbsolute(added.file) ? added : parseArguments(argv);
-    if (store) { show(); if (intent) void launchImage(intent); }
+    const validFile = added && 'file' in added && ['case', 'quick'].includes(added.mode) && typeof added.file === 'string' && path.isAbsolute(added.file);
+    const validBrowser = added && 'id' in added && ['browser-submit', 'browser-open'].includes(added.mode) && typeof added.id === 'string' && browserId.test(added.id);
+    const intent = validFile || validBrowser ? added : parseArguments(argv);
+    if (store && browserImages) {
+      if (!intent || 'file' in intent) show();
+      if (intent) void launchImage(intent).catch(console.error);
+    }
     else if (intent) launches.push(intent);
   });
   app.on('before-quit', event => {
     quitting = true;
     store?.stop();
+    void browserImages?.close();
     tray?.destroy();
     tray = undefined;
     if (meetingBridge && !bridgeShutdownDone) {
@@ -680,7 +698,7 @@ else {
     }
   });
   app.on('window-all-closed', () => { if (!tray) app.quit(); });
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     const source = app.isPackaged ? process.resourcesPath : root;
     const runtime = path.join(source, 'runtime', 'python.exe');
     const pythonPath = existsSync(runtime) ? runtime : 'py';
@@ -750,8 +768,11 @@ else {
         return new Response('Media unavailable', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
       }
     });
+    const imageService = new BrowserImages(path.join(data, 'browser-images'), store, handoff);
+    await imageService.start();
+    browserImages = imageService;
     register();
-    show();
+    if (bootIntent?.mode !== 'browser-submit' && bootIntent?.mode !== 'browser-open') show();
     const bootMeeting = store.meetingConfig();
     if (bootMeeting.enabled) {
       const tokenHash = loadMeetingTokenHash(store, decryptMeetingSecret);
@@ -783,7 +804,8 @@ else {
         { type: 'separator' }, { label: 'Quit', click: () => app.quit() },
       ]));
     }
-    if (bootIntent) void launchImage(bootIntent);
-    for (const intent of launches.splice(0)) void launchImage(intent);
+    void browserImages.recover().catch(console.error);
+    if (bootIntent) void launchImage(bootIntent).catch(console.error);
+    for (const intent of launches.splice(0)) void launchImage(intent).catch(console.error);
   }).catch(error => { dialog.showErrorBox('KalDrishti could not start', String(error)); app.quit(); });
 }
